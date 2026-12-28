@@ -427,15 +427,29 @@ footer{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:22px;
+  gap:18px;
 }
 
 .control-buttons button{
   background:none;
   border:0;
-  color:white;
+  color:#aaa;
   cursor:pointer;
-  font-size:18px;
+  font-size:17px;
+  min-width:25px;
+  min-height:30px;
+  padding:3px;
+  transition:color .2s, transform .2s;
+}
+
+.control-buttons button:hover{
+  color:white;
+  transform:scale(1.08);
+}
+
+.control-buttons button.active{
+  color:white;
+  text-shadow:0 0 10px rgba(255,255,255,.65);
 }
 
 .control-buttons .play-button{
@@ -530,7 +544,8 @@ input[type="range"]{
   .controls{grid-column:1 / -1;grid-row:2}
   .volume-area{grid-column:2;grid-row:1}
   #volume{width:55px}
-  .control-buttons{gap:25px}
+  .control-buttons{gap:18px}
+  .control-buttons button{font-size:16px}
   .progress-row{max-width:100%}
   .mini-art{width:40px;height:40px}
   .player-status{display:none}
@@ -677,9 +692,11 @@ ECHORA © 2026 — CREATED BY SAMEER
 <div class="controls">
 
 <div class="control-buttons">
-<button onclick="previousSong()" aria-label="Previous song">⏮</button>
+<button id="shuffleButton" onclick="toggleShuffle()" aria-label="Turn shuffle on" title="Shuffle">🔀</button>
+<button onclick="previousSong()" aria-label="Previous song" title="Previous">⏮</button>
 <button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">▶</button>
-<button onclick="nextSong()" aria-label="Next song">⏭</button>
+<button onclick="nextSong()" aria-label="Next song" title="Next">⏭</button>
+<button id="repeatButton" onclick="toggleRepeat()" aria-label="Turn repeat on" title="Repeat current song">🔁</button>
 </div>
 
 <div class="progress-row">
@@ -715,6 +732,8 @@ let currentIndex=-1;
 let currentMood="All";
 let searchText="";
 let uploadedURLs=[];
+let shuffleEnabled=false;
+let repeatEnabled=false;
 
 /* SONG LIBRARY */
 
@@ -1010,11 +1029,43 @@ audio.pause();
 
 }
 
+/* SHUFFLE & REPEAT */
+
+function toggleShuffle(){
+shuffleEnabled=!shuffleEnabled;
+const button=document.getElementById("shuffleButton");
+button.classList.toggle("active",shuffleEnabled);
+button.setAttribute("aria-pressed",String(shuffleEnabled));
+button.setAttribute("aria-label",shuffleEnabled?"Turn shuffle off":"Turn shuffle on");
+document.getElementById("playerStatus").textContent=
+shuffleEnabled?"SHUFFLE ON":"SHUFFLE OFF";
+}
+
+function toggleRepeat(){
+repeatEnabled=!repeatEnabled;
+const button=document.getElementById("repeatButton");
+button.classList.toggle("active",repeatEnabled);
+button.setAttribute("aria-pressed",String(repeatEnabled));
+button.setAttribute("aria-label",repeatEnabled?"Turn repeat off":"Turn repeat on");
+document.getElementById("playerStatus").textContent=
+repeatEnabled?"REPEAT ON":"REPEAT OFF";
+}
+
 /* NEXT / PREVIOUS */
 
 function nextSong(){
 if(songs.length===0)return;
 if(currentIndex===-1){playSong(0);return;}
+
+if(shuffleEnabled&&songs.length>1){
+let nextIndex=currentIndex;
+while(nextIndex===currentIndex){
+nextIndex=Math.floor(Math.random()*songs.length);
+}
+playSong(nextIndex);
+return;
+}
+
 playSong((currentIndex+1)%songs.length);
 }
 
@@ -1044,7 +1095,13 @@ document.getElementById("playerStatus").textContent="PAUSED";
 renderSongs();
 });
 
-audio.addEventListener("ended",nextSong);
+audio.addEventListener("ended",()=>{
+if(repeatEnabled&&currentIndex!==-1){
+playSong(currentIndex);
+}else{
+nextSong();
+}
+});
 
 /* PROGRESS */
 
