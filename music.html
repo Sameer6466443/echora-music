@@ -720,28 +720,28 @@ let uploadedURLs=[];
 
 const songs=[
 {
-id:"demo-1",
-title:"SoundHelix Song 1",
-artist:"T. Schürger",
-mood:"Chill",
-src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-type:"demo"
+id:"tuu-mere-naam-thi",
+title:"Tuu Mere Naam Thi",
+artist:"Mizajii",
+mood:"All",
+src:"assets/music/tuu-mere-naam-thi.mp3",
+type:"hosted"
 },
 {
-id:"demo-2",
-title:"SoundHelix Song 2",
-artist:"T. Schürger",
-mood:"Focus",
-src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-type:"demo"
+id:"ghar",
+title:"Ghar",
+artist:"Bharat Chauhan",
+mood:"All",
+src:"assets/music/ghar.mp3",
+type:"hosted"
 },
 {
-id:"demo-3",
-title:"SoundHelix Song 3",
-artist:"T. Schürger",
-mood:"Energetic",
-src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
-type:"demo"
+id:"waqt-ki-baatein",
+title:"Waqt Ki Baatein (Slowed + Reverb)",
+artist:"Wrain",
+mood:"All",
+src:"assets/music/waqt-ki-baatein.mp3",
+type:"hosted"
 }
 ];
 
@@ -924,7 +924,7 @@ trackList.innerHTML="";
 const filtered=songs
 .map((song,index)=>({...song,index}))
 .filter(song=>{
-const matchesMood=currentMood==="All"||song.mood===currentMood;
+const matchesMood=currentMood==="All"||song.mood==="All"||song.mood===currentMood;
 const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
 return matchesMood&&matchesSearch;
 });
