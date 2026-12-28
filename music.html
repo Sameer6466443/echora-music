@@ -1,1 +1,361 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+
+<title>ECHORA — Music</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#080808;
+  --white:#f5f5f5;
+  --muted:#888;
+  --line:rgba(255,255,255,.13);
+  --mono:"DM Mono",monospace;
+  --sans:"DM Sans",sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--sans);
+  padding-bottom:110px;
+}
+
+header{
+  height:72px;
+  padding:0 6%;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+
+.brand{
+  color:white;
+  text-decoration:none;
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:4px;
+}
+
+.back{
+  color:#aaa;
+  text-decoration:none;
+  font:11px var(--mono);
+  letter-spacing:1px;
+}
+
+main{
+  max-width:1200px;
+  margin:auto;
+  padding:55px 6%;
+}
+
+.eyebrow{
+  color:#888;
+  font:11px var(--mono);
+  letter-spacing:3px;
+  margin-bottom:20px;
+}
+
+h1{
+  font-size:clamp(48px,9vw,90px);
+  font-weight:900;
+  letter-spacing:-5px;
+  line-height:1;
+}
+
+.intro{
+  margin-top:18px;
+  color:#888;
+  font-size:15px;
+}
+
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:65px 0 25px;
+}
+
+.section-title h2{
+  font-size:21px;
+  font-weight:700;
+}
+
+.section-title span{
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
+}
+
+.featured{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:290px;
+  border:1px solid var(--line);
+  overflow:hidden;
+}
+
+.feature-art{
+  min-height:290px;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at 50% 45%,#454545,#151515 45%,#080808 75%);
+  position:relative;
+}
+
+.disc{
+  width:155px;
+  height:155px;
+  border-radius:50%;
+  background:repeating-radial-gradient(circle,#161616 0 4px,#292929 5px 6px);
+  border:1px solid #777;
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 65px #ffffff15;
+}
+
+.disc::after{
+  content:"E";
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#ddd;
+  color:#080808;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  font-weight:900;
+}
+
+.feature-info{
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.feature-info small{
+  color:#888;
+  font:10px var(--mono);
+  letter-spacing:2px;
+}
+
+.feature-info h3{
+  font-size:34px;
+  margin:15px 0;
+}
+
+.feature-info p{
+  color:#888;
+  font-size:14px;
+  line-height:1.8;
+}
+
+.feature-button{
+  margin-top:25px;
+  padding:15px 20px;
+  width:max-content;
+  background:white;
+  color:black;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.categories{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+
+.category{
+  min-height:130px;
+  padding:22px;
+  border:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:.3s;
+}
+
+.category:hover{
+  background:#171717;
+  border-color:#777;
+}
+
+.category strong{
+  font-size:18px;
+}
+
+.category span{
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
+}
+
+.empty{
+  padding:35px 20px;
+  border:1px solid var(--line);
+  text-align:center;
+  color:#777;
+  font-size:13px;
+  line-height:2;
+}
+
+footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:70px;
+  background:#111;
+  border-top:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
+}
+
+@media(max-width:650px){
+
+  header{height:65px;padding:0 5%}
+  main{padding:42px 5%}
+  h1{letter-spacing:-3px}
+
+  .featured{
+    grid-template-columns:1fr;
+  }
+
+  .feature-art{min-height:220px}
+  .feature-info{padding:27px}
+
+  .categories{
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .category{min-height:115px;padding:16px}
+  .category strong{font-size:15px}
+  .section-title{margin-top:45px}
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="brand">ECHORA</a>
+  <a href="index.html" class="back">← BACK HOME</a>
+</header>
+
+<main>
+
+  <div class="eyebrow">ECHORA / MUSIC EXPERIENCE</div>
+
+  <h1>YOUR WORLD.<br>YOUR SOUND.</h1>
+
+  <p class="intro">
+    Find your sound. Make every moment yours.
+  </p>
+
+  <div class="section-title">
+    <h2>Featured</h2>
+    <span>01 / EXPLORE</span>
+  </div>
+
+  <section class="featured">
+
+    <div class="feature-art">
+      <div class="disc"></div>
+    </div>
+
+    <div class="feature-info">
+      <small>WELCOME TO ECHORA</small>
+
+      <h3>Feel every sound.</h3>
+
+      <p>
+        A place where music meets moments.
+        Discover your next favourite sound.
+      </p>
+
+      <a href="#library" class="feature-button">
+        EXPLORE MUSIC ↗
+      </a>
+    </div>
+
+  </section>
+
+  <div class="section-title">
+    <h2>Explore moods</h2>
+    <span>02 / DISCOVER</span>
+  </div>
+
+  <section class="categories">
+
+    <div class="category">
+      <strong>Chill</strong>
+      <span>01 / RELAX</span>
+    </div>
+
+    <div class="category">
+      <strong>Romantic</strong>
+      <span>02 / FEEL</span>
+    </div>
+
+    <div class="category">
+      <strong>Energetic</strong>
+      <span>03 / MOVE</span>
+    </div>
+
+    <div class="category">
+      <strong>Sad</strong>
+      <span>04 / EMOTIONS</span>
+    </div>
+
+    <div class="category">
+      <strong>Focus</strong>
+      <span>05 / CONCENTRATE</span>
+    </div>
+
+    <div class="category">
+      <strong>All time</strong>
+      <span>06 / CLASSICS</span>
+    </div>
+
+  </section>
+
+  <div class="section-title" id="library">
+    <h2>Your library</h2>
+    <span>03 / COLLECTION</span>
+  </div>
+
+  <div class="empty">
+    YOUR MUSIC COLLECTION IS WAITING.<br>
+    SONGS WILL APPEAR HERE.
+  </div>
+
+</main>
+
+<footer>
+  ECHORA © 2026 — CREATED BY SAMEER
+</footer>
+
+</body>
+</html>
+
