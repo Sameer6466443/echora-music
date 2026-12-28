@@ -723,7 +723,7 @@ const songs=[
 id:"tuu-mere-naam-thi",
 title:"Tuu Mere Naam Thi",
 artist:"Mizajii",
-mood:"All",
+mood:"Sad",
 src:"assets/music/Tuu%20mere%20naam%20thi%20-%20Mizajii%20-%20Topic%20(128k).mp3",
 type:"hosted"
 },
@@ -731,7 +731,7 @@ type:"hosted"
 id:"ghar",
 title:"Ghar",
 artist:"Bharat Chauhan",
-mood:"All",
+mood:"Sad",
 src:"assets/music/Bharat%20Chauhan%20-%20Ghar%20%5BOfficial%20Music%20Video%5D.mp3",
 type:"hosted"
 },
@@ -739,7 +739,7 @@ type:"hosted"
 id:"waqt-ki-baatein",
 title:"Waqt Ki Baatein (Slowed + Reverb)",
 artist:"Wrain",
-mood:"All",
+mood:"Sad",
 src:"assets/music/waqt-ki-baatein.mp3",
 type:"hosted"
 }
@@ -924,7 +924,7 @@ trackList.innerHTML="";
 const filtered=songs
 .map((song,index)=>({...song,index}))
 .filter(song=>{
-const matchesMood=currentMood==="All"||song.mood==="All"||song.mood===currentMood;
+const matchesMood=currentMood==="All"||song.mood===currentMood;
 const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
 return matchesMood&&matchesSearch;
 });
