@@ -26,7 +26,7 @@ body{
   background:var(--bg);
   color:var(--white);
   font-family:var(--sans);
-  padding-bottom:110px;
+  padding-bottom:125px;
 }
 
 header{
@@ -123,7 +123,11 @@ h1{
   display:grid;
   place-items:center;
   box-shadow:0 0 65px #ffffff15;
+  animation:spin 8s linear infinite;
+  animation-play-state:paused;
 }
+
+.disc.playing{animation-play-state:running}
 
 .disc::after{
   content:"E";
@@ -137,6 +141,8 @@ h1{
   font-size:20px;
   font-weight:900;
 }
+
+@keyframes spin{to{transform:rotate(360deg)}}
 
 .feature-info{
   padding:40px;
@@ -168,7 +174,8 @@ h1{
   width:max-content;
   background:white;
   color:black;
-  text-decoration:none;
+  border:0;
+  cursor:pointer;
   font-size:11px;
   font-weight:900;
   letter-spacing:2px;
@@ -188,21 +195,103 @@ h1{
   flex-direction:column;
   justify-content:space-between;
   transition:.3s;
+  cursor:pointer;
+  background:transparent;
+  color:white;
+  text-align:left;
+  font-family:var(--sans);
 }
 
-.category:hover{
+.category:hover,
+.category.active{
   background:#171717;
-  border-color:#777;
+  border-color:#aaa;
 }
 
-.category strong{
-  font-size:18px;
-}
+.category strong{font-size:18px}
 
 .category span{
   color:#777;
   font:10px var(--mono);
   letter-spacing:2px;
+}
+
+.library-tools{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.search{
+  flex:1;
+  min-width:180px;
+  background:#111;
+  border:1px solid var(--line);
+  padding:14px 16px;
+  color:white;
+  outline:none;
+  font:12px var(--mono);
+}
+
+.search:focus{border-color:#888}
+
+.upload-button{
+  background:white;
+  color:black;
+  border:0;
+  padding:14px 18px;
+  font:11px var(--mono);
+  font-weight:700;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+
+#fileInput{display:none}
+
+.track-list{
+  border-top:1px solid var(--line);
+}
+
+.track{
+  display:grid;
+  grid-template-columns:45px 1fr auto;
+  gap:15px;
+  align-items:center;
+  padding:15px 12px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+  transition:.2s;
+}
+
+.track:hover,
+.track.current{
+  background:#151515;
+}
+
+.track-number{
+  color:#777;
+  font:12px var(--mono);
+}
+
+.track-info strong{
+  display:block;
+  font-size:14px;
+  font-weight:600;
+}
+
+.track-info span{
+  display:block;
+  color:#777;
+  font-size:11px;
+  margin-top:5px;
+}
+
+.track-action{
+  color:#aaa;
+  font-size:18px;
+  padding:8px;
 }
 
 .empty{
@@ -215,19 +304,136 @@ h1{
 }
 
 footer{
-  position:fixed;
-  bottom:0;
-  left:0;
-  width:100%;
-  min-height:70px;
-  background:#111;
-  border-top:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:center;
+  padding:30px 15px;
+  text-align:center;
   color:#777;
   font:10px var(--mono);
   letter-spacing:2px;
+}
+
+/* MUSIC PLAYER */
+
+.player{
+  position:fixed;
+  z-index:20;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:88px;
+  background:#111;
+  border-top:1px solid rgba(255,255,255,.18);
+  padding:12px 5%;
+  display:grid;
+  grid-template-columns:1fr 1.3fr 1fr;
+  align-items:center;
+  gap:20px;
+}
+
+.now-playing{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+
+.mini-art{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  background:radial-gradient(circle,#555,#171717 65%,#080808);
+  border:1px solid #555;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:19px;
+}
+
+.now-text{min-width:0}
+
+.now-text strong{
+  display:block;
+  font-size:13px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.now-text span{
+  display:block;
+  color:#888;
+  font-size:11px;
+  margin-top:4px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.controls{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+
+.control-buttons{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+}
+
+.control-buttons button{
+  background:none;
+  border:0;
+  color:white;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.control-buttons .play-button{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:white;
+  color:black;
+  font-size:15px;
+}
+
+.progress-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#777;
+  font:9px var(--mono);
+}
+
+input[type="range"]{
+  accent-color:white;
+  cursor:pointer;
+}
+
+#progress{
+  flex:1;
+  height:3px;
+}
+
+.volume-area{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  color:#aaa;
+}
+
+#volume{width:85px}
+
+.player-status{
+  color:#777;
+  font:9px var(--mono);
+  text-align:right;
+  margin-top:5px;
 }
 
 @media(max-width:650px){
@@ -236,10 +442,7 @@ footer{
   main{padding:42px 5%}
   h1{letter-spacing:-3px}
 
-  .featured{
-    grid-template-columns:1fr;
-  }
-
+  .featured{grid-template-columns:1fr}
   .feature-art{min-height:220px}
   .feature-info{padding:27px}
 
@@ -251,8 +454,23 @@ footer{
   .category{min-height:115px;padding:16px}
   .category strong{font-size:15px}
   .section-title{margin-top:45px}
-}
 
+  .player{
+    min-height:112px;
+    padding:10px 12px;
+    grid-template-columns:1fr auto;
+    gap:8px 12px;
+  }
+
+  .now-playing{grid-column:1;grid-row:1}
+  .controls{grid-column:1 / -1;grid-row:2}
+  .volume-area{grid-column:2;grid-row:1}
+  #volume{width:55px}
+  .control-buttons{gap:25px}
+  .progress-row{max-width:100%}
+  .mini-art{width:40px;height:40px}
+  .player-status{display:none}
+}
 </style>
 </head>
 
@@ -281,22 +499,19 @@ footer{
   <section class="featured">
 
     <div class="feature-art">
-      <div class="disc"></div>
+      <div class="disc" id="featureDisc"></div>
     </div>
 
     <div class="feature-info">
       <small>WELCOME TO ECHORA</small>
-
       <h3>Feel every sound.</h3>
-
       <p>
         A place where music meets moments.
         Discover your next favourite sound.
       </p>
-
-      <a href="#library" class="feature-button">
+      <button class="feature-button" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">
         EXPLORE MUSIC ↗
-      </a>
+      </button>
     </div>
 
   </section>
@@ -308,47 +523,54 @@ footer{
 
   <section class="categories">
 
-    <div class="category">
-      <strong>Chill</strong>
-      <span>01 / RELAX</span>
-    </div>
+    <button class="category" data-mood="Chill">
+      <strong>Chill</strong><span>01 / RELAX</span>
+    </button>
 
-    <div class="category">
-      <strong>Romantic</strong>
-      <span>02 / FEEL</span>
-    </div>
+    <button class="category" data-mood="Romantic">
+      <strong>Romantic</strong><span>02 / FEEL</span>
+    </button>
 
-    <div class="category">
-      <strong>Energetic</strong>
-      <span>03 / MOVE</span>
-    </div>
+    <button class="category" data-mood="Energetic">
+      <strong>Energetic</strong><span>03 / MOVE</span>
+    </button>
 
-    <div class="category">
-      <strong>Sad</strong>
-      <span>04 / EMOTIONS</span>
-    </div>
+    <button class="category" data-mood="Sad">
+      <strong>Sad</strong><span>04 / EMOTIONS</span>
+    </button>
 
-    <div class="category">
-      <strong>Focus</strong>
-      <span>05 / CONCENTRATE</span>
-    </div>
+    <button class="category" data-mood="Focus">
+      <strong>Focus</strong><span>05 / CONCENTRATE</span>
+    </button>
 
-    <div class="category">
-      <strong>All time</strong>
-      <span>06 / CLASSICS</span>
-    </div>
+    <button class="category active" data-mood="All">
+      <strong>All time</strong><span>06 / CLASSICS</span>
+    </button>
 
   </section>
 
   <div class="section-title" id="library">
     <h2>Your library</h2>
-    <span>03 / COLLECTION</span>
+    <span id="trackCount">03 / TRACKS</span>
   </div>
 
-  <div class="empty">
-    YOUR MUSIC COLLECTION IS WAITING.<br>
-    SONGS WILL APPEAR HERE.
+  <div class="library-tools">
+    <input
+      class="search"
+      type="search"
+      id="searchInput"
+      placeholder="SEARCH SONGS OR ARTISTS..."
+      aria-label="Search songs or artists"
+    >
+
+    <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+      + ADD YOUR MUSIC
+    </button>
+
+    <input type="file" id="fileInput" accept="audio/*" multiple>
   </div>
+
+  <div class="track-list" id="trackList"></div>
 
 </main>
 
@@ -356,6 +578,368 @@ footer{
   ECHORA © 2026 — CREATED BY SAMEER
 </footer>
 
+<!-- FIXED MUSIC PLAYER -->
+
+<div class="player">
+
+  <div class="now-playing">
+    <div class="mini-art">E</div>
+    <div class="now-text">
+      <strong id="songTitle">Choose a song</strong>
+      <span id="songArtist">ECHORA MUSIC</span>
+    </div>
+  </div>
+
+  <div class="controls">
+
+    <div class="control-buttons">
+      <button onclick="previousSong()" aria-label="Previous song">⏮</button>
+      <button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">▶</button>
+      <button onclick="nextSong()" aria-label="Next song">⏭</button>
+    </div>
+
+    <div class="progress-row">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="progress" min="0" max="100" value="0">
+      <span id="duration">0:00</span>
+    </div>
+
+  </div>
+
+  <div class="volume-area">
+    <span>VOL</span>
+    <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+  </div>
+
+  <div class="player-status" id="playerStatus">READY TO PLAY</div>
+
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+/* ECHORA MUSIC PLAYER */
+
+const audio = document.getElementById("audio");
+const playButton = document.getElementById("playButton");
+const progress = document.getElementById("progress");
+const volume = document.getElementById("volume");
+const trackList = document.getElementById("trackList");
+
+let currentIndex = -1;
+let currentMood = "All";
+let searchText = "";
+let uploadedURLs = [];
+
+const songs = [
+  {
+    title: "SoundHelix Song 1",
+    artist: "T. Schürger",
+    mood: "Chill",
+    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+    type: "demo"
+  },
+  {
+    title: "SoundHelix Song 2",
+    artist: "T. Schürger",
+    mood: "Focus",
+    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+    type: "demo"
+  },
+  {
+    title: "SoundHelix Song 3",
+    artist: "T. Schürger",
+    mood: "Energetic",
+    src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+    type: "demo"
+  }
+];
+
+function formatTime(seconds){
+  if(!Number.isFinite(seconds)) return "0:00";
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = Math.floor(seconds % 60);
+
+  return minutes + ":" + String(remaining).padStart(2,"0");
+}
+
+function renderSongs(){
+
+  trackList.innerHTML = "";
+
+  const filtered = songs
+    .map((song,index)=>({...song,index}))
+    .filter(song=>{
+      const matchesMood =
+        currentMood === "All" || song.mood === currentMood;
+
+      const matchesSearch =
+        (song.title + " " + song.artist)
+        .toLowerCase()
+        .includes(searchText);
+
+      return matchesMood && matchesSearch;
+    });
+
+  document.getElementById("trackCount").textContent =
+    String(songs.length).padStart(2,"0") + " / TRACKS";
+
+  if(filtered.length === 0){
+    trackList.innerHTML =
+      '<div class="empty">NO SONGS FOUND.<br>TRY ANOTHER SEARCH OR ADD YOUR MUSIC.</div>';
+    return;
+  }
+
+  filtered.forEach((song,position)=>{
+
+    const row = document.createElement("div");
+
+    row.className =
+      "track" + (song.index === currentIndex ? " current" : "");
+
+    const number = document.createElement("span");
+    number.className = "track-number";
+    number.textContent = String(position + 1).padStart(2,"0");
+
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("strong");
+    title.textContent = song.title;
+
+    const artist = document.createElement("span");
+    artist.textContent = song.artist + " · " + song.mood;
+
+    info.append(title,artist);
+
+    const action = document.createElement("span");
+    action.className = "track-action";
+    action.textContent =
+      song.index === currentIndex && !audio.paused ? "Ⅱ" : "▶";
+
+    row.append(number,info,action);
+
+    row.addEventListener("click",()=>playSong(song.index));
+
+    trackList.appendChild(row);
+  });
+}
+
+function playSong(index){
+
+  if(index < 0 || index >= songs.length) return;
+
+  currentIndex = index;
+
+  const song = songs[currentIndex];
+
+  audio.src = song.src;
+  audio.load();
+
+  document.getElementById("songTitle").textContent = song.title;
+  document.getElementById("songArtist").textContent = song.artist;
+
+  document.getElementById("playerStatus").textContent = "LOADING...";
+
+  audio.play()
+    .then(()=>{
+      playButton.textContent = "Ⅱ";
+      document.getElementById("playerStatus").textContent = "NOW PLAYING";
+      document.getElementById("featureDisc").classList.add("playing");
+      renderSongs();
+    })
+    .catch(()=>{
+      playButton.textContent = "▶";
+      document.getElementById("playerStatus").textContent = "PLAYBACK ERROR";
+      renderSongs();
+      alert("This audio could not be played. Please check your internet connection or try another track.");
+    });
+
+  renderSongs();
+}
+
+function togglePlay(){
+
+  if(currentIndex === -1){
+    if(songs.length > 0){
+      playSong(0);
+    }
+    return;
+  }
+
+  if(audio.paused){
+    audio.play()
+      .then(()=>{
+        playButton.textContent = "Ⅱ";
+        document.getElementById("playerStatus").textContent = "NOW PLAYING";
+        document.getElementById("featureDisc").classList.add("playing");
+        renderSongs();
+      })
+      .catch(()=>{
+        document.getElementById("playerStatus").textContent = "PLAYBACK ERROR";
+      });
+  }else{
+    audio.pause();
+  }
+}
+
+function nextSong(){
+
+  if(songs.length === 0) return;
+
+  if(currentIndex === -1){
+    playSong(0);
+    return;
+  }
+
+  playSong((currentIndex + 1) % songs.length);
+}
+
+function previousSong(){
+
+  if(songs.length === 0) return;
+
+  if(currentIndex === -1){
+    playSong(0);
+    return;
+  }
+
+  if(audio.currentTime > 3){
+    audio.currentTime = 0;
+    return;
+  }
+
+  playSong((currentIndex - 1 + songs.length) % songs.length);
+}
+
+/* PLAY / PAUSE EVENTS */
+
+audio.addEventListener("play",()=>{
+  playButton.textContent = "Ⅱ";
+  document.getElementById("featureDisc").classList.add("playing");
+  renderSongs();
+});
+
+audio.addEventListener("pause",()=>{
+  playButton.textContent = "▶";
+  document.getElementById("featureDisc").classList.remove("playing");
+
+  if(currentIndex !== -1){
+    document.getElementById("playerStatus").textContent = "PAUSED";
+  }
+
+  renderSongs();
+});
+
+/* AUTO NEXT SONG */
+
+audio.addEventListener("ended",nextSong);
+
+/* PROGRESS BAR */
+
+audio.addEventListener("loadedmetadata",()=>{
+  document.getElementById("duration").textContent =
+    formatTime(audio.duration);
+});
+
+audio.addEventListener("timeupdate",()=>{
+
+  if(!Number.isFinite(audio.duration)) return;
+
+  progress.value =
+    (audio.currentTime / audio.duration) * 100;
+
+  document.getElementById("currentTime").textContent =
+    formatTime(audio.currentTime);
+});
+
+progress.addEventListener("input",()=>{
+  if(Number.isFinite(audio.duration)){
+    audio.currentTime =
+      (Number(progress.value) / 100) * audio.duration;
+  }
+});
+
+/* VOLUME */
+
+audio.volume = Number(volume.value);
+
+volume.addEventListener("input",()=>{
+  audio.volume = Number(volume.value);
+});
+
+/* SEARCH */
+
+document.getElementById("searchInput")
+.addEventListener("input",(event)=>{
+  searchText = event.target.value.toLowerCase().trim();
+  renderSongs();
+});
+
+/* MOOD FILTERS */
+
+document.querySelectorAll(".category").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    document.querySelectorAll(".category")
+      .forEach(item=>item.classList.remove("active"));
+
+    button.classList.add("active");
+
+    currentMood = button.dataset.mood;
+
+    renderSongs();
+  });
+});
+
+/* ADD AUDIO FILES FROM PHONE OR DEVICE */
+
+document.getElementById("fileInput")
+.addEventListener("change",(event)=>{
+
+  const files = Array.from(event.target.files || []);
+
+  files.forEach(file=>{
+
+    if(!file.type.startsWith("audio/")) return;
+
+    const objectURL = URL.createObjectURL(file);
+
+    uploadedURLs.push(objectURL);
+
+    songs.push({
+      title: file.name.replace(/\.[^/.]+$/,""),
+      artist: "Your device",
+      mood: "All",
+      src: objectURL,
+      type: "local"
+    });
+  });
+
+  currentMood = "All";
+
+  document.querySelectorAll(".category")
+    .forEach(item=>item.classList.remove("active"));
+
+  document.querySelector('[data-mood="All"]')
+    .classList.add("active");
+
+  event.target.value = "";
+
+  renderSongs();
+
+  if(files.length > 0){
+    document.getElementById("playerStatus").textContent =
+      files.length + " FILE(S) ADDED";
+  }
+});
+
+/* FIRST RENDER */
+
+renderSongs();
+</script>
+
 </body>
 </html>
-
