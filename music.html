@@ -447,6 +447,24 @@ footer{
   transform:scale(1.08);
 }
 
+.control-buttons button svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.control-buttons .play-button svg{
+  width:17px;
+  height:17px;
+  fill:currentColor;
+  stroke:none;
+}
+
 .control-buttons button.active{
   color:white;
   text-shadow:0 0 10px rgba(255,255,255,.65);
@@ -692,11 +710,17 @@ ECHORA © 2026 — CREATED BY SAMEER
 <div class="controls">
 
 <div class="control-buttons">
-<button id="shuffleButton" onclick="toggleShuffle()" aria-label="Turn shuffle on" title="Shuffle">🔀</button>
+<button id="shuffleButton" onclick="toggleShuffle()" aria-label="Turn shuffle on" title="Shuffle">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 7h2.5c4.5 0 6 10 10 10H21M16 16l5 1-5 4M4 17h2.5c1.8 0 3.1-1.5 4.2-3.2M14 8.2c.8-.7 1.6-1.2 2.5-1.2H21M16 3l5 1-5 4" /></svg>
+</button>
 <button onclick="previousSong()" aria-label="Previous song" title="Previous">⏮</button>
-<button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">▶</button>
+<button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">
+<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+</button>
 <button onclick="nextSong()" aria-label="Next song" title="Next">⏭</button>
-<button id="repeatButton" onclick="toggleRepeat()" aria-label="Turn repeat on" title="Repeat current song">🔁</button>
+<button id="repeatButton" onclick="toggleRepeat()" aria-label="Turn repeat on" title="Repeat current song">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg>
+</button>
 </div>
 
 <div class="progress-row">
@@ -727,6 +751,15 @@ const volume=document.getElementById("volume");
 const trackList=document.getElementById("trackList");
 const favoriteList=document.getElementById("favoriteList");
 const recentList=document.getElementById("recentList");
+
+function setPlayIcon(isPlaying){
+playButton.innerHTML=isPlaying
+? '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>'
+: '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
+}
+
+
 
 let currentIndex=-1;
 let currentMood="All";
@@ -983,14 +1016,14 @@ document.getElementById("playerStatus").textContent="LOADING...";
 
 audio.play()
 .then(()=>{
-playButton.textContent="Ⅱ";
+setPlayIcon(true);
 document.getElementById("playerStatus").textContent="NOW PLAYING";
 document.getElementById("featureDisc").classList.add("playing");
 addToRecentlyPlayed(currentIndex);
 renderSongs();
 })
 .catch(()=>{
-playButton.textContent="▶";
+setPlayIcon(false);
 document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
 renderSongs();
 alert("This audio could not be played. Please check your internet connection or try another track.");
@@ -1013,7 +1046,7 @@ if(audio.paused){
 
 audio.play()
 .then(()=>{
-playButton.textContent="Ⅱ";
+setPlayIcon(true);
 document.getElementById("playerStatus").textContent="NOW PLAYING";
 document.getElementById("featureDisc").classList.add("playing");
 addToRecentlyPlayed(currentIndex);
@@ -1079,13 +1112,13 @@ playSong((currentIndex-1+songs.length)%songs.length);
 /* AUDIO EVENTS */
 
 audio.addEventListener("play",()=>{
-playButton.textContent="Ⅱ";
+setPlayIcon(true);
 document.getElementById("featureDisc").classList.add("playing");
 renderSongs();
 });
 
 audio.addEventListener("pause",()=>{
-playButton.textContent="▶";
+setPlayIcon(false);
 document.getElementById("featureDisc").classList.remove("playing");
 
 if(currentIndex!==-1){
