@@ -2,139 +2,644 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10091d">
-  <meta name="description" content="ECHORA — Your Music. Your World. Discover and play your favourite music.">
-  <title>ECHORA — Your Music. Your World.</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="app">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
 
-    <aside class="sidebar">
-      <a class="brand" href="index.html">
-        <span class="brand-icon">E</span>
-        <span>ECHORA</span>
+<title>ECHORA — Echo Your World</title>
+<meta name="description" content="Not just music. A space of your own. Enter ECHORA and discover your sound.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --black: #080808;
+  --white: #f4f4ef;
+  --muted: #858585;
+  --line: rgba(255,255,255,.14);
+  --mono: "DM Mono", monospace;
+  --sans: "DM Sans", sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--sans);
+  overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 75% 65%, rgba(255,255,255,.045), transparent 38%),
+    radial-gradient(ellipse at 15% 30%, rgba(255,255,255,.025), transparent 40%),
+    #080808;
+}
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 5;
+  pointer-events: none;
+  opacity: .055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  animation: grainMove .25s steps(2) infinite;
+}
+
+@keyframes grainMove {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(2%,-2%); }
+  50% { transform: translate(-2%,2%); }
+  75% { transform: translate(2%,2%); }
+  100% { transform: translate(-2%,-2%); }
+}
+
+/* STARS */
+
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: rgba(255,255,255,.55);
+  border-radius: 50%;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.star:nth-child(3n) {
+  animation-delay: 1s;
+}
+
+.star:nth-child(4n) {
+  animation-delay: 2s;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: .18; transform: scale(.7); }
+  50% { opacity: .85; transform: scale(1.25); }
+}
+
+/* HEADER */
+
+header {
+  height: 143px;
+  padding: 0 5.3%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  text-decoration: none;
+  color: var(--white);
+}
+
+.brand-icon {
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--white);
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  font-weight: 400;
+}
+
+.brand-name {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: #a2a2a2;
+  letter-spacing: .5px;
+}
+
+.live-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 15px rgba(255,255,255,.3);
+}
+
+/* MAIN HERO */
+
+main {
+  width: 100%;
+  position: relative;
+}
+
+.hero {
+  max-width: 1500px;
+  margin: auto;
+  min-height: calc(100svh - 143px);
+  padding: 135px 6.1% 55px;
+  position: relative;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  margin-bottom: 55px;
+  font-family: var(--mono);
+  color: #b8b8b8;
+  font-size: 16px;
+  letter-spacing: 3px;
+}
+
+.eyebrow-line {
+  width: 65px;
+  height: 2px;
+  background: var(--white);
+}
+
+.hero-title {
+  font-size: clamp(76px, 12.2vw, 165px);
+  line-height: .91;
+  font-weight: 900;
+  letter-spacing: -8px;
+  text-transform: uppercase;
+  max-width: 950px;
+}
+
+.hero-title span {
+  display: block;
+}
+
+.hero-title .outline {
+  color: transparent;
+  -webkit-text-stroke: 1.8px var(--white);
+  font-weight: 500;
+}
+
+.hero-title .solid {
+  color: var(--white);
+}
+
+.description {
+  max-width: 680px;
+  margin-top: 62px;
+  color: #929292;
+  font-size: clamp(17px, 2.5vw, 25px);
+  line-height: 2;
+  font-weight: 400;
+  letter-spacing: .1px;
+}
+
+.description strong {
+  color: var(--white);
+  font-weight: 600;
+}
+
+/* ENTER BUTTON */
+
+.action-area {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 55px;
+}
+
+.enter-button {
+  width: 330px;
+  min-height: 91px;
+  background: var(--white);
+  color: #080808;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 34px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  transition: background .3s, color .3s, transform .3s;
+}
+
+.enter-button:hover {
+  background: transparent;
+  color: var(--white);
+  outline: 1px solid var(--white);
+  transform: translateY(-3px);
+}
+
+.enter-button .arrow {
+  font-size: 39px;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform .3s;
+}
+
+.enter-button:hover .arrow {
+  transform: translate(5px,-5px);
+}
+
+.headphone-note {
+  color: #888;
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 2.2;
+  letter-spacing: 1.4px;
+}
+
+/* SIGNAL */
+
+.signal {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 6.1% 35px;
+  display: flex;
+  justify-content: flex-end;
+  font-family: var(--mono);
+  color: #888;
+  font-size: 16px;
+  letter-spacing: 4px;
+}
+
+/* WAVEFORM */
+
+.wave-section {
+  width: 100%;
+  height: 240px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 5px;
+}
+
+.wave-section::before,
+.wave-section::after {
+  content: "";
+  position: absolute;
+  background: rgba(255,255,255,.17);
+}
+
+.wave-section::before {
+  width: 100%;
+  height: 1px;
+  top: 50%;
+  left: 0;
+}
+
+.wave-section::after {
+  width: 1px;
+  height: 100%;
+  left: 22%;
+  top: 0;
+}
+
+.wave {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+.bar {
+  width: 4px;
+  height: var(--height);
+  background: linear-gradient(to bottom, #f5f5f0, #777);
+  opacity: .8;
+  transform-origin: center;
+  animation: wavePulse var(--speed) ease-in-out infinite alternate;
+  animation-delay: var(--delay);
+}
+
+@keyframes wavePulse {
+  from { transform: scaleY(.35); opacity: .35; }
+  to { transform: scaleY(1); opacity: .95; }
+}
+
+/* FOOTER */
+
+footer {
+  padding: 25px 6.1% 35px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #777;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.footer-credit {
+  color: #aaa;
+}
+
+/* RESPONSIVE */
+
+@media (min-width: 1100px) {
+  .hero {
+    padding-top: 115px;
+  }
+}
+
+@media (max-width: 700px) {
+  header {
+    height: 105px;
+    padding: 0 5%;
+  }
+
+  .brand {
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 43px;
+    height: 43px;
+    font-size: 24px;
+  }
+
+  .brand-name {
+    font-size: 21px;
+    letter-spacing: 3.5px;
+  }
+
+  .header-right {
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .live-dot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 105px 6% 35px;
+  }
+
+  .eyebrow {
+    gap: 17px;
+    margin-bottom: 57px;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .eyebrow-line {
+    width: 48px;
+  }
+
+  .hero-title {
+    font-size: clamp(67px, 17vw, 110px);
+    letter-spacing: -5px;
+    line-height: .96;
+  }
+
+  .hero-title .outline {
+    -webkit-text-stroke-width: 1.4px;
+  }
+
+  .description {
+    margin-top: 55px;
+    font-size: 17px;
+    line-height: 2;
+    max-width: 100%;
+  }
+
+  .action-area {
+    margin-top: 55px;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .enter-button {
+    width: min(55%, 330px);
+    min-height: 80px;
+    padding: 0 19px;
+    font-size: 15px;
+    letter-spacing: 1.2px;
+  }
+
+  .enter-button .arrow {
+    font-size: 31px;
+  }
+
+  .headphone-note {
+    font-size: 10px;
+    letter-spacing: .8px;
+    line-height: 2;
+  }
+
+  .signal {
+    padding: 0 6% 25px;
+    font-size: 12px;
+    letter-spacing: 3px;
+  }
+
+  .wave-section {
+    height: 210px;
+  }
+
+  .wave {
+    transform: scale(.82);
+  }
+
+  .bar {
+    width: 4px;
+  }
+
+  footer {
+    padding: 23px 6%;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-right {
+    font-size: 8px;
+  }
+
+  .hero-title {
+    font-size: 64px;
+  }
+
+  .action-area {
+    gap: 12px;
+  }
+
+  .enter-button {
+    min-height: 70px;
+    font-size: 12px;
+    padding: 0 13px;
+  }
+
+  .headphone-note {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<div class="grain"></div>
+<div class="stars" id="stars"></div>
+
+<header>
+  <a href="index.html" class="brand">
+    <div class="brand-icon">E</div>
+    <span class="brand-name">ECHORA</span>
+  </a>
+
+  <div class="header-right">
+    <span class="live-dot"></span>
+    <span>AUDIO&nbsp; / &nbsp;EXPERIENCE 001</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+
+    <div class="eyebrow">
+      <span class="eyebrow-line"></span>
+      <span>A DIFFERENT FREQUENCY / 001</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="solid">ECHO</span>
+      <span class="outline">YOUR</span>
+      <span class="solid">WORLD.</span>
+    </h1>
+
+    <p class="description">
+      Not just music. <strong>A space of your own.</strong>
+      Discover sounds that move you, moments that stay,
+      and a rhythm that feels like yours.
+    </p>
+
+    <div class="action-area">
+      <a href="music.html" class="enter-button">
+        <span>ENTER ECHORA</span>
+        <span class="arrow">↗</span>
       </a>
 
-      <nav class="side-nav">
-        <p class="nav-heading">MENU</p>
-        <a class="nav-link active" href="#home">⌂ <span>Home</span></a>
-        <a class="nav-link" href="#library">♫ <span>Your Library</span></a>
-        <a class="nav-link" href="#favourites">♡ <span>Favourites</span></a>
-      </nav>
-
-      <div class="sidebar-bottom">
-        <span class="equalizer">♫</span>
-        <p>Your music.<br>Your universe.</p>
-        <small>Made for music lovers.</small>
+      <div class="headphone-note">
+        HEADPHONES ON.<br>
+        WORLD OFF.
       </div>
-    </aside>
+    </div>
 
-    <main class="main-content" id="home">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">YOUR WORLD, YOUR SOUND</p>
-          <h2>Good music. Good mood.</h2>
-        </div>
-        <label class="avatar" title="ECHORA">E</label>
-      </header>
+  </section>
 
-      <section class="hero">
-        <div class="hero-content">
-          <span class="hero-tag">✦ YOUR PERSONAL MUSIC SPACE</span>
-          <h1>Feel every<br><span>frequency.</span></h1>
-          <p>Your favourite sounds, all in one place.<br>Press play and find your vibe.</p>
-          <a class="primary-button" href="#library">Explore your music ↗</a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div>
-          <div class="art-orbit orbit-two"></div>
-          <div class="art-disc">E</div>
-          <span class="floating-note note-one">♫</span>
-          <span class="floating-note note-two">♪</span>
-          <span class="floating-star">✦</span>
-        </div>
-      </section>
-
-      <section class="music-section" id="library">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">YOUR COLLECTION</p>
-            <h2>Your music library</h2>
-          </div>
-          <label class="upload-button" for="musicUpload">＋ Add music</label>
-          <input id="musicUpload" type="file" accept="audio/*" multiple hidden>
-        </div>
-
-        <div class="search-wrap">
-          <span>⌕</span>
-          <input id="searchInput" type="search" placeholder="Search your songs..." aria-label="Search songs">
-        </div>
-
-        <div class="music-grid" id="songGrid">
-          <div class="empty-state" id="emptyState">
-            <div class="empty-icon">♫</div>
-            <h3>Your music journey starts here</h3>
-            <p>Add audio files from your device to start building your library.</p>
-            <label class="primary-button" for="musicUpload">＋ Choose music</label>
-          </div>
-        </div>
-      </section>
-
-      <section class="music-section favourites-section" id="favourites">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">SAVED WITH LOVE</p>
-            <h2>Your favourites ♡</h2>
-          </div>
-        </div>
-        <div class="favourites-list" id="favouritesList">
-          <p class="muted">Your favourite tracks will appear here.</p>
-        </div>
-      </section>
-
-      <footer class="page-footer">
-        <span class="brand-mini">ECHORA</span>
-        <span>Your Music. Your World. ♡</span>
-      </footer>
-    </main>
+  <div class="signal">
+    SIGNAL_001 / LIVE
   </div>
 
-  <footer class="player" id="player">
-    <div class="now-playing">
-      <div class="mini-cover" id="playerCover">♫</div>
-      <div class="track-info">
-        <strong id="playerTitle">Nothing playing</strong>
-        <span id="playerArtist">Choose a song to begin</span>
-      </div>
-      <button class="icon-button" id="likeButton" aria-label="Add to favourites">♡</button>
-    </div>
+  <section class="wave-section" aria-label="Animated audio waveform">
+    <div class="wave" id="wave"></div>
+  </section>
 
-    <div class="player-center">
-      <div class="player-controls">
-        <button class="icon-button" id="shuffleButton" aria-label="Shuffle">⤨</button>
-        <button class="icon-button" id="previousButton" aria-label="Previous song">|◀</button>
-        <button class="play-button" id="playButton" aria-label="Play or pause">▶</button>
-        <button class="icon-button" id="nextButton" aria-label="Next song">▶|</button>
-        <button class="icon-button" id="repeatButton" aria-label="Repeat">↻</button>
-      </div>
-      <div class="progress-row">
-        <span id="currentTime">0:00</span>
-        <input id="progressBar" type="range" min="0" max="100" value="0" aria-label="Song progress">
-        <span id="duration">0:00</span>
-      </div>
-    </div>
+</main>
 
-    <div class="player-extra">
-      <span>♫</span>
-      <input id="volumeBar" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
-    </div>
+<footer>
+  <span>ECHORA © 2026</span>
+  <span class="footer-credit">CREATED WITH PASSION BY SAMEER</span>
+  <span>ENDLESS FREQUENCIES.</span>
+</footer>
 
-    <audio id="audioPlayer" preload="metadata"></audio>
-  </footer>
+<script>
+/* STAR FIELD */
 
-  <script src="app.js"></script>
+const stars = document.getElementById("stars");
+
+for (let i = 0; i < 65; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.animationDelay = Math.random() * 4 + "s";
+  star.style.opacity = Math.random() * .7 + .15;
+
+  const size = Math.random() * 2 + 1;
+  star.style.width = size + "px";
+  star.style.height = size + "px";
+
+  stars.appendChild(star);
+}
+
+/* WAVEFORM */
+
+const wave = document.getElementById("wave");
+
+const heights = [
+  18, 28, 42, 25, 65, 35, 50, 85, 45, 110,
+  58, 75, 160, 95, 55, 125, 70, 180, 80, 55,
+  105, 145, 65, 115, 75, 45, 95, 130, 60, 35,
+  85, 55, 120, 70, 40, 95, 60, 30, 75, 45
+];
+
+heights.forEach((height, index) => {
+  const bar = document.createElement("span");
+  bar.className = "bar";
+
+  bar.style.setProperty("--height", height + "px");
+  bar.style.setProperty("--speed", (0.6 + Math.random() * 1.2) + "s");
+  bar.style.setProperty("--delay", (Math.random() * -2) + "s");
+
+  wave.appendChild(bar);
+});
+</script>
+
 </body>
 </html>
