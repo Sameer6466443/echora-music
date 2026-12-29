@@ -846,6 +846,58 @@ body.auth-locked .account-message{
   .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
 }
 
+
+/* ECHORA MOBILE FALLBACK: phones that request Chrome's desktop site.
+   Touch devices keep the compact mobile layout even if the browser reports
+   a wide desktop CSS viewport after Google sign-in. */
+@media (pointer:coarse){
+  html,body{max-width:100%;overflow-x:hidden}
+  header{height:65px;padding:0 5%}
+  main{width:100%;max-width:100%;padding:30px 5% 42px}
+  h1{font-size:clamp(42px,11vw,64px);letter-spacing:-2.8px;line-height:1.02}
+  .eyebrow{margin-bottom:15px}
+  .intro{margin-top:13px;font-size:13px;line-height:1.6}
+  .account-panel{margin:22px 0 6px;padding:15px}
+  .account-top{flex-direction:row;align-items:center;gap:8px}
+  .account-status{font-size:9px;text-align:right}
+  .account-fields{grid-template-columns:1fr}
+  .section-nav{margin-top:20px;gap:7px;padding:10px 0}
+  .section-tab{padding:10px 12px;font-size:9px}
+  .view-heading{margin:26px 0 18px}
+  .section-title{margin:30px 0 18px}
+  .featured{grid-template-columns:1fr;min-height:0}
+  .feature-art{min-height:190px}
+  .feature-info{padding:23px}
+  .feature-info h3{font-size:29px}
+  .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 2px}
+  .category{height:100px;min-height:100px;padding:14px}
+  .category.active{transform:scale(1.025)}
+  .track{grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;padding:14px 5px}
+  .track.has-delete{grid-template-columns:28px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
+  .track-info strong{font-size:13px}
+  .track-info span{font-size:10px}
+  .favorite-button{width:30px;font-size:21px}
+  .cloud-delete{width:31px;height:31px;font-size:20px}
+  .player{min-height:112px;padding:10px 12px;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .now-playing{grid-column:1;grid-row:1;gap:8px}
+  .mini-art{width:40px;height:40px}
+  .now-text strong{font-size:12px}
+  .now-text span{font-size:10px}
+  .controls{grid-column:1/-1;grid-row:2;min-width:0}
+  .volume-area{grid-column:2;grid-row:1;gap:7px}
+  #volume{width:55px}
+  .control-buttons{gap:18px}
+  .control-buttons button{font-size:16px}
+  .progress-row{max-width:100%}
+  .player-status{display:none}
+  .upload-toast{bottom:128px}
+  body.auth-locked .account-panel{width:min(440px,calc(100vw - 32px));padding:23px}
+  .upload-form{width:min(100%,440px);padding:20px}
+  .delete-dialog{width:min(100%,400px);padding:22px}
+  .delete-dialog .modal-actions{flex-direction:row}
+  .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
