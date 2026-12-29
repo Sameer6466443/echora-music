@@ -6,8 +6,8 @@ const APP_FILES = [
   "./music.html",
   "./requests.html",
   "./manifest.json",
-  "./icons/echora-icon-192(2).png",
-  "./icons/echora-icon-512(2).png"
+  "./icons/echora-icon-192.png",
+  "./icons/echora-icon-512.png"
 ];
 
 self.addEventListener("install", event => {
