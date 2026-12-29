@@ -1132,6 +1132,7 @@ let currentUser = null;
 let guestMode = sessionStorage.getItem("echora_guest_mode")==="true";
 let cloudSongIds = new Set();
 let cloudLoadRequest = 0;
+let publicSongsLoadRequest = 0;
 let uploadInProgress = false;
 let toastTimer = null;
 
@@ -1198,6 +1199,45 @@ src:"assets/music/waqt-ki-baatein.mp3",
 type:"hosted"
 }
 ];
+
+/* OWNER STUDIO PUBLIC SONGS — LOAD AUTOMATICALLY */
+async function loadOwnerPublishedSongs(){
+  const requestId=++publicSongsLoadRequest;
+  const {data,error}=await supabaseClient
+    .from("echora_public_songs")
+    .select("id,title,artist,mood,storage_path,cover_url,created_at")
+    .order("created_at",{ascending:false});
+
+  if(requestId!==publicSongsLoadRequest)return;
+  if(error){
+    console.error("Could not load Owner Studio songs:",error);
+    return;
+  }
+
+  const published=[];
+  const seenIds=new Set();
+  (data||[]).forEach(item=>{
+    if(!item?.id||!item.storage_path||seenIds.has(item.id))return;
+    seenIds.add(item.id);
+    published.push({
+      id:"owner-public-"+item.id,
+      databaseId:item.id,
+      title:item.title||"Untitled",
+      artist:item.artist||"Unknown Artist",
+      mood:item.mood||"Chill",
+      src:item.storage_path,
+      coverUrl:item.cover_url||"",
+      type:"hosted",
+      ownerPublished:true
+    });
+  });
+
+  songs.splice(0,songs.length,
+    ...songs.filter(song=>!song.ownerPublished),
+    ...published
+  );
+  renderSongs();
+}
 
 /* SAVED DATA */
 
@@ -2088,6 +2128,7 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 /* FIRST RENDER */
 
 renderSongs();
+loadOwnerPublishedSongs();
 refreshAccount();
 
 
