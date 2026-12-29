@@ -1,4 +1,4 @@
-const CACHE_NAME = "echora-shell-v1";
+const CACHE_NAME = "echora-shell-v2";
 
 const APP_FILES = [
   "./",
@@ -6,8 +6,8 @@ const APP_FILES = [
   "./music.html",
   "./requests.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
+  "./icons/echora-icon-192.png",
+  "./icons/echora-icon-512.png"
 ];
 
 self.addEventListener("install", event => {
@@ -40,7 +40,9 @@ self.addEventListener("fetch", event => {
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
-    !url.pathname.startsWith(new URL("./", self.registration.scope).pathname)
+    !url.pathname.startsWith(
+      new URL("./", self.registration.scope).pathname
+    )
   ) {
     return;
   }
