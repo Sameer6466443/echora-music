@@ -365,6 +365,52 @@ button.danger:hover{
 
 .modal-actions button{flex:1}
 
+
+/* PROBLEM REPORTS */
+.report{
+ padding:22px 0;
+ border-bottom:1px solid var(--line);
+}
+.report:last-child{border-bottom:0}
+.report-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:15px;
+}
+.report-title{font-size:14px;font-weight:700}
+.report-meta{
+ color:#888;
+ font:10px var(--mono);
+ line-height:1.8;
+ margin-top:8px;
+ overflow-wrap:anywhere;
+}
+.report-description{
+ color:#bbb;
+ font-size:13px;
+ line-height:1.7;
+ margin-top:13px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.report-status{
+ display:inline-block;
+ color:#ddd;
+ border:1px solid #444;
+ padding:6px 9px;
+ font:10px var(--mono);
+ letter-spacing:.5px;
+ margin-top:12px;
+}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.report-actions button{padding:9px 12px;font-size:10px}
+.report-actions button.active{border-color:#fff;background:#fff;color:#080808}
+.report-count{color:#888;font:10px var(--mono);letter-spacing:1px}
+@media(max-width:600px){
+ .report-top{flex-direction:column}
+}
+
 footer{
  max-width:1200px;
  margin:auto;
@@ -538,6 +584,34 @@ footer{
 
   </div>
 
+  <!-- PROBLEM REPORT INBOX -->
+
+  <div class="section">
+
+   <div class="section-head">
+    <div>
+     <div class="eyebrow">03 / USER SUPPORT</div>
+     <h2>Problem reports.</h2>
+    </div>
+    <div class="report-count" id="reportCount">LOADING...</div>
+   </div>
+
+   <p class="section-description">
+    Read problems reported by ECHORA listeners and update their review status.
+   </p>
+
+   <div class="panel">
+    <div class="report-actions" style="margin-top:0;margin-bottom:18px">
+     <button type="button" class="secondary active" id="showPendingReports">PENDING</button>
+     <button type="button" class="secondary" id="showReviewedReports">REVIEWED</button>
+     <button type="button" class="secondary" id="showAllReports">ALL</button>
+    </div>
+    <div id="reportList" class="status">Loading problem reports...</div>
+    <button class="secondary full" id="refreshReportsBtn" type="button">↻ REFRESH REPORTS</button>
+   </div>
+
+  </div>
+
  </section>
 
 </main>
@@ -648,6 +722,8 @@ let currentUser = null;
 let busy = false;
 let editingSongId = null;
 let deleteConfirmationId = null;
+let problemReports = [];
+let reportFilter = "Pending";
 
 /* =========================================
    STATUS
@@ -672,6 +748,7 @@ function showDashboard(user){
  if(isOwner){
   message(loginStatus,"");
   loadSongs();
+  loadProblemReports();
  }else if(user){
   message(loginStatus,"This account does not have owner access.",true);
  }
@@ -1249,6 +1326,185 @@ async function deleteSong(songId,button){
  }
 
 }
+
+/* =========================================
+   PROBLEM REPORT INBOX
+========================================= */
+
+async function loadProblemReports(){
+
+ if(
+  !currentUser ||
+  currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()
+ )return;
+
+ const list = $("reportList");
+ const count = $("reportCount");
+ list.textContent = "Loading problem reports...";
+ count.textContent = "LOADING...";
+
+ try{
+
+  const {data,error} = await db
+   .from("echora_problem_reports")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  problemReports = data || [];
+
+  const pending = problemReports.filter(r=>(r.status || "Pending") === "Pending").length;
+  const reviewed = problemReports.filter(r=>r.status === "Reviewed").length;
+  count.textContent = `${pending} PENDING · ${reviewed} REVIEWED`;
+
+  renderProblemReports();
+
+ }catch(error){
+
+  console.error("ECHORA problem reports:",error);
+  list.textContent = "Could not load reports: " + error.message;
+  count.textContent = "LOAD FAILED";
+
+ }
+}
+
+function renderProblemReports(){
+
+ const list = $("reportList");
+ list.innerHTML = "";
+
+ let shown = problemReports;
+
+ if(reportFilter !== "All"){
+  shown = problemReports.filter(report=>(report.status || "Pending") === reportFilter);
+ }
+
+ if(!shown.length){
+
+  const empty = document.createElement("div");
+  empty.className = "empty";
+  empty.textContent = reportFilter === "Pending"
+   ? "NO PENDING PROBLEM REPORTS."
+   : reportFilter === "Reviewed"
+    ? "NO REVIEWED PROBLEM REPORTS."
+    : "NO PROBLEM REPORTS SUBMITTED YET.";
+
+  list.appendChild(empty);
+  return;
+
+ }
+
+ shown.forEach(report=>{
+
+  const card = document.createElement("article");
+  card.className = "report";
+
+  const top = document.createElement("div");
+  top.className = "report-top";
+
+  const heading = document.createElement("div");
+  heading.className = "report-title";
+  heading.textContent = report.category || "General problem";
+
+  const status = document.createElement("span");
+  status.className = "report-status";
+  status.textContent = report.status || "Pending";
+
+  top.append(heading,status);
+
+  const meta = document.createElement("div");
+  meta.className = "report-meta";
+
+  const date = report.created_at
+   ? new Date(report.created_at).toLocaleString()
+   : "Date unavailable";
+
+  meta.textContent =
+   `PAGE: ${report.page || "Not specified"}\\n` +
+   `CONTACT: ${report.contact_email || "Not provided"}\\n` +
+   `SUBMITTED: ${date}`;
+
+  const description = document.createElement("p");
+  description.className = "report-description";
+  description.textContent = report.description || "No description provided.";
+
+  const actions = document.createElement("div");
+  actions.className = "report-actions";
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = report.status === "Reviewed" ? "secondary active" : "";
+  toggle.textContent = report.status === "Reviewed" ? "MARK PENDING" : "MARK REVIEWED";
+
+  toggle.addEventListener("click",()=>{
+   updateProblemReport(report.id,report.status === "Reviewed" ? "Pending" : "Reviewed",toggle);
+  });
+
+  actions.appendChild(toggle);
+  card.append(top,meta,description,actions);
+  list.appendChild(card);
+
+ });
+
+}
+
+async function updateProblemReport(reportId,newStatus,button){
+
+ if(busy)return;
+
+ busy = true;
+ button.disabled = true;
+ button.textContent = "UPDATING...";
+
+ try{
+
+  const {error} = await db
+   .from("echora_problem_reports")
+   .update({status:newStatus})
+   .eq("id",reportId);
+
+  if(error)throw error;
+
+  const report = problemReports.find(item=>String(item.id) === String(reportId));
+  if(report)report.status = newStatus;
+
+  const pending = problemReports.filter(r=>(r.status || "Pending") === "Pending").length;
+  const reviewed = problemReports.filter(r=>r.status === "Reviewed").length;
+  $("reportCount").textContent = `${pending} PENDING · ${reviewed} REVIEWED`;
+
+  renderProblemReports();
+
+ }catch(error){
+
+  console.error("ECHORA report update:",error);
+  button.disabled = false;
+  button.textContent = "TRY AGAIN";
+  alert("Could not update this report: " + error.message);
+
+ }finally{
+
+  busy = false;
+
+ }
+}
+
+function setReportFilter(filter){
+
+ reportFilter = filter;
+
+ $("showPendingReports").classList.toggle("active",filter === "Pending");
+ $("showReviewedReports").classList.toggle("active",filter === "Reviewed");
+ $("showAllReports").classList.toggle("active",filter === "All");
+
+ renderProblemReports();
+
+}
+
+$("showPendingReports").addEventListener("click",()=>setReportFilter("Pending"));
+$("showReviewedReports").addEventListener("click",()=>setReportFilter("Reviewed"));
+$("showAllReports").addEventListener("click",()=>setReportFilter("All"));
+$("refreshReportsBtn").addEventListener("click",loadProblemReports);
 
 /* =========================================
    BUTTONS
