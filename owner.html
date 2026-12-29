@@ -1,423 +1,547 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
 <title>ECHORA — Owner Studio</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
-  margin:0;
-  background:#080808;
-  color:#f5f5f5;
-  font-family:Arial,sans-serif;
-  padding:25px 16px 60px;
+ background:#080808;color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;padding:24px;
 }
-.wrap{max-width:760px;margin:auto}
+.container{max-width:850px;margin:auto}
 header{
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:35px;
-  border-bottom:1px solid #292929;padding-bottom:18px
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;
+ padding:15px 0 28px;border-bottom:1px solid #252525;
 }
-.logo{font-size:25px;letter-spacing:5px;font-weight:700}
-.logo span{display:block;font-size:9px;letter-spacing:3px;color:#888;margin-top:5px}
-a{color:#aaa;text-decoration:none;font-size:12px}
-h1{font-size:30px;letter-spacing:1px;margin-bottom:8px}
-.sub{color:#888;font-size:13px;line-height:1.6}
-.panel{
-  background:#111;border:1px solid #292929;
-  border-radius:15px;padding:22px;margin-top:25px
-}
-.panel h2{font-size:15px;letter-spacing:2px;margin:0 0 22px}
-label{
-  display:block;font-size:10px;letter-spacing:1.5px;
-  color:#aaa;margin:18px 0 9px
-}
-input,select{
-  width:100%;background:#090909;color:white;
-  border:1px solid #333;border-radius:8px;
-  padding:14px;font-size:14px;outline:none
-}
-input:focus,select:focus{border-color:#aaa}
-input[type=file]{font-size:12px}
+.brand{font-size:25px;font-weight:800;letter-spacing:5px}
+.brand small{display:block;font-size:10px;letter-spacing:4px;color:#888;margin-top:6px}
 button{
-  border:0;border-radius:8px;padding:14px 18px;
-  cursor:pointer;font-weight:700;font-size:11px;
-  letter-spacing:1px
+ border:1px solid #444;background:#fff;color:#000;
+ padding:13px 19px;border-radius:8px;
+ font-weight:700;cursor:pointer;
 }
-.publish{
-  width:100%;margin-top:24px;
-  background:#f3f3f3;color:#080808
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#111;color:#fff}
+button.danger{background:#250e0e;color:#ff7777;border-color:#572222}
+.panel{
+ background:#111;border:1px solid #292929;
+ border-radius:15px;padding:25px;margin-top:25px;
 }
-.publish:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#222;color:white}
-.delete{background:#251414;color:#ff8585;padding:10px 13px}
-.status{font-size:12px;color:#aaa;line-height:1.6;margin-top:15px}
+h1{font-size:25px;margin-bottom:10px}
+h2{font-size:19px;margin-bottom:20px}
+.muted{color:#999;font-size:13px;line-height:1.6}
+.field{margin-top:17px}
+label{display:block;font-size:11px;color:#aaa;margin-bottom:9px;letter-spacing:1px}
+input,select{
+ width:100%;padding:14px;background:#080808;
+ color:#fff;border:1px solid #383838;border-radius:8px;
+ outline:none;font-size:14px;
+}
+input:focus,select:focus{border-color:#fff}
+.full{width:100%;margin-top:20px}
+.status{font-size:13px;margin-top:15px;line-height:1.6;overflow-wrap:anywhere}
 .song{
-  display:flex;align-items:center;gap:13px;
-  padding:15px 0;border-bottom:1px solid #292929
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;
+ padding:17px 0;border-bottom:1px solid #292929;
 }
-.song:last-child{border-bottom:0}
-.cover{
-  width:48px;height:48px;flex-shrink:0;
-  border-radius:7px;object-fit:cover;background:#222
-}
-.song-info{flex:1;min-width:0}
-.song-info strong{display:block;font-size:13px;overflow-wrap:anywhere}
-.song-info small{display:block;color:#888;font-size:11px;margin-top:5px}
-.song button{flex-shrink:0}
-.empty{font-size:12px;color:#777;padding:12px 0}
-#studio{display:none}
-#login{margin-top:25px}
-.note{font-size:11px;color:#777;line-height:1.6;margin-top:15px}
-@media(max-width:480px){
-  .song{gap:9px}
-  .song button{font-size:9px;padding:10px}
-  h1{font-size:25px}
+.song-info{min-width:0}
+.song-info strong{display:block;font-size:14px}
+.song-info span{display:block;color:#999;font-size:12px;margin-top:6px}
+.song button{padding:10px 13px;flex-shrink:0}
+.hidden{display:none!important}
+#dashboard{padding-bottom:40px}
+@media(max-width:520px){
+ body{padding:16px}
+ .panel{padding:19px}
+ header{align-items:flex-start}
+ .brand{font-size:21px}
+ .song{align-items:flex-start}
 }
 </style>
 </head>
 
 <body>
-<div class="wrap">
+<div class="container">
 
 <header>
-  <div class="logo">ECHORA<span>OWNER STUDIO</span></div>
-  <a href="./music.html">← BACK TO MUSIC</a>
+ <div class="brand">ECHORA<small>OWNER STUDIO</small></div>
+ <button class="secondary hidden" id="logoutBtn">LOG OUT</button>
 </header>
 
-<h1>Your Music. Your Studio.</h1>
-<p class="sub">Upload, publish and manage the songs available in public ECHORA Music.</p>
-
-<section id="login" class="panel">
-  <h2>OWNER SIGN IN</h2>
-  <p class="sub">Sign in with the Google account connected to your ECHORA owner account.</p>
-  <button class="publish" id="loginButton">CONTINUE WITH GOOGLE</button>
-  <p class="status" id="loginStatus"></p>
+<section class="panel" id="loginPanel">
+ <h1>Welcome to Owner Studio.</h1>
+ <p class="muted">Sign in with your owner Google account to manage public ECHORA Music.</p>
+ <button class="full" id="googleLoginBtn" type="button">CONTINUE WITH GOOGLE</button>
+ <div class="status" id="loginStatus" role="status"></div>
 </section>
 
-<main id="studio">
+<section id="dashboard" class="hidden">
 
-<section class="panel">
-  <h2>PUBLISH A NEW SONG</h2>
+ <div class="panel">
+  <h1>Publish new music.</h1>
+  <p class="muted">Upload an MP3 and publish it directly to public ECHORA Music.</p>
 
-  <form id="songForm">
-    <label for="audioFile">MP3 AUDIO FILE</label>
-    <input id="audioFile" type="file" accept=".mp3,audio/mpeg" required>
+  <form id="uploadForm">
 
-    <label for="songTitle">SONG TITLE</label>
-    <input id="songTitle" type="text" maxlength="120" placeholder="Enter song title" required>
+   <div class="field">
+    <label>SONG TITLE</label>
+    <input id="songTitle" required maxlength="120" placeholder="Enter song title">
+   </div>
 
-    <label for="songArtist">ARTIST</label>
-    <input id="songArtist" type="text" maxlength="120" placeholder="Enter artist name" required>
+   <div class="field">
+    <label>ARTIST</label>
+    <input id="songArtist" required maxlength="120" placeholder="Enter artist name">
+   </div>
 
-    <label for="songMood">MOOD</label>
+   <div class="field">
+    <label>MOOD</label>
     <select id="songMood">
-      <option>Chill</option>
-      <option>Romantic</option>
-      <option>Energetic</option>
-      <option>Sad</option>
-      <option>Focus</option>
+     <option>Chill</option>
+     <option>Romantic</option>
+     <option>Energetic</option>
+     <option>Sad</option>
+     <option>Focus</option>
     </select>
+   </div>
 
-    <label for="coverUrl">COVER IMAGE URL (OPTIONAL)</label>
+   <div class="field">
+    <label>COVER IMAGE URL (OPTIONAL)</label>
     <input id="coverUrl" type="url" placeholder="https://example.com/cover.jpg">
+   </div>
 
-    <button class="publish" id="publishButton" type="submit">PUBLISH SONG</button>
-    <p class="status" id="uploadStatus"></p>
+   <div class="field">
+    <label>MP3 FILE (MAXIMUM 8 MB FOR THIS VERSION)</label>
+    <input id="songFile" type="file" accept=".mp3,audio/mpeg" required>
+   </div>
+
+   <button class="full" id="publishBtn" type="submit">PUBLISH SONG</button>
+   <div class="status" id="uploadStatus" role="status"></div>
   </form>
+ </div>
 
-  <p class="note">
-    For the first test, use an MP3 under 8 MB. Larger uploads may exceed the request limits of this upload method.
-  </p>
+ <div class="panel">
+  <h2>Published songs</h2>
+  <p class="muted">Manage the songs currently published in ECHORA Music.</p>
+  <div id="songList" class="status">Loading songs...</div>
+  <button class="secondary full" id="refreshBtn" type="button">REFRESH SONGS</button>
+ </div>
+
 </section>
-
-<section class="panel">
-  <h2>PUBLISHED SONGS</h2>
-  <div id="songList" class="empty">Loading your songs...</div>
-  <p class="status" id="listStatus"></p>
-  <button class="secondary" id="refreshButton">REFRESH LIST</button>
-</section>
-
-</main>
 </div>
 
 <script>
-const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
-const OWNER_EMAIL = "sameerking91220@gmail.com";
-const FUNCTION_URL = SUPABASE_URL + "/functions/v1/echora-github-upload";
+"use strict";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+/* =========================================
+   ECHORA OWNER STUDIO
+========================================= */
+
+const SUPABASE_URL =
+"https://caqhlbidqqlksetyhnnm.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+
+const OWNER_EMAIL =
+"sameerking91220@gmail.com";
+
+const FUNCTION_URL =
+SUPABASE_URL + "/functions/v1/echora-github-upload";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true,
+   flowType:"pkce"
+  }
+ }
 );
 
-const loginBox = document.getElementById("login");
-const studio = document.getElementById("studio");
-const loginStatus = document.getElementById("loginStatus");
-const uploadStatus = document.getElementById("uploadStatus");
-const songList = document.getElementById("songList");
-const publishButton = document.getElementById("publishButton");
+const $ = id => document.getElementById(id);
 
-let currentSongs = [];
+const loginPanel = $("loginPanel");
+const dashboard = $("dashboard");
+const loginStatus = $("loginStatus");
+const uploadStatus = $("uploadStatus");
+const songList = $("songList");
 
-function isOwner(user) {
-  return user &&
-    String(user.email || "").toLowerCase() === OWNER_EMAIL.toLowerCase();
+let currentUser = null;
+let busy = false;
+
+/* =========================================
+   STATUS
+========================================= */
+
+function message(element,text,error=false){
+ element.textContent = text;
+ element.style.color = error ? "#ff7777" : "#aaa";
 }
 
-async function updatePage() {
-  const { data: { session }, error } = await supabase.auth.getSession();
+function showDashboard(user){
+ currentUser = user;
 
-  if (error) {
-    loginStatus.textContent = error.message;
-    return;
-  }
+ const isOwner =
+ user?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase();
 
-  if (!session) {
-    loginBox.style.display = "block";
-    studio.style.display = "none";
-    return;
-  }
+ loginPanel.classList.toggle("hidden",isOwner);
+ dashboard.classList.toggle("hidden",!isOwner);
+ $("logoutBtn").classList.toggle("hidden",!isOwner);
 
-  if (!isOwner(session.user)) {
-    loginStatus.textContent = "This account does not have Owner Studio access.";
-    loginBox.style.display = "block";
-    studio.style.display = "none";
-    return;
-  }
-
-  loginBox.style.display = "none";
-  studio.style.display = "block";
-  await loadSongs();
+ if(isOwner){
+  message(loginStatus,"");
+  loadSongs();
+ }else if(user){
+  message(loginStatus,"This account does not have owner access.",true);
+ }
 }
 
-document.getElementById("loginButton").addEventListener("click", async () => {
-  loginStatus.textContent = "Opening Google sign-in...";
+/* =========================================
+   GOOGLE LOGIN
+========================================= */
 
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.href
+$("googleLoginBtn").addEventListener("click",async function(){
+
+ if(busy)return;
+ busy = true;
+
+ const btn = $("googleLoginBtn");
+ btn.disabled = true;
+ btn.textContent = "OPENING GOOGLE...";
+
+ message(loginStatus,"Connecting to Google...");
+
+ try{
+
+  const redirectUrl =
+   window.location.origin + window.location.pathname;
+
+  const {data,error} = await db.auth.signInWithOAuth({
+   provider:"google",
+   options:{
+    redirectTo:redirectUrl,
+    queryParams:{
+     access_type:"offline",
+     prompt:"select_account"
     }
+   }
   });
 
-  if (error) loginStatus.textContent = error.message;
+  if(error)throw error;
+
+  if(!data?.url){
+   throw new Error("Google login URL was not created.");
+  }
+
+  window.location.assign(data.url);
+
+ }catch(error){
+
+  console.error("ECHORA Google login:",error);
+
+  message(loginStatus,error.message || "Google login failed.",true);
+
+  btn.disabled = false;
+  btn.textContent = "CONTINUE WITH GOOGLE";
+  busy = false;
+ }
 });
 
-async function callOwnerFunction(payload) {
-  const { data: { session } } = await supabase.auth.getSession();
+/* =========================================
+   AUTH SESSION
+========================================= */
 
-  if (!session) throw new Error("Please sign in again.");
+async function checkSession(){
 
-  const response = await fetch(FUNCTION_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + session.access_token,
-      "apikey": SUPABASE_KEY
-    },
-    body: JSON.stringify(payload)
-  });
+ try{
 
-  const result = await response.json();
+  const {data,error} = await db.auth.getSession();
 
-  if (!response.ok || !result.success) {
-    throw new Error(
-      result.error || result.details || "Something went wrong."
-    );
+  if(error)throw error;
+
+  if(data.session?.user){
+   showDashboard(data.session.user);
+  }else{
+   showDashboard(null);
   }
 
-  return result;
+ }catch(error){
+  message(loginStatus,error.message,true);
+ }
 }
 
-function makeFileName(title) {
-  const clean = title
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 65);
+db.auth.onAuthStateChange((event,session)=>{
 
-  return (clean || "echora-song") + "-" +
-    Date.now() + ".mp3";
-}
+ if(event === "SIGNED_IN" || event === "INITIAL_SESSION"){
+  showDashboard(session?.user || null);
+ }
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const result = String(reader.result || "");
-      resolve(result.split(",")[1] || "");
-    };
-
-    reader.onerror = () => reject(
-      new Error("Could not read the selected MP3.")
-    );
-
-    reader.readAsDataURL(file);
-  });
-}
-
-document.getElementById("songForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const file = document.getElementById("audioFile").files[0];
-  const title = document.getElementById("songTitle").value.trim();
-  const artist = document.getElementById("songArtist").value.trim();
-  const mood = document.getElementById("songMood").value;
-  const coverUrl = document.getElementById("coverUrl").value.trim();
-
-  if (!file || !title || !artist) {
-    uploadStatus.textContent = "Please complete all required fields.";
-    return;
-  }
-
-  if (!/\.mp3$/i.test(file.name)) {
-    uploadStatus.textContent = "Please select an MP3 file.";
-    return;
-  }
-
-  if (file.size > 8 * 1024 * 1024) {
-    uploadStatus.textContent = "For this first version, choose an MP3 under 8 MB.";
-    return;
-  }
-
-  publishButton.disabled = true;
-  publishButton.textContent = "UPLOADING...";
-  uploadStatus.textContent = "Preparing your song...";
-
-  try {
-    const fileBase64 = await fileToBase64(file);
-    const fileName = makeFileName(title);
-
-    uploadStatus.textContent = "Uploading MP3 and publishing song...";
-
-    await callOwnerFunction({
-      action: "upload",
-      title,
-      artist,
-      mood,
-      fileName,
-      fileBase64,
-      coverUrl: coverUrl || null
-    });
-
-    uploadStatus.textContent = "Song published successfully!";
-    document.getElementById("songForm").reset();
-
-    await loadSongs();
-  } catch (error) {
-    uploadStatus.textContent = error.message;
-  } finally {
-    publishButton.disabled = false;
-    publishButton.textContent = "PUBLISH SONG";
-  }
+ if(event === "SIGNED_OUT"){
+  currentUser = null;
+  dashboard.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("googleLoginBtn").disabled = false;
+  $("googleLoginBtn").textContent = "CONTINUE WITH GOOGLE";
+ }
 });
 
-async function loadSongs() {
-  songList.textContent = "Loading songs...";
+checkSession();
 
-  const { data, error } = await supabase
-    .from("echora_public_songs")
-    .select("*")
-    .order("created_at", { ascending: false });
+/* =========================================
+   AUTHORIZED FUNCTION REQUEST
+========================================= */
 
-  if (error) {
-    songList.textContent = "Could not load songs: " + error.message;
-    return;
-  }
+async function ownerRequest(body){
 
-  currentSongs = data || [];
-  renderSongs();
+ const {data:{session},error} = await db.auth.getSession();
+
+ if(error)throw error;
+ if(!session)throw new Error("Please sign in again.");
+
+ const response = await fetch(FUNCTION_URL,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer " + session.access_token,
+   "apikey":SUPABASE_KEY
+  },
+  body:JSON.stringify(body)
+ });
+
+ const result = await response.json();
+
+ if(!response.ok){
+  throw new Error(
+   result.error + (result.details ? " " + result.details : "")
+  );
+ }
+
+ return result;
 }
 
-function renderSongs() {
+/* =========================================
+   UPLOAD SONG
+========================================= */
+
+$("uploadForm").addEventListener("submit",async function(event){
+
+ event.preventDefault();
+
+ if(busy)return;
+
+ const title = $("songTitle").value.trim();
+ const artist = $("songArtist").value.trim();
+ const mood = $("songMood").value;
+ const coverUrl = $("coverUrl").value.trim();
+ const file = $("songFile").files[0];
+
+ if(!title || !artist || !file){
+  message(uploadStatus,"Please complete all required fields.",true);
+  return;
+ }
+
+ if(!file.name.toLowerCase().endsWith(".mp3")){
+  message(uploadStatus,"Please select an MP3 file.",true);
+  return;
+ }
+
+ if(file.size > 8 * 1024 * 1024){
+  message(uploadStatus,"The MP3 must be 8 MB or smaller.",true);
+  return;
+ }
+
+ if(coverUrl){
+  try{
+   const parsed = new URL(coverUrl);
+   if(parsed.protocol !== "https:"){
+    throw new Error();
+   }
+  }catch{
+   message(uploadStatus,"Please enter a valid HTTPS cover image URL.",true);
+   return;
+  }
+ }
+
+ busy = true;
+ const btn = $("publishBtn");
+ btn.disabled = true;
+ btn.textContent = "UPLOADING...";
+
+ try{
+
+  message(uploadStatus,"Preparing your song...");
+
+  const base64 = await new Promise((resolve,reject)=>{
+
+   const reader = new FileReader();
+
+   reader.onload = ()=>{
+    const result = String(reader.result);
+    resolve(result.split(",")[1]);
+   };
+
+   reader.onerror = ()=>reject(new Error("Could not read the MP3 file."));
+   reader.readAsDataURL(file);
+  });
+
+  const safeName =
+   file.name
+    .replace(/[^a-zA-Z0-9._-]/g,"-")
+    .replace(/-+/g,"-")
+    .replace(/\.mp3$/i,"")
+    .slice(0,100) +
+   "-" + Date.now() + ".mp3";
+
+  message(uploadStatus,"Publishing your song to ECHORA...");
+
+  const result = await ownerRequest({
+   action:"upload",
+   title,
+   artist,
+   mood,
+   fileName:safeName,
+   fileBase64:base64,
+   coverUrl
+  });
+
+  message(uploadStatus,result.message || "Song published successfully!");
+
+  $("uploadForm").reset();
+
+  await loadSongs();
+
+ }catch(error){
+
+  console.error("ECHORA upload:",error);
+  message(uploadStatus,error.message || "Upload failed.",true);
+
+ }finally{
+
+  busy = false;
+  btn.disabled = false;
+  btn.textContent = "PUBLISH SONG";
+ }
+});
+
+/* =========================================
+   LOAD PUBLISHED SONGS
+========================================= */
+
+async function loadSongs(){
+
+ if(!currentUser ||
+ currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase())return;
+
+ songList.textContent = "Loading songs...";
+
+ try{
+
+  const {data,error} = await db
+   .from("echora_public_songs")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
   songList.innerHTML = "";
 
-  if (!currentSongs.length) {
-    songList.textContent = "No published songs yet.";
-    songList.className = "empty";
-    return;
+  if(!data || data.length === 0){
+   songList.textContent = "No public songs published yet.";
+   return;
   }
 
-  songList.className = "";
+  data.forEach(song=>{
 
-  currentSongs.forEach(song => {
-    const row = document.createElement("div");
-    row.className = "song";
+   const row = document.createElement("div");
+   row.className = "song";
 
-    const cover = document.createElement("img");
-    cover.className = "cover";
-    cover.alt = "";
-    cover.src = song.cover_url || "";
-    if (!song.cover_url) cover.style.visibility = "hidden";
+   const info = document.createElement("div");
+   info.className = "song-info";
 
-    const info = document.createElement("div");
-    info.className = "song-info";
+   const title = document.createElement("strong");
+   title.textContent = song.title || "Untitled";
 
-    const title = document.createElement("strong");
-    title.textContent = song.title;
+   const artist = document.createElement("span");
+   artist.textContent =
+    (song.artist || "Unknown artist") + " · " + (song.mood || "Chill");
 
-    const artist = document.createElement("small");
-    artist.textContent = song.artist + " · " + song.mood;
+   info.append(title,artist);
 
-    info.append(title, artist);
+   const del = document.createElement("button");
+   del.className = "danger";
+   del.textContent = "DELETE";
+   del.type = "button";
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete";
-    deleteButton.textContent = "DELETE";
-    deleteButton.addEventListener("click", () => deleteSong(song));
+   del.addEventListener("click",()=>deleteSong(song.id,del));
 
-    row.append(cover, info, deleteButton);
-    songList.appendChild(row);
-  });
-}
-
-async function deleteSong(song) {
-  const confirmed = window.confirm(
-    "Delete " + song.title + " from public ECHORA Music?"
-  );
-
-  if (!confirmed) return;
-
-  songList.querySelectorAll("button").forEach(button => {
-    button.disabled = true;
+   row.append(info,del);
+   songList.appendChild(row);
   });
 
-  document.getElementById("listStatus").textContent =
-    "Deleting song...";
+ }catch(error){
 
-  try {
-    await callOwnerFunction({
-      action: "delete",
-      songId: song.id
-    });
-
-    document.getElementById("listStatus").textContent =
-      "Song deleted successfully.";
-
-    await loadSongs();
-  } catch (error) {
-    document.getElementById("listStatus").textContent =
-      error.message;
-    await loadSongs();
-  }
+  console.error("ECHORA song list:",error);
+  songList.textContent = "Could not load songs: " + error.message;
+ }
 }
 
-document.getElementById("refreshButton").addEventListener("click", loadSongs);
+/* =========================================
+   DELETE SONG
+========================================= */
 
-supabase.auth.onAuthStateChange(() => {
-  updatePage();
+async function deleteSong(songId,button){
+
+ if(!confirm("Delete this song from public ECHORA Music?"))return;
+
+ button.disabled = true;
+ button.textContent = "DELETING...";
+
+ try{
+
+  const result = await ownerRequest({
+   action:"delete",
+   songId
+  });
+
+  message(uploadStatus,result.message || "Song deleted.");
+  await loadSongs();
+
+ }catch(error){
+
+  message(uploadStatus,error.message || "Delete failed.",true);
+  button.disabled = false;
+  button.textContent = "DELETE";
+ }
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+$("refreshBtn").addEventListener("click",loadSongs);
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+ const {error} = await db.auth.signOut();
+
+ if(error){
+  message(loginStatus,error.message,true);
+ }
 });
-
-updatePage();
 </script>
 </body>
 </html>
