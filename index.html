@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
 <title>ECHORA — Echo Your World</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#080808">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +67,6 @@ body{
   100%{opacity:.78}
 }
 
-/* Lightweight background texture */
 .grain{
   position:fixed;
   inset:0;
@@ -85,8 +86,6 @@ body{
     transition-duration:.01ms!important;
   }
 }
-
-/* HEADER */
 
 header{
   height:72px;
@@ -137,8 +136,6 @@ header{
   border-radius:50%;
   box-shadow:0 0 10px white;
 }
-
-/* HERO */
 
 .hero{
   max-width:1500px;
@@ -259,8 +256,6 @@ header{
   letter-spacing:1px;
 }
 
-/* ORBITAL OBJECT */
-
 .orbital-art{
   position:absolute;
   right:8%;
@@ -300,8 +295,6 @@ header{
   50%{transform:translateY(-14px)}
 }
 
-/* FOOTER */
-
 footer{
   border-top:1px solid var(--line);
   min-height:75px;
@@ -319,8 +312,6 @@ footer strong{
   color:#ddd;
   font-weight:400;
 }
-
-/* MOBILE */
 
 @media(max-width:700px){
 
@@ -491,10 +482,7 @@ footer strong{
 </footer>
 
 <script>
-/* PERFORMANCE-FRIENDLY STARS
-   Star positions are assigned once and never changed.
-   Only opacity animates, so stars cannot randomly jump across the screen.
-*/
+/* PERFORMANCE-FRIENDLY STARS */
 (function(){
   const container = document.getElementById("stars");
   if(!container) return;
@@ -520,6 +508,14 @@ footer strong{
 
   container.appendChild(fragment);
 })();
+
+/* ECHORA PWA SERVICE WORKER */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("ECHORA PWA:", error));
+  });
+}
 </script>
 
 </body>
