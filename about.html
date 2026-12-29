@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,8 +37,24 @@ h1{font-size:clamp(48px,9vw,90px);font-weight:900;letter-spacing:-5px;line-heigh
 .report-wrap{border:1px solid var(--line);padding:35px;display:grid;grid-template-columns:.8fr 1.2fr;gap:45px}
 .report-copy h3{font-size:29px;letter-spacing:-1px;margin-bottom:14px}.report-copy p{font-size:14px;color:#888;line-height:1.9}.report-note{margin-top:25px;color:#666!important;font:10px var(--mono)!important;letter-spacing:1px}
 form{display:grid;gap:17px}.field{display:grid;gap:9px}.field label{font:10px var(--mono);letter-spacing:2px;color:#888}
-input,select,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:0;padding:14px;color:#f5f5f5;font:13px var(--sans);outline:none;transition:border-color .2s}
-input:focus,select:focus,textarea:focus{border-color:#888}select{appearance:none}select option{background:#080808;color:white}textarea{min-height:135px;resize:vertical;line-height:1.7}input::placeholder,textarea::placeholder{color:#555}
+input,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:0;padding:14px;color:#f5f5f5;font:13px var(--sans);outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:#888}
+.select-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.custom-select{position:relative;width:100%}
+.select-trigger{width:100%;min-height:48px;padding:14px 46px 14px 14px;background:#0d0d0d;border:1px solid var(--line);border-radius:0;color:#f5f5f5;text-align:left;font:13px var(--sans);cursor:pointer;position:relative;transition:border-color .2s,background .2s}
+.select-trigger:hover,.custom-select.open .select-trigger{border-color:#777;background:#101010}
+.select-trigger.placeholder{color:#666}
+.select-trigger:after{content:"";position:absolute;right:17px;top:50%;width:8px;height:8px;border-right:1px solid #aaa;border-bottom:1px solid #aaa;transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.custom-select.open .select-trigger:after{transform:translateY(-25%) rotate(225deg)}
+.select-menu{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:#0b0b0b;border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 45px rgba(0,0,0,.8);max-height:260px;overflow-y:auto;display:none;padding:5px}
+.custom-select.open .select-menu{display:block;animation:menuIn .16s ease-out}\n.custom-select.opens-up .select-menu{top:auto;bottom:calc(100% + 6px)}
+@keyframes menuIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.select-option{display:block;width:100%;padding:13px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:transparent;color:#bbb;text-align:left;font:13px var(--sans);cursor:pointer}
+.select-option:last-child{border-bottom:0}
+.select-option:hover,.select-option:focus{background:#171717;color:#fff;outline:none}
+.select-option[aria-selected="true"]{color:#fff;background:#151515}
+.select-option[aria-selected="true"]:after{content:"  ✓";float:right;color:#aaa}
+textarea{min-height:135px;resize:vertical;line-height:1.7}input::placeholder,textarea::placeholder{color:#555}
 .submit{justify-self:start;background:#f5f5f5;color:#080808;border:1px solid #f5f5f5;padding:15px 21px;font:900 10px var(--sans);letter-spacing:2px;cursor:pointer;transition:background .2s,color .2s}.submit:hover{background:transparent;color:white}.submit:disabled{opacity:.5;cursor:wait}
 .form-status{min-height:20px;color:#aaa;font:11px var(--mono);letter-spacing:.5px;line-height:1.6}.form-status.success{color:#d5d5d5}.form-status.error{color:#e1a0a0}
 footer{border-top:1px solid var(--line);padding:25px 6%;display:flex;justify-content:space-between;gap:15px;color:#666;font:10px var(--mono);letter-spacing:1px}
@@ -108,6 +123,87 @@ footer a{color:#aaa;text-decoration:none}footer a:hover{color:white}
 const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ECHORA-styled dropdowns: avoid the browser/Android native white picker.
+document.querySelectorAll('select').forEach(select => {
+  select.classList.add('select-native');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'custom-select';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  const menu = document.createElement('div');
+  menu.className = 'select-menu';
+  menu.setAttribute('role', 'listbox');
+
+  const refresh = () => {
+    const selected = select.options[select.selectedIndex];
+    trigger.textContent = selected ? selected.textContent : 'Choose an option';
+    trigger.classList.toggle('placeholder', !select.value);
+    [...menu.children].forEach((item, index) => {
+      item.setAttribute('aria-selected', String(select.options[index].value === select.value));
+    });
+  };
+
+  [...select.options].forEach(option => {
+    if (option.disabled) return;
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'select-option';
+    item.textContent = option.textContent;
+    item.setAttribute('role', 'option');
+    item.addEventListener('click', () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      refresh();
+      wrapper.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.focus();
+    });
+    menu.appendChild(item);
+  });
+
+  trigger.addEventListener('click', () => {
+    const willOpen = !wrapper.classList.contains('open');
+    document.querySelectorAll('.custom-select.open').forEach(open => {
+      open.classList.remove('open');
+      open.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+    });
+    wrapper.classList.toggle('open', willOpen);
+    wrapper.classList.remove('opens-up');
+    if (willOpen) {
+      const rect = trigger.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      if (spaceBelow < 285 && spaceAbove > spaceBelow) wrapper.classList.add('opens-up');
+    }
+    trigger.setAttribute('aria-expanded', String(willOpen));
+  });
+  select.addEventListener('change', refresh);
+  wrapper.append(trigger, menu);
+  select.insertAdjacentElement('afterend', wrapper);
+  refresh();
+});
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.custom-select')) {
+    document.querySelectorAll('.custom-select.open').forEach(wrapper => {
+      wrapper.classList.remove('open');
+      wrapper.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+    });
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    document.querySelectorAll('.custom-select.open').forEach(wrapper => {
+      wrapper.classList.remove('open');
+      wrapper.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+      wrapper.querySelector('.select-trigger').focus();
+    });
+  }
+});
 
 document.querySelectorAll('.faq-question').forEach(button => {
   button.addEventListener('click', () => {
