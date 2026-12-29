@@ -1,4 +1,4 @@
-const CACHE_NAME = "echora-shell-v2";
+const CACHE_NAME = "echora-shell-v3";
 
 const APP_FILES = [
   "./",
@@ -6,8 +6,8 @@ const APP_FILES = [
   "./music.html",
   "./requests.html",
   "./manifest.json",
-  "./icons/echora-icon-192.png",
-  "./icons/echora-icon-512.png"
+  "./icons/echora-icon-192(2).png",
+  "./icons/echora-icon-512(2).png"
 ];
 
 self.addEventListener("install", event => {
