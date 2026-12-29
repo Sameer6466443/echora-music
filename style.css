@@ -1,1828 +1,967 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080808">
-<title>ECHORA — Music</title>
-
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-:root{
-  --bg:#080808;
-  --white:#f5f5f5;
-  --muted:#888;
-  --line:rgba(255,255,255,.13);
-  --mono:"DM Mono",monospace;
-  --sans:"DM Sans",sans-serif;
+:root {
+--bg: #10091c;
+--panel: #191128;
+--panel-light: #211733;
+--border: rgba(215, 183, 255, 0.12);
+--text: #f8f4ff;
+--muted: #a69bb8;
+--purple: #a970ff;
+--pink: #e39cff;
+--green: #a6f0c6;
 }
 
-body{
-  background:var(--bg);
-  color:var(--white);
-  font-family:var(--sans);
-  padding-bottom:125px;
-}
-
-header{
-  height:72px;
-  padding:0 6%;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.brand{
-  color:white;
-  text-decoration:none;
-  font-size:21px;
-  font-weight:900;
-  letter-spacing:4px;
-}
-
-.back{
-  color:#aaa;
-  text-decoration:none;
-  font:11px var(--mono);
-  letter-spacing:1px;
-}
-
-main{
-  max-width:1200px;
-  margin:auto;
-  padding:55px 6%;
-}
-
-.eyebrow{
-  color:#888;
-  font:11px var(--mono);
-  letter-spacing:3px;
-  margin-bottom:20px;
-}
-
-h1{
-  font-size:clamp(48px,9vw,90px);
-  font-weight:900;
-  letter-spacing:-5px;
-  line-height:1;
-}
-
-.intro{
-  margin-top:18px;
-  color:#888;
-  font-size:15px;
-}
-
-.section-title{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:65px 0 25px;
-}
-
-.section-title h2{
-  font-size:21px;
-  font-weight:700;
-}
-
-.section-title span{
-  color:#777;
-  font:10px var(--mono);
-  letter-spacing:2px;
-}
-
-.featured{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  min-height:290px;
-  border:1px solid var(--line);
-  overflow:hidden;
-}
-
-.feature-art{
-  min-height:290px;
-  display:grid;
-  place-items:center;
-  background:
-    radial-gradient(circle at 50% 45%,#454545,#151515 45%,#080808 75%);
-  position:relative;
-}
-
-.disc{
-  width:155px;
-  height:155px;
-  border-radius:50%;
-  background:repeating-radial-gradient(circle,#161616 0 4px,#292929 5px 6px);
-  border:1px solid #777;
-  display:grid;
-  place-items:center;
-  box-shadow:0 0 65px #ffffff15;
-  animation:spin 8s linear infinite;
-  animation-play-state:paused;
-}
-
-.disc.playing{animation-play-state:running}
-
-.disc::after{
-  content:"E";
-  width:42px;
-  height:42px;
-  border-radius:50%;
-  background:#ddd;
-  color:#080808;
-  display:grid;
-  place-items:center;
-  font-size:20px;
-  font-weight:900;
-}
-
-@keyframes spin{to{transform:rotate(360deg)}}
-
-.feature-info{
-  padding:40px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-}
-
-.feature-info small{
-  color:#888;
-  font:10px var(--mono);
-  letter-spacing:2px;
-}
-
-.feature-info h3{
-  font-size:34px;
-  margin:15px 0;
-}
-
-.feature-info p{
-  color:#888;
-  font-size:14px;
-  line-height:1.8;
-}
-
-.feature-button{
-  margin-top:25px;
-  padding:15px 20px;
-  width:max-content;
-  background:white;
-  color:black;
-  border:0;
-  cursor:pointer;
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-
-/* EXPLORE MOODS */
-
-.categories{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:15px;
-  padding:12px 8px;
-  align-items:center;
-}
-
-.category{
-  width:100%;
-  height:130px;
-  min-height:130px;
-  padding:22px;
-  border:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  background:transparent;
-  color:white;
-  cursor:pointer;
-  text-align:left;
-  font-family:var(--sans);
-  position:relative;
-  z-index:1;
-  transform:scale(1);
-  transition:
-    transform .35s cubic-bezier(.2,.8,.2,1),
-    background .3s ease,
-    border-color .3s ease,
-    box-shadow .3s ease;
-}
-
-.category:hover{
-  background:#141414;
-  border-color:#777;
-}
-
-.category.active{
-  background:#202020;
-  border-color:#ddd;
-  transform:scale(1.09);
-  z-index:3;
-  box-shadow:0 8px 25px rgba(255,255,255,.09);
-}
-
-.category:active{transform:scale(1.09)}
-
-.category strong{font-size:18px}
-
-.category span{
-  color:#777;
-  font:10px var(--mono);
-  letter-spacing:2px;
-}
-
-/* LIBRARY TOOLS */
-
-.library-tools{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:22px;
-}
-
-.search{
-  flex:1;
-  min-width:180px;
-  background:#111;
-  border:1px solid var(--line);
-  padding:14px 16px;
-  color:white;
-  outline:none;
-  font:12px var(--mono);
-}
-
-.search:focus{border-color:#888}
-
-.upload-button{
-  background:white;
-  color:black;
-  border:0;
-  padding:14px 18px;
-  font:11px var(--mono);
-  font-weight:700;
-  letter-spacing:1px;
-  cursor:pointer;
-}
-
-#fileInput{display:none}
-
-/* TRACK LISTS */
-
-.track-list{
-  border-top:1px solid var(--line);
-}
-
-.track{
-  display:grid;
-  grid-template-columns:45px 1fr auto auto;
-  gap:15px;
-  align-items:center;
-  padding:15px 12px;
-  border-bottom:1px solid var(--line);
-  cursor:pointer;
-  transition:background .2s;
-}
-
-.track:hover,
-.track.current{
-  background:#151515;
-}
-
-.track-number{
-  color:#777;
-  font:12px var(--mono);
-}
-
-.track-info strong{
-  display:block;
-  font-size:14px;
-  font-weight:600;
-}
-
-.track-info span{
-  display:block;
-  color:#777;
-  font-size:11px;
-  margin-top:5px;
-}
-
-.track-action{
-  color:#aaa;
-  font-size:18px;
-  padding:8px;
-}
-
-.favorite-button{
-  width:36px;
-  height:36px;
-  border:0;
-  background:transparent;
-  color:#777;
-  font-size:23px;
-  cursor:pointer;
-  display:grid;
-  place-items:center;
-  transition:transform .2s,color .2s;
-}
-
-.favorite-button:hover{
-  transform:scale(1.2);
-  color:white;
-}
-
-.favorite-button.is-favorite{
-  color:white;
-}
-
-.empty{
-  padding:35px 20px;
-  border:1px solid var(--line);
-  text-align:center;
-  color:#777;
-  font-size:13px;
-  line-height:2;
-}
-
-footer{
-  padding:30px 15px;
-  text-align:center;
-  color:#777;
-  font:10px var(--mono);
-  letter-spacing:2px;
-}
-
-/* MUSIC PLAYER */
-
-.player{
-  position:fixed;
-  z-index:20;
-  bottom:0;
-  left:0;
-  width:100%;
-  min-height:88px;
-  background:#111;
-  border-top:1px solid rgba(255,255,255,.18);
-  padding:12px 5%;
-  display:grid;
-  grid-template-columns:1fr 1.3fr 1fr;
-  align-items:center;
-  gap:20px;
-}
-
-.now-playing{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-width:0;
-}
-
-.mini-art{
-  width:48px;
-  height:48px;
-  flex-shrink:0;
-  background:radial-gradient(circle,#555,#171717 65%,#080808);
-  border:1px solid #555;
-  display:grid;
-  place-items:center;
-  font-weight:900;
-  font-size:19px;
-}
-
-.now-text{min-width:0}
-
-.now-text strong{
-  display:block;
-  font-size:13px;
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-}
-
-.now-text span{
-  display:block;
-  color:#888;
-  font-size:11px;
-  margin-top:4px;
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-}
-
-.controls{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:8px;
-  min-width:0;
-}
-
-.control-buttons{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-}
-
-.control-buttons button{
-  background:none;
-  border:0;
-  color:#aaa;
-  cursor:pointer;
-  font-size:17px;
-  min-width:25px;
-  min-height:30px;
-  padding:3px;
-  transition:color .2s, transform .2s;
-}
-
-.control-buttons button:hover{
-  color:white;
-  transform:scale(1.08);
-}
-
-.control-buttons button svg{
-  display:block;
-  width:20px;
-  height:20px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-
-.control-buttons .play-button svg{
-  width:17px;
-  height:17px;
-  fill:currentColor;
-  stroke:none;
-}
-
-.control-buttons button.active{
-  color:white;
-  text-shadow:0 0 10px rgba(255,255,255,.65);
-}
-
-.control-buttons .play-button{
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  background:white;
-  color:black;
-  font-size:15px;
-}
-
-.progress-row{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:9px;
-  color:#777;
-  font:9px var(--mono);
-}
-
-input[type="range"]{
-  accent-color:white;
-  cursor:pointer;
-}
-
-#progress{flex:1;height:3px}
-
-.volume-area{
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:10px;
-  color:#aaa;
-}
-
-#volume{width:85px}
-
-.player-status{
-  color:#777;
-  font:9px var(--mono);
-  text-align:right;
-  margin-top:5px;
-}
-
-@media(max-width:650px){
-
-  header{height:65px;padding:0 5%}
-  main{padding:42px 5%}
-  h1{letter-spacing:-3px}
-
-  .featured{grid-template-columns:1fr}
-  .feature-art{min-height:220px}
-  .feature-info{padding:27px}
-
-  .categories{
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:12px;
-    padding:10px 6px;
+- {
+  box-sizing: border-box;
   }
 
-  .category{
-    height:115px;
-    min-height:115px;
-    padding:16px;
-  }
-
-  .category strong{font-size:15px}
-  .category.active{transform:scale(1.07)}
-  .section-title{margin-top:45px}
-
-  .track{
-    grid-template-columns:28px minmax(0,1fr) auto auto;
-    gap:8px;
-    padding:14px 5px;
-  }
-
-  .track-info strong{font-size:13px}
-  .track-info span{font-size:10px}
-  .favorite-button{
-    width:30px;
-    font-size:21px;
-  }
-
-  .player{
-    min-height:112px;
-    padding:10px 12px;
-    grid-template-columns:1fr auto;
-    gap:8px 12px;
-  }
-
-  .now-playing{grid-column:1;grid-row:1}
-  .controls{grid-column:1 / -1;grid-row:2}
-  .volume-area{grid-column:2;grid-row:1}
-  #volume{width:55px}
-  .control-buttons{gap:18px}
-  .control-buttons button{font-size:16px}
-  .progress-row{max-width:100%}
-  .mini-art{width:40px;height:40px}
-  .player-status{display:none}
-}
-
-@media(prefers-reduced-motion:reduce){
-  .category{transition:none}
-}
-
-
-/* ECHORA SECTION NAVIGATION */
-.section-nav{
-  position:sticky;
-  top:0;
-  z-index:15;
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:12px 0;
-  margin:26px 0 8px;
-  background:rgba(8,8,8,.96);
-  border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);
-  scrollbar-width:none;
-}
-.section-nav::-webkit-scrollbar{display:none}
-.section-tab{
-  flex:0 0 auto;
-  border:1px solid var(--line);
-  background:transparent;
-  color:#999;
-  padding:11px 15px;
-  font:10px var(--mono);
-  letter-spacing:1px;
-  cursor:pointer;
-  white-space:nowrap;
-}
-.section-tab.active{
-  color:#080808;
-  background:#f5f5f5;
-  border-color:#f5f5f5;
-}
-.dashboard-view{display:none;animation:sectionIn .22s ease}
-.discover-note{margin:22px 0 8px;padding:15px;border:1px solid var(--line);color:#888;font:11px/1.7 var(--mono)}
-.discover-note strong{color:#eee;font-weight:500}
-.dashboard-view.active{display:block}
-@keyframes sectionIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.view-heading{
-  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
-  margin:30px 0 22px;
-}
-.view-heading h2{font-size:clamp(25px,5vw,36px);letter-spacing:-1px}
-.view-heading span{color:#777;font:10px var(--mono);letter-spacing:2px;text-align:right}
-.account-panel{margin:28px 0 8px;padding:17px 19px}
-.account-top{margin-bottom:10px;flex-direction:row;align-items:center}
-.account-top strong{font-size:13px}
-.account-fields{grid-template-columns:1fr 1fr}
-.account-message{margin-top:8px}
-.account-user{font-size:11px}
-.account-actions{margin-top:9px}
-.account-actions button{padding:10px 14px}
-
-@media(max-width:650px){
-  main{padding:30px 5% 42px}
-  .eyebrow{margin-bottom:15px}
-  h1{font-size:clamp(42px,11vw,64px);letter-spacing:-2.8px;line-height:1.02}
-  .intro{margin-top:13px;font-size:13px;line-height:1.6}
-  .account-panel{margin:22px 0 6px;padding:15px}
-  .account-top{flex-direction:row;align-items:center;gap:8px}
-  .account-status{font-size:9px;text-align:right}
-  .section-nav{margin-top:20px;gap:7px;padding:10px 0}
-  .section-tab{padding:10px 12px;font-size:9px}
-  .view-heading{margin:26px 0 18px}
-  .section-title{margin:30px 0 18px}
-  .featured{min-height:0}
-  .feature-art{min-height:190px}
-  .feature-info{padding:23px}
-  .feature-info h3{font-size:29px}
-  .categories{padding:6px 2px;gap:10px}
-  .category{height:100px;min-height:100px;padding:14px}
-  .category.active{transform:scale(1.025)}
-}
-
-/* ACCOUNT + CLOUD UPLOAD */
-.account-panel{
-  margin:42px 0 10px;
-  border:1px solid var(--line);
-  background:#101010;
-  padding:22px;
-}
-.account-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-.account-top strong{font-size:14px;letter-spacing:.5px}
-.account-status{font:10px var(--mono);letter-spacing:1px;color:#999}
-.account-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.account-fields input,.upload-form input,.upload-form select{
-  width:100%;background:#080808;border:1px solid var(--line);padding:13px;color:#fff;outline:none;font:12px var(--mono);min-width:0
-}
-.account-fields input:focus,.upload-form input:focus,.upload-form select:focus{border-color:#aaa}
-.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.account-entry-actions{flex-direction:column}
-.account-entry-actions button{width:100%;min-height:46px}
-.guest-modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px}
-.guest-modal.open{display:flex}
-.guest-dialog{width:min(100%,440px);background:#111;border:1px solid #555;padding:26px;box-shadow:0 20px 80px #000}
-.guest-dialog h3{font-size:21px;letter-spacing:.5px;margin-bottom:13px}
-.guest-dialog p{font-size:13px;color:#bbb;line-height:1.75}
-.guest-dialog .modal-actions{flex-direction:column}
-.guest-dialog .modal-actions button{min-height:45px}
-.account-actions button,.modal-actions button{
-  border:1px solid #777;background:#eee;color:#080808;padding:12px 16px;font:11px var(--mono);font-weight:700;letter-spacing:1px;cursor:pointer
-}
-.account-actions .secondary,.modal-actions .secondary{background:transparent;color:#ddd;border-color:var(--line)}
-.account-message{font:11px var(--mono);color:#aaa;line-height:1.6;margin-top:12px;min-height:16px;overflow-wrap:anywhere}
-.account-user{font-size:12px;color:#aaa;line-height:1.7;overflow-wrap:anywhere}
-.account-user strong{color:#fff}
-.upload-limit{font:10px var(--mono);letter-spacing:1px;color:#888;margin-top:10px}
-.track.has-delete{grid-template-columns:45px minmax(0,1fr) auto auto 38px}
-.cloud-delete{
-  width:34px;height:34px;display:grid;place-items:center;
-  border:1px solid rgba(255,255,255,.13);border-radius:50%;
-  background:#191919;color:#aaa;font:22px/1 var(--sans);cursor:pointer;
-  transition:background .2s,color .2s,border-color .2s,transform .2s;
-}
-.cloud-delete:hover{background:#292929;border-color:#888;color:#fff;transform:scale(1.05)}
-.cloud-delete:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.upload-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.file-dropzone{
-  display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:16px;
-  border:1px dashed #666;background:linear-gradient(135deg,#171717,#0b0b0b);
-  color:#eee;text-align:left;cursor:pointer;transition:border-color .2s,background .2s;
-}
-.file-dropzone:hover,.file-dropzone:focus-visible{border-color:#ddd;background:#191919}
-.file-drop-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #555;border-radius:50%;font-size:21px}
-.file-drop-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
-.file-drop-copy strong{font-size:12px;letter-spacing:.5px}
-.file-drop-copy span{overflow:hidden;color:#888;font:10px/1.5 var(--mono);text-overflow:ellipsis;white-space:nowrap}
-.upload-toast{
-  position:fixed;left:50%;bottom:110px;z-index:5000;display:flex;align-items:center;gap:12px;
-  width:min(420px,calc(100vw - 28px));padding:15px 17px;
-  border:1px solid #555;background:rgba(20,20,20,.97);color:#f5f5f5;
-  box-shadow:0 16px 55px #000b;opacity:0;pointer-events:none;
-  transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
-}
-.upload-toast.show{opacity:1;transform:translate(-50%,0)}
-.upload-toast-mark{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid #777;border-radius:50%;font-size:16px}
-.upload-toast-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
-.upload-toast-copy strong{font-size:12px;letter-spacing:.5px}
-.upload-toast-copy span{color:#aaa;font-size:11px;line-height:1.5}
-@media(max-width:650px){
-  .track.has-delete{grid-template-columns:28px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
-  .cloud-delete{width:31px;height:31px;font-size:20px}
-  .upload-toast{bottom:128px}
-}
-.upload-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}
-.upload-modal.open{display:flex}
-.upload-form{width:min(100%,440px);background:#111;border:1px solid #444;padding:25px;box-shadow:0 20px 80px #000}
-.upload-form h3{font-size:22px;margin-bottom:8px}
-.upload-form p{font-size:12px;color:#888;line-height:1.6;margin-bottom:18px}
-.upload-form label{display:block;font:10px var(--mono);letter-spacing:1px;color:#999;margin:14px 0 7px}
-.upload-form input[type=file]{padding:10px}
-.upload-form select{appearance:auto}
-.modal-actions{display:flex;gap:10px;margin-top:20px}
-.modal-actions button{flex:1}
-@media(max-width:600px){
- .account-panel{padding:17px;margin-top:30px}
- .account-fields{grid-template-columns:1fr}
- .account-top{align-items:flex-start;flex-direction:column}
- .upload-form{padding:20px}
-}
-
-/* LOGIN GATE: keep the music experience hidden until authentication succeeds. */
-body.auth-locked{
-  min-height:100vh;
-  overflow-x:hidden;
-}
-body.auth-locked main > :not(.account-panel){
-  display:none !important;
-}
-body.auth-locked footer,
-body.auth-locked .player,
-body.auth-locked .upload-modal{
-  display:none !important;
-}
-body.auth-locked .account-panel{
-  position:fixed;
-  z-index:2000;
-  left:50%;
-  top:50%;
-  transform:translate(-50%,-50%);
-  width:min(440px,calc(100vw - 32px));
-  margin:0;
-  padding:28px;
-  background:#111;
-  border:1px solid rgba(255,255,255,.24);
-  box-shadow:0 24px 90px rgba(0,0,0,.75);
-}
-body.auth-locked .account-top{
-  display:block;
-  margin-bottom:22px;
-}
-body.auth-locked .account-top strong{
-  display:block;
-  font-size:19px;
-  letter-spacing:1px;
-  margin-bottom:10px;
-}
-body.auth-locked .account-status{
-  display:inline-block;
-  font-size:9px;
-}
-body.auth-locked .account-message{
-  margin-top:16px;
-}
-@media(max-width:600px){
-  body.auth-locked .account-panel{padding:23px}
-}
-
-</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-
-<body class="auth-locked">
-
-<header>
-  <a href="index.html" class="brand">ECHORA</a>
-  <a href="index.html" class="back">← BACK HOME</a>
-</header>
-
-<main>
-
-<div class="eyebrow">ECHORA / MUSIC EXPERIENCE</div>
-
-<h1>YOUR WORLD.<br>YOUR SOUND.</h1>
-
-<p class="intro">
-Find your sound. Make every moment yours.
-</p>
-
-<section class="account-panel" aria-label="ECHORA account">
-  <div class="account-top">
-    <strong>YOUR ECHORA ACCOUNT</strong>
-    <span class="account-status" id="accountStatus">NOT SIGNED IN</span>
-  </div>
-  <div id="signedOutView">
-    <div class="account-actions account-entry-actions">
-      <button type="button" id="googleSignInButton">CONTINUE WITH GOOGLE</button>
-      <button type="button" class="secondary" id="continueGuestButton">CONTINUE AS GUEST</button>
-    </div>
-  </div>
-  <div id="signedInView" hidden>
-    <div class="account-user" id="accountUserLabel">SIGNED IN AS <strong id="accountUserEmail"></strong></div>
-    <div class="upload-limit" id="accountLimit">YOUR PERSONAL MUSIC LIBRARY</div>
-    <div class="account-actions">
-      <button type="button" class="secondary" id="signOutButton">LOG OUT</button>
-    </div>
-  </div>
-  <div class="account-message" id="accountMessage" aria-live="polite">Sign in with Google to access your personal music uploads across devices, or continue as a guest.</div>
-</section>
-
-<nav class="section-nav" aria-label="Music sections">
-  <button class="section-tab active" type="button" data-section="discover">01&nbsp; DISCOVER</button>
-  <button class="section-tab" type="button" data-section="favorites">02&nbsp; FAVOURITES</button>
-  <button class="section-tab" type="button" data-section="recent">03&nbsp; RECENT</button>
-  <button class="section-tab" type="button" data-section="library">04&nbsp; MY LIBRARY</button>
-</nav>
-
-<section class="dashboard-view active" id="discoverView" data-view="discover" aria-label="Discover music">
-  <div class="section-title"><h2>Featured</h2><span>01 / EXPLORE</span></div>
-  <section class="featured">
-    <div class="feature-art"><div class="disc" id="featureDisc"></div></div>
-    <div class="feature-info">
-      <small>WELCOME TO ECHORA</small>
-      <h3>Feel every sound.</h3>
-      <p>A place where music meets moments. Discover your next favourite sound.</p>
-      <button class="feature-button" type="button" id="browseLibraryButton">EXPLORE MUSIC ↗</button>
-    </div>
-  </section>
-
-  <div class="section-title"><h2>Explore moods</h2><span>02 / DISCOVER</span></div>
-  <section class="categories">
-    <button class="category" data-mood="Chill"><strong>Chill</strong><span>01 / RELAX</span></button>
-    <button class="category" data-mood="Romantic"><strong>Romantic</strong><span>02 / FEEL</span></button>
-    <button class="category" data-mood="Energetic"><strong>Energetic</strong><span>03 / MOVE</span></button>
-    <button class="category" data-mood="Sad"><strong>Sad</strong><span>04 / EMOTIONS</span></button>
-    <button class="category" data-mood="Focus"><strong>Focus</strong><span>05 / CONCENTRATE</span></button>
-    <button class="category active" data-mood="All"><strong>All time</strong><span>06 / CLASSICS</span></button>
-  </section>
-  <div class="discover-note">Choose a mood, then open <strong>MY LIBRARY</strong> to browse and play matching tracks.</div>
-</section>
-
-<section class="dashboard-view" id="favoritesView" data-view="favorites" aria-label="Favourite songs">
-  <div class="view-heading"><h2>Favourites ♡</h2><span id="favoriteCount">00 / SAVED</span></div>
-  <div class="track-list" id="favoriteList"></div>
-</section>
-
-<section class="dashboard-view" id="recentView" data-view="recent" aria-label="Recently played songs">
-  <div class="view-heading"><h2>Recently played</h2><span id="recentCount">00 / TRACKS</span></div>
-  <div class="track-list" id="recentList"></div>
-</section>
-
-<section class="dashboard-view" id="libraryView" data-view="library" aria-label="Music library">
-  <div class="view-heading"><h2>Your library</h2><span id="trackCount">03 / TRACKS</span></div>
-  <div class="library-tools">
-    <input class="search" type="search" id="searchInput" placeholder="SEARCH SONGS OR ARTISTS..." aria-label="Search songs or artists">
-    <button class="upload-button" id="openUploadButton" type="button">+ ADD YOUR MUSIC</button>
-  </div>
-  <div class="track-list" id="trackList"></div>
-</section>
-
-</main>
-
-
-<div class="guest-modal" id="guestModal" role="dialog" aria-modal="true" aria-labelledby="guestHeading">
-  <div class="guest-dialog">
-    <h3 id="guestHeading">CONTINUE AS GUEST?</h3>
-    <p>Explore the music. Enjoy the sound. Guest access lets you listen to songs available in ECHORA, while your personal music library awaits when you sign in. ♡</p>
-    <div class="account-message">Guests can listen to public ECHORA songs, but cannot upload or delete songs, access personal music libraries, or sync a personal collection across devices.</div>
-    <div class="modal-actions">
-      <button type="button" id="confirmGuestButton">OKAY, CONTINUE AS GUEST</button>
-      <button type="button" class="secondary" id="cancelGuestButton">GO BACK</button>
-    </div>
-  </div>
-</div>
-
-<div class="upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadHeading">
-  <form class="upload-form" id="uploadForm">
-    <h3 id="uploadHeading">Add your music</h3>
-    <p>Your song will be saved privately to your ECHORA account and available when you log in on another device.</p>
-    <label for="cloudSongFile">SONG FILE</label>
-    <input class="upload-file-input" id="cloudSongFile" type="file" accept="audio/*" required aria-describedby="selectedSongFileName">
-    <button class="file-dropzone" type="button" id="chooseCloudFileButton" aria-label="Choose an audio file">
-      <span class="file-drop-icon" aria-hidden="true">↥</span>
-      <span class="file-drop-copy">
-        <strong>CHOOSE YOUR AUDIO</strong>
-        <span id="selectedSongFileName">MP3, WAV, M4A and other supported audio files</span>
-      </span>
-    </button>
-    <label for="cloudSongTitle">SONG NAME</label>
-    <input id="cloudSongTitle" type="text" maxlength="120" placeholder="Enter song name" required>
-    <label for="cloudSongArtist">ARTIST</label>
-    <input id="cloudSongArtist" type="text" maxlength="120" placeholder="Artist name" value="Unknown Artist">
-    <label for="cloudSongMood">MOOD / CATEGORY</label>
-    <select id="cloudSongMood" required>
-      <option value="Chill">Chill</option>
-      <option value="Romantic">Romantic</option>
-      <option value="Energetic">Energetic</option>
-      <option value="Sad">Sad</option>
-      <option value="Focus">Focus</option>
-    </select>
-    <div class="modal-actions">
-      <button type="button" class="secondary" id="cancelUploadButton">CANCEL</button>
-      <button type="submit" id="saveUploadButton">UPLOAD SONG</button>
-    </div>
-    <div class="account-message" id="uploadMessage" aria-live="polite"></div>
-  </form>
-</div>
-
-<div class="upload-toast" id="echoraToast" role="status" aria-live="polite" aria-atomic="true">
-  <span class="upload-toast-mark" id="echoraToastMark" aria-hidden="true">✓</span>
-  <span class="upload-toast-copy"><strong id="echoraToastTitle">ECHORA</strong><span id="echoraToastMessage">Your song is ready.</span></span>
-</div>
-
-<footer>
-ECHORA © 2026 — CREATED BY SAMEER
-</footer>
-
-<div class="player">
-
-<div class="now-playing">
-<div class="mini-art">E</div>
-<div class="now-text">
-<strong id="songTitle">Choose a song</strong>
-<span id="songArtist">ECHORA MUSIC</span>
-</div>
-</div>
-
-<div class="controls">
-
-<div class="control-buttons">
-<button id="shuffleButton" onclick="toggleShuffle()" aria-label="Turn shuffle on" title="Shuffle">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 7h2.5c4.5 0 6 10 10 10H21M16 16l5 1-5 4M4 17h2.5c1.8 0 3.1-1.5 4.2-3.2M14 8.2c.8-.7 1.6-1.2 2.5-1.2H21M16 3l5 1-5 4" /></svg>
-</button>
-<button onclick="previousSong()" aria-label="Previous song" title="Previous">⏮</button>
-<button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">
-<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-</button>
-<button onclick="nextSong()" aria-label="Next song" title="Next">⏭</button>
-<button id="repeatButton" onclick="toggleRepeat()" aria-label="Turn repeat on" title="Repeat current song">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg>
-</button>
-</div>
-
-<div class="progress-row">
-<span id="currentTime">0:00</span>
-<input type="range" id="progress" min="0" max="100" value="0">
-<span id="duration">0:00</span>
-</div>
-
-</div>
-
-<div class="volume-area">
-<span>VOL</span>
-<input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
-</div>
-
-<div class="player-status" id="playerStatus">READY TO PLAY</div>
-
-</div>
-
-<audio id="audio" preload="metadata"></audio>
-
-<script>
-
-/* ECHORA SUPABASE CONNECTION */
-const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const ECHORA_OWNER_EMAIL = "sameerking91220@gmail.com";
-let currentUser = null;
-let guestMode = sessionStorage.getItem("echora_guest_mode")==="true";
-let cloudSongIds = new Set();
-let cloudLoadRequest = 0;
-let uploadInProgress = false;
-let toastTimer = null;
-
-function showEchoraToast(message,title="ECHORA",mark="✓"){
-  const toast=document.getElementById("echoraToast");
-  document.getElementById("echoraToastTitle").textContent=title;
-  document.getElementById("echoraToastMessage").textContent=message;
-  document.getElementById("echoraToastMark").textContent=mark;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>toast.classList.remove("show"),3600);
-}
-
-const audio=document.getElementById("audio");
-const playButton=document.getElementById("playButton");
-const progress=document.getElementById("progress");
-const volume=document.getElementById("volume");
-const trackList=document.getElementById("trackList");
-const favoriteList=document.getElementById("favoriteList");
-const recentList=document.getElementById("recentList");
-
-function setPlayIcon(isPlaying){
-playButton.innerHTML=isPlaying
-? '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>'
-: '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
-}
-
-
-
-let currentIndex=-1;
-let currentMood="All";
-let searchText="";
-let uploadedURLs=[];
-let shuffleEnabled=false;
-let repeatEnabled=false;
-
-/* SONG LIBRARY */
-
-const songs=[
-{
-id:"tuu-mere-naam-thi",
-title:"Tuu Mere Naam Thi",
-artist:"Mizajii",
-mood:"Sad",
-src:"assets/music/Tuu%20mere%20naam%20thi%20-%20Mizajii%20-%20Topic%20(128k).mp3",
-type:"hosted"
-},
-{
-id:"ghar",
-title:"Ghar",
-artist:"Bharat Chauhan",
-mood:"Sad",
-src:"assets/music/Bharat%20Chauhan%20-%20Ghar%20%5BOfficial%20Music%20Video%5D.mp3",
-type:"hosted"
-},
-{
-id:"waqt-ki-baatein",
-title:"Waqt Ki Baatein (Slowed + Reverb)",
-artist:"Wrain",
-mood:"Sad",
-src:"assets/music/waqt-ki-baatein.mp3",
-type:"hosted"
-}
-];
-
-/* SAVED DATA */
-
-function loadSavedData(key){
-try{
-const data=JSON.parse(localStorage.getItem(key)||"[]");
-return Array.isArray(data)?data:[];
-}catch(error){
-return [];
-}
-}
-
-let favoriteIds=loadSavedData("echora_favorites");
-let recentlyPlayedIds=loadSavedData("echora_recently_played");
-
-function saveFavorites(){
-localStorage.setItem("echora_favorites",JSON.stringify(favoriteIds));
-}
-
-function saveRecentlyPlayed(){
-localStorage.setItem("echora_recently_played",JSON.stringify(recentlyPlayedIds));
-}
-
-/* HELPERS */
-
-function formatTime(seconds){
-if(!Number.isFinite(seconds))return "0:00";
-const minutes=Math.floor(seconds/60);
-const remaining=Math.floor(seconds%60);
-return minutes+":"+String(remaining).padStart(2,"0");
-}
-
-function isFavorite(song){
-return favoriteIds.includes(song.id);
-}
-
-function getSongById(id){
-return songs.find(song=>song.id===id);
-}
-
-/* FAVOURITES */
-
-function toggleFavorite(id){
-
-if(favoriteIds.includes(id)){
-favoriteIds=favoriteIds.filter(item=>item!==id);
-}else{
-favoriteIds.unshift(id);
-}
-
-saveFavorites();
-renderSongs();
-
-}
-
-/* RECENTLY PLAYED */
-
-function addToRecentlyPlayed(index){
-
-if(index<0||index>=songs.length)return;
-
-const id=songs[index].id;
-
-recentlyPlayedIds=recentlyPlayedIds.filter(item=>item!==id);
-recentlyPlayedIds.unshift(id);
-
-recentlyPlayedIds=recentlyPlayedIds.slice(0,20);
-
-saveRecentlyPlayed();
-renderCollections();
-
-}
-
-/* CREATE TRACK ROWS */
-
-function createTrackRow(song,position){
-
-const songIndex=songs.findIndex(item=>item.id===song.id);
-
-const row=document.createElement("div");
-row.className="track"+(songIndex===currentIndex?" current":"")+(song.type==="cloud"?" has-delete":"");
-
-const number=document.createElement("span");
-number.className="track-number";
-number.textContent=String(position+1).padStart(2,"0");
-
-const info=document.createElement("div");
-info.className="track-info";
-
-const title=document.createElement("strong");
-title.textContent=song.title;
-
-const artist=document.createElement("span");
-artist.textContent=song.artist+" · "+song.mood;
-
-info.append(title,artist);
-
-const action=document.createElement("span");
-action.className="track-action";
-action.textContent=songIndex===currentIndex&&!audio.paused?"Ⅱ":"▶";
-
-const heart=document.createElement("button");
-heart.className="favorite-button"+(isFavorite(song)?" is-favorite":"");
-heart.type="button";
-heart.innerHTML=isFavorite(song)?"♥":"♡";
-heart.setAttribute("aria-label",isFavorite(song)?"Remove from favourites":"Add to favourites");
-
-heart.addEventListener("click",event=>{
-event.stopPropagation();
-toggleFavorite(song.id);
-});
-
-row.append(number,info,action,heart);
-
-if(song.type==="cloud"){
-  const removeButton=document.createElement("button");
-  removeButton.className="cloud-delete";
-  removeButton.type="button";
-  removeButton.textContent="×";
-  removeButton.title="Delete your uploaded song";
-  removeButton.setAttribute("aria-label","Delete "+song.title);
-  removeButton.addEventListener("click",event=>{
-    event.stopPropagation();
-    deleteCloudSong(song);
-  });
-  row.appendChild(removeButton);
-}
-
-row.addEventListener("click",()=>{
-if(songIndex!==-1)playSong(songIndex);
-});
-
-return row;
-
-}
-
-/* RENDER A TRACK COLLECTION */
-
-function renderTrackCollection(container,list,message){
-
-container.innerHTML="";
-
-if(list.length===0){
-container.innerHTML='<div class="empty">'+message+'</div>';
-return;
-}
-
-list.forEach((song,position)=>{
-container.appendChild(createTrackRow(song,position));
-});
-
-}
-
-/* RENDER FAVOURITES AND RECENTLY PLAYED */
-
-function renderCollections(){
-
-const favorites=favoriteIds
-.map(getSongById)
-.filter(Boolean);
-
-const recent=recentlyPlayedIds
-.map(getSongById)
-.filter(Boolean);
-
-document.getElementById("favoriteCount").textContent=
-String(favorites.length).padStart(2,"0")+" / SAVED";
-
-document.getElementById("recentCount").textContent=
-String(recent.length).padStart(2,"0")+" / TRACKS";
-
-renderTrackCollection(
-favoriteList,
-favorites,
-"NO FAVOURITES YET.<br>TAP THE ♡ BESIDE A SONG TO SAVE IT."
-);
-
-renderTrackCollection(
-recentList,
-recent,
-"NOTHING PLAYED YET.<br>YOUR RECENT SONGS WILL APPEAR HERE."
-);
-
-}
-
-/* MAIN LIBRARY */
-
-function renderSongs(){
-
-trackList.innerHTML="";
-
-const filtered=songs
-.map((song,index)=>({...song,index}))
-.filter(song=>{
-const matchesMood=currentMood==="All"||song.mood===currentMood;
-const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
-return matchesMood&&matchesSearch;
-});
-
-document.getElementById("trackCount").textContent=
-String(songs.length).padStart(2,"0")+" / TRACKS";
-
-if(filtered.length===0){
-trackList.innerHTML='<div class="empty">NO SONGS FOUND.<br>TRY ANOTHER SEARCH OR ADD YOUR MUSIC.</div>';
-}else{
-
-filtered.forEach((song,position)=>{
-trackList.appendChild(createTrackRow(song,position));
-});
-
-}
-
-renderCollections();
-
-}
-
-/* PLAY SONG */
-
-async function playSong(index){
-
-if(index<0||index>=songs.length)return;
-
-currentIndex=index;
-const song=songs[currentIndex];
-
-document.getElementById("songTitle").textContent=song.title;
-document.getElementById("songArtist").textContent=song.artist;
-document.getElementById("playerStatus").textContent="LOADING...";
-
-try{
-  let playableURL=song.src;
-  if(song.type==="cloud"){
-    const {data,error}=await supabaseClient.storage
-      .from("echora-music")
-      .createSignedUrl(song.storagePath,3600);
-    if(error)throw error;
-    playableURL=data.signedUrl;
-  }
-  audio.src=playableURL;
-  audio.load();
-  await audio.play();
-  setPlayIcon(true);
-  document.getElementById("playerStatus").textContent="NOW PLAYING";
-  document.getElementById("featureDisc").classList.add("playing");
-  addToRecentlyPlayed(currentIndex);
-  renderSongs();
-}catch(error){
-  setPlayIcon(false);
-  document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
-  renderSongs();
-  console.error("ECHORA playback error:",error);
-  alert("This audio could not be played. Please check your connection or try again.");
-}
-
-renderSongs();
-
-}
-
-/* PLAY / PAUSE */
-
-function togglePlay(){
-
-if(currentIndex===-1){
-if(songs.length>0)playSong(0);
-return;
-}
-
-if(audio.paused){
-
-audio.play()
-.then(()=>{
-setPlayIcon(true);
-document.getElementById("playerStatus").textContent="NOW PLAYING";
-document.getElementById("featureDisc").classList.add("playing");
-addToRecentlyPlayed(currentIndex);
-renderSongs();
-})
-.catch(()=>{
-document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
-});
-
-}else{
-audio.pause();
-}
-
-}
-
-/* SHUFFLE & REPEAT */
-
-function toggleShuffle(){
-shuffleEnabled=!shuffleEnabled;
-const button=document.getElementById("shuffleButton");
-button.classList.toggle("active",shuffleEnabled);
-button.setAttribute("aria-pressed",String(shuffleEnabled));
-button.setAttribute("aria-label",shuffleEnabled?"Turn shuffle off":"Turn shuffle on");
-document.getElementById("playerStatus").textContent=
-shuffleEnabled?"SHUFFLE ON":"SHUFFLE OFF";
-}
-
-function toggleRepeat(){
-repeatEnabled=!repeatEnabled;
-const button=document.getElementById("repeatButton");
-button.classList.toggle("active",repeatEnabled);
-button.setAttribute("aria-pressed",String(repeatEnabled));
-button.setAttribute("aria-label",repeatEnabled?"Turn repeat off":"Turn repeat on");
-document.getElementById("playerStatus").textContent=
-repeatEnabled?"REPEAT ON":"REPEAT OFF";
-}
-
-/* NEXT / PREVIOUS */
-
-function nextSong(){
-if(songs.length===0)return;
-if(currentIndex===-1){playSong(0);return;}
-
-if(shuffleEnabled&&songs.length>1){
-let nextIndex=currentIndex;
-while(nextIndex===currentIndex){
-nextIndex=Math.floor(Math.random()*songs.length);
-}
-playSong(nextIndex);
-return;
-}
-
-playSong((currentIndex+1)%songs.length);
-}
-
-function previousSong(){
-if(songs.length===0)return;
-if(currentIndex===-1){playSong(0);return;}
-if(audio.currentTime>3){audio.currentTime=0;return;}
-playSong((currentIndex-1+songs.length)%songs.length);
-}
-
-/* AUDIO EVENTS */
-
-audio.addEventListener("play",()=>{
-setPlayIcon(true);
-document.getElementById("featureDisc").classList.add("playing");
-renderSongs();
-});
-
-audio.addEventListener("pause",()=>{
-setPlayIcon(false);
-document.getElementById("featureDisc").classList.remove("playing");
-
-if(currentIndex!==-1){
-document.getElementById("playerStatus").textContent="PAUSED";
-}
-
-renderSongs();
-});
-
-audio.addEventListener("ended",()=>{
-if(repeatEnabled&&currentIndex!==-1){
-playSong(currentIndex);
-}else{
-nextSong();
-}
-});
-
-/* PROGRESS */
-
-audio.addEventListener("loadedmetadata",()=>{
-document.getElementById("duration").textContent=formatTime(audio.duration);
-});
-
-audio.addEventListener("timeupdate",()=>{
-if(!Number.isFinite(audio.duration))return;
-
-progress.value=(audio.currentTime/audio.duration)*100;
-document.getElementById("currentTime").textContent=formatTime(audio.currentTime);
-});
-
-progress.addEventListener("input",()=>{
-if(Number.isFinite(audio.duration)){
-audio.currentTime=(Number(progress.value)/100)*audio.duration;
-}
-});
-
-/* VOLUME */
-
-audio.volume=Number(volume.value);
-
-volume.addEventListener("input",()=>{
-audio.volume=Number(volume.value);
-});
-
-/* SEARCH */
-
-document.getElementById("searchInput").addEventListener("input",event=>{
-searchText=event.target.value.toLowerCase().trim();
-renderSongs();
-});
-
-/* SECTION NAVIGATION */
-function switchSection(sectionName){
-  document.querySelectorAll(".section-tab").forEach(button=>{
-    const active=button.dataset.section===sectionName;
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-current",active?"page":"false");
-  });
-  document.querySelectorAll(".dashboard-view").forEach(view=>{
-    view.classList.toggle("active",view.dataset.view===sectionName);
-  });
-  const nav=document.querySelector(".section-nav");
-  if(nav){
-    const top=nav.getBoundingClientRect().top+window.scrollY-8;
-    window.scrollTo({top,behavior:"smooth"});
-  }
-}
-
-document.querySelectorAll(".section-tab").forEach(button=>{
-  button.addEventListener("click",()=>switchSection(button.dataset.section));
-});
-document.getElementById("browseLibraryButton").addEventListener("click",()=>switchSection("library"));
-
-/* MOOD SELECTION */
-
-document.querySelectorAll(".category").forEach(button=>{
-
-button.addEventListener("click",()=>{
-
-document.querySelectorAll(".category").forEach(item=>{
-item.classList.remove("active");
-});
-
-button.classList.add("active");
-
-currentMood=button.dataset.mood;
-
-renderSongs();
-
-});
-
-});
-
-/* ACCOUNT + CLOUD MUSIC — GOOGLE LOGIN + GUEST ACCESS */
-
-function setAccountMessage(message){
-  document.getElementById("accountMessage").textContent=message;
-}
-
-function setUploadMessage(message){
-  document.getElementById("uploadMessage").textContent=message;
-}
-
-function isOwnerAccount(user=currentUser){
-  return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
-}
-
-function showSignedOut(){
-  guestMode=false;
-  sessionStorage.removeItem("echora_guest_mode");
-  currentUser=null;
-  document.body.classList.add("auth-locked");
-  document.getElementById("signedOutView").hidden=false;
-  document.getElementById("signedInView").hidden=true;
-  document.getElementById("accountStatus").textContent="NOT SIGNED IN";
-  document.getElementById("openUploadButton").textContent="+ SIGN IN TO ADD MUSIC";
-  document.getElementById("openUploadButton").disabled=false;
-}
-
-function showGuestMode(){
-  guestMode=true;
-  sessionStorage.setItem("echora_guest_mode","true");
-  currentUser=null;
-  document.body.classList.remove("auth-locked");
-  document.getElementById("signedOutView").hidden=true;
-  document.getElementById("signedInView").hidden=false;
-  document.getElementById("accountStatus").textContent="GUEST ACCESS";
-  document.getElementById("accountUserLabel").innerHTML='ACCESSING AS <strong>GUEST</strong>';
-  document.getElementById("accountLimit").textContent="PUBLIC ECHORA SONGS ONLY · NO PERSONAL CLOUD LIBRARY";
-  document.getElementById("signOutButton").textContent="EXIT GUEST MODE";
-  const uploadButton=document.getElementById("openUploadButton");
-  uploadButton.textContent="GUEST MODE — UPLOADS UNAVAILABLE";
-  uploadButton.disabled=true;
-  setAccountMessage("You're listening as a guest. Sign in with Google to access your personal cloud library.");
-}
-
-function showSignedIn(user){
-  currentUser=user;
-  guestMode=false;
-  document.body.classList.remove("auth-locked");
-  document.getElementById("signedOutView").hidden=true;
-  document.getElementById("signedInView").hidden=false;
-  document.getElementById("accountStatus").textContent="ACCOUNT CONNECTED";
-  document.getElementById("accountUserLabel").innerHTML='SIGNED IN AS <strong id="accountUserEmail"></strong>';
-  document.getElementById("accountUserEmail").textContent=user.email||"ECHORA USER";
-  document.getElementById("accountLimit").textContent=isOwnerAccount(user)
-    ?"OWNER ACCOUNT · UP TO 100 SONGS"
-    :"PERSONAL CLOUD LIBRARY · UP TO 10 SONGS";
-  document.getElementById("signOutButton").textContent="LOG OUT";
-  const uploadButton=document.getElementById("openUploadButton");
-  uploadButton.textContent="+ ADD YOUR MUSIC";
-  uploadButton.disabled=false;
-}
-
-async function loadCloudSongs(){
-  const requestId=++cloudLoadRequest;
-  const userId=currentUser?.id;
-
-  if(!userId||guestMode){
-    if(requestId!==cloudLoadRequest)return;
-    songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"));
-    cloudSongIds.clear();
-    renderSongs();
-    return;
-  }
-
-  const {data,error}=await supabaseClient
-    .from("echora_songs")
-    .select("id,title,artist,mood,storage_path,created_at")
-    .eq("user_id",userId)
-    .order("created_at",{ascending:false});
-
-  // Auth changes can trigger overlapping refreshes. Only the newest request
-  // may replace the cloud list, preventing the same database rows being appended twice.
-  if(requestId!==cloudLoadRequest||currentUser?.id!==userId)return;
-
-  if(error){
-    console.error("Could not load personal songs:",error);
-    setAccountMessage("Your account is connected, but your personal songs could not be loaded. Please refresh.");
-    renderSongs();
-    return;
-  }
-
-  const uniqueSongs=[];
-  const seenIds=new Set();
-  const seenTracks=new Set();
-  (data||[]).forEach(item=>{
-    if(!item?.id||seenIds.has(item.id))return;
-    const trackKey=[item.title,item.artist].map(value=>String(value||"").trim().toLowerCase()).join("::");
-    if(seenTracks.has(trackKey))return;
-    seenIds.add(item.id);
-    seenTracks.add(trackKey);
-    uniqueSongs.push({id:item.id,title:item.title,artist:item.artist,mood:item.mood,storagePath:item.storage_path,src:"",type:"cloud"});
-  });
-
-  songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"),...uniqueSongs);
-  cloudSongIds=new Set(seenIds);
-  renderSongs();
-  setAccountMessage("Your personal songs are synced with this account.");
-}
-
-async function refreshAccount(){
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error){setAccountMessage("Could not check your login. Please refresh.");return;}
-  currentUser=data.session?.user||null;
-  if(currentUser){
-    showSignedIn(currentUser);
-    await loadCloudSongs();
-  }else if(guestMode){
-    showGuestMode();
-    await loadCloudSongs();
-  }else{
-    showSignedOut();
-    await loadCloudSongs();
-    setAccountMessage("Sign in with Google to access your personal music uploads across devices, or continue as a guest.");
-  }
-}
-
-async function signInWithGoogle(){
-  guestMode=false;
-  sessionStorage.removeItem("echora_guest_mode");
-  const button=document.getElementById("googleSignInButton");
-  button.disabled=true;
-  button.textContent="CONNECTING TO GOOGLE...";
-  const redirectTo=window.location.origin+window.location.pathname;
-  const {error}=await supabaseClient.auth.signInWithOAuth({
-    provider:"google",
-    options:{redirectTo}
-  });
-  if(error){
-    button.disabled=false;
-    button.textContent="CONTINUE WITH GOOGLE";
-    setAccountMessage(error.message||"Google sign-in could not be started. Please try again.");
-  }
-}
-
-function openGuestConfirmation(){
-  document.getElementById("guestModal").classList.add("open");
-}
-
-function closeGuestConfirmation(){
-  document.getElementById("guestModal").classList.remove("open");
-}
-
-async function continueAsGuest(){
-  closeGuestConfirmation();
-  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
-    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
-    document.getElementById("songTitle").textContent="Choose a song";
-    document.getElementById("songArtist").textContent="ECHORA MUSIC";
-  }
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){setAccountMessage("Could not clear the previous account session. Please try again.");return;}
-  showGuestMode();
-  await loadCloudSongs();
-}
-
-async function signOut(){
-  if(guestMode){
-    guestMode=false;
-    sessionStorage.removeItem("echora_guest_mode");
-    showSignedOut();
-    await loadCloudSongs();
-    setAccountMessage("Guest mode ended. Sign in with Google to access your personal library.");
-    return;
-  }
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){setAccountMessage(error.message);return;}
-  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
-    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
-  }
-  currentUser=null;
-  guestMode=false;
-  sessionStorage.removeItem("echora_guest_mode");
-  await refreshAccount();
-}
-
-function openUploadModal(){
-  if(!currentUser||guestMode){
-    setAccountMessage(guestMode?"Guest access is listen-only. Sign in with Google to upload music.":"Sign in with Google before uploading music.");
-    document.querySelector(".account-panel").scrollIntoView({behavior:"smooth",block:"center"});
-    return;
-  }
-  document.getElementById("uploadForm").reset();
-  document.getElementById("cloudSongArtist").value="Unknown Artist";
-  document.getElementById("selectedSongFileName").textContent="MP3, WAV, M4A and other supported audio files";
-  setUploadMessage("");
-  document.getElementById("uploadModal").classList.add("open");
-}
-
-function closeUploadModal(){
-  document.getElementById("uploadModal").classList.remove("open");
-}
-
-async function uploadCloudSong(event){
-  event.preventDefault();
-  if(uploadInProgress)return;
-  if(!currentUser||guestMode){setUploadMessage("Sign in with Google to upload music.");return;}
-
-  const uploadLimit=isOwnerAccount(currentUser)?100:10;
-  const existingCloudSongs=songs.filter(song=>song.type==="cloud").length;
-  if(existingCloudSongs>=uploadLimit){
-    setUploadMessage("Your upload limit of "+uploadLimit+" songs has been reached. Delete one of your uploads before adding another.");
-    return;
-  }
-
-  const file=document.getElementById("cloudSongFile").files[0];
-  const title=document.getElementById("cloudSongTitle").value.trim();
-  const artist=document.getElementById("cloudSongArtist").value.trim()||"Unknown Artist";
-  const mood=document.getElementById("cloudSongMood").value;
-  if(!file||!file.type.startsWith("audio/")){setUploadMessage("Choose a valid audio file.");return;}
-  if(!title){setUploadMessage("Enter the song name.");return;}
-
-  const button=document.getElementById("saveUploadButton");
-  uploadInProgress=true;
-  button.disabled=true;button.textContent="UPLOADING...";
-  setUploadMessage("Uploading your song securely. Please keep this page open.");
-
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const storagePath=currentUser.id+"/"+crypto.randomUUID()+"-"+safeName;
-  let fileUploaded=false;
-
-  try{
-    const {error:storageError}=await supabaseClient.storage
-      .from("echora-music")
-      .upload(storagePath,file,{contentType:file.type||"audio/mpeg",upsert:false});
-    if(storageError)throw storageError;
-    fileUploaded=true;
-
-    const {error:databaseError}=await supabaseClient
-      .from("echora_songs")
-      .insert({user_id:currentUser.id,title,artist,mood,storage_path:storagePath});
-    if(databaseError)throw databaseError;
-
-    await loadCloudSongs();
-    closeUploadModal();
-    document.getElementById("playerStatus").textContent="SONG UPLOADED";
-    showEchoraToast("Your song is now in your personal library. Enjoy the sound. ♡","SONG UPLOADED","✓");
-  }catch(error){
-    console.error("ECHORA upload error:",error);
-    if(fileUploaded){
-      await supabaseClient.storage.from("echora-music").remove([storagePath]);
-    }
-    const message=String(error.message||"");
-    if(message.includes("Upload limit reached")){
-      setUploadMessage(message+" Delete one of your uploaded songs before adding another.");
-    }else{
-      setUploadMessage(message||"Upload failed. Please try again.");
-    }
-  }finally{
-    uploadInProgress=false;
-    button.disabled=false;button.textContent="UPLOAD SONG";
-  }
-}
-
-async function deleteCloudSong(song){
-  if(!currentUser||guestMode||song.type!=="cloud")return;
-  if(!confirm('Delete "'+song.title+'" from your ECHORA account?'))return;
-
-  const {error:storageError}=await supabaseClient.storage
-    .from("echora-music")
-    .remove([song.storagePath]);
-  if(storageError){showEchoraToast("The song file could not be deleted: "+storageError.message,"DELETE FAILED","!");return;}
-
-  const {error:databaseError}=await supabaseClient
-    .from("echora_songs")
-    .delete()
-    .eq("id",song.id)
-    .eq("user_id",currentUser.id);
-  if(databaseError){
-    showEchoraToast("The audio file was removed, but its library record could not be deleted. Please contact ECHORA support.","DELETE INCOMPLETE","!");
-    console.error(databaseError);
-    return;
-  }
-
-  if(currentIndex!==-1&&songs[currentIndex]?.id===song.id){
-    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
-    document.getElementById("songTitle").textContent="Choose a song";
-    document.getElementById("songArtist").textContent="ECHORA MUSIC";
-  }
-  await loadCloudSongs();
-  document.getElementById("playerStatus").textContent="SONG DELETED";
-  showEchoraToast("The song has been removed from your personal library.","SONG DELETED","✓");
-}
-
-document.getElementById("googleSignInButton").addEventListener("click",signInWithGoogle);
-document.getElementById("continueGuestButton").addEventListener("click",openGuestConfirmation);
-document.getElementById("confirmGuestButton").addEventListener("click",continueAsGuest);
-document.getElementById("cancelGuestButton").addEventListener("click",closeGuestConfirmation);
-document.getElementById("guestModal").addEventListener("click",event=>{
-  if(event.target.id==="guestModal")closeGuestConfirmation();
-});
-document.getElementById("signOutButton").addEventListener("click",signOut);
-document.getElementById("openUploadButton").addEventListener("click",openUploadModal);
-document.getElementById("chooseCloudFileButton").addEventListener("click",()=>document.getElementById("cloudSongFile").click());
-document.getElementById("cloudSongFile").addEventListener("change",event=>{
-  const file=event.target.files?.[0];
-  document.getElementById("selectedSongFileName").textContent=file?file.name:"MP3, WAV, M4A and other supported audio files";
-  const titleInput=document.getElementById("cloudSongTitle");
-  if(file&&!titleInput.value.trim())titleInput.value=file.name.replace(/\.[^/.]+$/,"");
-});
-document.getElementById("cancelUploadButton").addEventListener("click",closeUploadModal);
-document.getElementById("uploadForm").addEventListener("submit",uploadCloudSong);
-document.getElementById("uploadModal").addEventListener("click",event=>{
-  if(event.target.id==="uploadModal")closeUploadModal();
-});
-supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;
-  if(currentUser){
-    guestMode=false;
-    sessionStorage.removeItem("echora_guest_mode");
-    showSignedIn(currentUser);
-    setTimeout(()=>loadCloudSongs(),0);
-  }else if(guestMode){
-    showGuestMode();
-    setTimeout(()=>loadCloudSongs(),0);
-  }else{
-    showSignedOut();
-    setTimeout(()=>loadCloudSongs(),0);
-  }
-});
-
-/* FIRST RENDER */
-
-renderSongs();
-refreshAccount();
-
-</script>
-
-</body>
-</html>
+html {
+scroll-behavior: smooth;
+scroll-padding-top: 90px;
+}
+
+body {
+margin: 0;
+padding-bottom: 100px;
+background: var(--bg);
+color: var(--text);
+font-family: "DM Sans", sans-serif;
+font-size: 14px;
+}
+
+button, input, a {
+font: inherit;
+}
+
+button {
+color: inherit;
+cursor: pointer;
+}
+
+a {
+color: inherit;
+text-decoration: none;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+outline: 2px solid var(--pink);
+outline-offset: 4px;
+}
+
+.app-shell {
+min-height: 100vh;
+}
+
+.sidebar {
+position: fixed;
+inset: 0 auto 94px 0;
+z-index: 5;
+display: flex;
+flex-direction: column;
+width: 235px;
+padding: 32px 21px 20px;
+background: #130c20;
+border-right: 1px solid var(--border);
+}
+
+.brand, .mobile-brand {
+display: flex;
+align-items: center;
+gap: 10px;
+font: 700 23px "Space Grotesk", sans-serif;
+letter-spacing: 2px;
+}
+
+.brand {
+margin: 0 0 49px 5px;
+}
+
+.brand-mark {
+display: grid;
+width: 34px;
+height: 34px;
+place-items: center;
+border-radius: 11px;
+background: linear-gradient(135deg, #cb9aff, #8051ec);
+color: #170d26;
+font-size: 20px;
+font-weight: 700;
+box-shadow: 0 0 24px #a970ff40;
+}
+
+.brand-dot, .footer-brand span {
+color: var(--purple);
+}
+
+.nav-label {
+margin: 0 0 14px 10px;
+color: #776b8a;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 2px;
+}
+
+.navigation {
+display: grid;
+gap: 7px;
+}
+
+.nav-link {
+display: flex;
+width: 100%;
+align-items: center;
+gap: 13px;
+padding: 12px;
+border: 0;
+border-radius: 9px;
+background: transparent;
+color: var(--muted);
+text-align: left;
+transition: background .2s, color .2s;
+}
+
+.nav-link:hover, .nav-link.active {
+background: #a970ff18;
+color: #e5ceff;
+}
+
+.nav-link.active {
+box-shadow: inset 3px 0 var(--purple);
+}
+
+.nav-icon {
+width: 20px;
+font-size: 22px;
+text-align: center;
+}
+
+.sidebar-divider {
+height: 1px;
+margin: 28px 0;
+background: var(--border);
+}
+
+.sidebar-bottom {
+margin-top: auto;
+}
+
+.sidebar-note {
+padding: 16px;
+border: 1px solid var(--border);
+border-radius: 13px;
+background: linear-gradient(135deg, #a970ff15, #211733);
+}
+
+.note-icon {
+color: var(--pink);
+font-size: 23px;
+}
+
+.sidebar-note p {
+margin: 10px 0 0;
+color: var(--muted);
+line-height: 1.7;
+}
+
+.sidebar-note strong {
+color: var(--text);
+}
+
+.sidebar-version {
+display: block;
+margin: 22px 0 0 3px;
+color: #73677f;
+font-size: 9px;
+letter-spacing: 1px;
+}
+
+.main-content {
+max-width: 1700px;
+min-height: 100vh;
+margin-left: 235px;
+padding: 0 42px;
+}
+
+.topbar {
+position: sticky;
+top: 0;
+z-index: 4;
+display: flex;
+height: 88px;
+align-items: center;
+gap: 18px;
+background: #10091ceF;
+backdrop-filter: blur(18px);
+}
+
+.mobile-brand {
+display: none;
+}
+
+.search-box {
+display: flex;
+width: min(490px, 65%);
+height: 45px;
+align-items: center;
+gap: 11px;
+padding: 0 15px;
+border: 1px solid var(--border);
+border-radius: 12px;
+background: #1b1327;
+}
+
+.search-box:focus-within {
+border-color: #a970ff80;
+box-shadow: 0 0 0 3px #a970ff10;
+}
+
+.search-icon {
+color: var(--purple);
+font-size: 25px;
+}
+
+.search-box input {
+width: 100%;
+min-width: 0;
+border: 0;
+outline: 0;
+background: transparent;
+color: var(--text);
+}
+
+.search-box input::placeholder {
+color: #81758f;
+}
+
+.search-box kbd {
+padding: 3px 7px;
+border: 1px solid var(--border);
+border-radius: 5px;
+color: var(--muted);
+}
+
+.upload-button {
+display: flex;
+align-items: center;
+gap: 7px;
+margin-left: auto;
+padding: 11px 16px;
+border: 1px solid #a970ff50;
+border-radius: 10px;
+background: #a970ff13;
+color: #e1c6ff;
+white-space: nowrap;
+}
+
+.upload-button:hover {
+background: #a970ff26;
+}
+
+.hero {
+position: relative;
+min-height: 350px;
+overflow: hidden;
+display: flex;
+align-items: center;
+padding: 44px 46px;
+border: 1px solid #c397ff20;
+border-radius: 21px;
+background:
+radial-gradient(ellipse at 76% 50%, #6e3ab52e, transparent 39%),
+linear-gradient(115deg, #211432, #19102a 56%, #29153d);
+}
+
+.hero-content {
+position: relative;
+z-index: 2;
+}
+
+.eyebrow, .section-kicker {
+color: #bba2d8;
+font-size: 10px;
+font-weight: 700;
+letter-spacing: 2px;
+}
+
+.live-dot {
+display: inline-block;
+width: 7px;
+height: 7px;
+margin-right: 7px;
+border-radius: 50%;
+background: var(--green);
+box-shadow: 0 0 11px #a6f0c680;
+}
+
+.hero h1 {
+margin: 21px 0 14px;
+font: 600 clamp(39px, 5vw, 64px)/1.08 "Space Grotesk", sans-serif;
+letter-spacing: -2px;
+}
+
+.hero h1 span {
+color: #c59aff;
+background: linear-gradient(90deg, #d8b6ff, #a970ff, #edb5f8);
+-webkit-background-clip: text;
+background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+
+.hero-content > p {
+margin: 0 0 25px;
+color: #b6a8c8;
+font-size: 14px;
+line-height: 1.9;
+}
+
+.primary-button {
+display: inline-flex;
+min-height: 43px;
+align-items: center;
+justify-content: center;
+gap: 18px;
+padding: 0 19px;
+border: 0;
+border-radius: 10px;
+background: linear-gradient(100deg, #c397ff, #a970ff);
+color: #1b0e2b;
+font-weight: 700;
+box-shadow: 0 5px 25px #a970ff28;
+transition: transform .2s, filter .2s;
+}
+
+.primary-button:hover {
+transform: translateY(-2px);
+filter: brightness(1.1);
+}
+
+.hero-art {
+position: absolute;
+top: 50%;
+right: 8%;
+width: 240px;
+height: 240px;
+transform: translateY(-50%);
+}
+
+.art-ring, .art-core {
+position: absolute;
+top: 50%;
+left: 50%;
+border-radius: 50%;
+transform: translate(-50%, -50%);
+}
+
+.ring-one {
+width: 230px;
+height: 230px;
+border: 1px solid #bd93ff40;
+box-shadow: 0 0 50px #9b58ff12;
+}
+
+.ring-two {
+width: 177px;
+height: 177px;
+border: 1px dashed #c9a0ff50;
+animation: rotate 35s linear infinite;
+}
+
+.art-core {
+display: grid;
+width: 132px;
+height: 132px;
+place-items: center;
+border: 1px solid #e0bfff65;
+background: radial-gradient(circle at 35% 25%, #b879ed, #59328d 55%, #23143d);
+box-shadow: 0 0 60px #a970ff55, inset 0 0 35px #e3bdff30;
+}
+
+.waveform {
+display: flex;
+align-items: center;
+gap: 5px;
+height: 65px;
+}
+
+.waveform i {
+width: 4px;
+height: 25%;
+border-radius: 5px;
+background: #f5eaff;
+box-shadow: 0 0 10px #fff9;
+animation: wave 1s ease-in-out infinite alternate;
+}
+
+.waveform i:nth-child(2), .waveform i:nth-child(10) {
+height: 55%;
+animation-delay: -.3s;
+}
+.waveform i:nth-child(3), .waveform i:nth-child(9) {
+height: 75%;
+animation-delay: -.6s;
+}
+.waveform i:nth-child(4), .waveform i:nth-child(8) {
+height: 100%;
+animation-delay: -.2s;
+}
+.waveform i:nth-child(5), .waveform i:nth-child(7) {
+height: 65%;
+animation-delay: -.8s;
+}
+.waveform i:nth-child(6) {
+height: 45%;
+animation-delay: -.4s;
+}
+
+.floating-star, .floating-note {
+position: absolute;
+color: #dfc4ff;
+text-shadow: 0 0 20px #b67bff;
+}
+.star-one { top: 10px; right: 22px; font-size: 27px; }
+.star-two { bottom: 14px; left: 18px; font-size: 25px; }
+.floating-note { right: 0; bottom: 65px; font-size: 26px; }
+
+.hero-bottom-label {
+position: absolute;
+right: 22px;
+bottom: 18px;
+color: #a58dbf;
+font-size: 8px;
+letter-spacing: 2px;
+}
+
+.music-section {
+padding-top: 40px;
+scroll-margin-top: 100px;
+}
+
+.section-heading {
+display: flex;
+align-items: end;
+justify-content: space-between;
+gap: 12px;
+}
+
+.section-kicker {
+margin: 0 0 10px;
+color: #8f7da8;
+font-size: 9px;
+}
+
+.section-heading h2 {
+margin: 0;
+font: 600 clamp(23px, 3vw, 31px) "Space Grotesk", sans-serif;
+letter-spacing: -.7px;
+}
+
+.section-heading h2 span {
+color: var(--purple);
+}
+
+.text-button {
+border: 0;
+background: transparent;
+color: #c8a8f0;
+font-size: 12px;
+white-space: nowrap;
+}
+
+.text-button span {
+margin-left: 6px;
+}
+
+.filter-row {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin: 22px 0;
+}
+
+.filter-chip {
+padding: 9px 15px;
+border: 1px solid var(--border);
+border-radius: 30px;
+background: transparent;
+color: var(--muted);
+font-size: 12px;
+}
+
+.filter-chip:hover, .filter-chip.selected {
+border-color: #b788ff65;
+background: #a970ff20;
+color: #e0c7ff;
+}
+
+.music-grid {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 18px;
+}
+
+.empty-state {
+grid-column: 1 / -1;
+display: flex;
+min-height: 240px;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 30px 16px;
+border: 1px dashed #9c76c938;
+border-radius: 15px;
+background: #1a1125;
+text-align: center;
+}
+
+.empty-icon {
+display: grid;
+width: 54px;
+height: 54px;
+place-items: center;
+border: 1px solid #b78aff42;
+border-radius: 17px;
+background: #a970ff15;
+color: #d1a9ff;
+font-size: 27px;
+}
+
+.empty-state h3 {
+margin: 18px 0 7px;
+font: 600 19px "Space Grotesk", sans-serif;
+}
+
+.empty-state p {
+max-width: 310px;
+margin: 0 0 18px;
+color: var(--muted);
+line-height: 1.7;
+}
+
+.track-card {
+min-width: 0;
+padding: 12px;
+border: 1px solid transparent;
+border-radius: 14px;
+background: #191128;
+transition: background .2s, transform .2s, border-color .2s;
+}
+
+.track-card:hover {
+transform: translateY(-3px);
+border-color: var(--border);
+background: #211631;
+}
+
+.track-art {
+position: relative;
+display: grid;
+aspect-ratio: 1;
+place-items: center;
+overflow: hidden;
+border-radius: 10px;
+background: linear-gradient(140deg, #4a2870, #211435);
+}
+
+.track-art::before, .track-art::after {
+position: absolute;
+width: 70%;
+height: 70%;
+border: 1px solid #f3dcff50;
+border-radius: 50%;
+content: "";
+}
+.track-art::after {
+width: 45%;
+height: 45%;
+border-color: #f3dcff90;
+}
+
+.track-art .art-symbol {
+z-index: 1;
+color: #fff0ff;
+font-size: 37px;
+text-shadow: 0 0 25px #fff7;
+}
+
+.track-card:nth-child(4n + 2) .track-art {
+background: linear-gradient(140deg, #55315f, #301a43);
+}
+.track-card:nth-child(4n + 3) .track-art {
+background: linear-gradient(140deg, #30386a, #201c40);
+}
+.track-card:nth-child(4n + 4) .track-art {
+background: linear-gradient(140deg, #683b63, #31172f);
+}
+
+.card-play {
+position: absolute;
+right: 10px;
+bottom: 10px;
+z-index: 2;
+display: grid;
+width: 39px;
+height: 39px;
+place-items: center;
+border: 0;
+border-radius: 50%;
+background: #cba6ff;
+color: #190d28;
+box-shadow: 0 4px 20px #0004;
+opacity: 0;
+transform: translateY(5px);
+transition: opacity .2s, transform .2s;
+}
+
+.track-card:hover .card-play, .card-play:focus-visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+.track-card h3 {
+overflow: hidden;
+margin: 13px 0 5px;
+font-size: 13px;
+font-weight: 600;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.track-card p {
+overflow: hidden;
+margin: 0;
+color: var(--muted);
+font-size: 11px;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.card-actions {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 10px;
+}
+
+.small-action {
+border: 0;
+background: transparent;
+color: var(--muted);
+font-size: 18px;
+}
+
+.small-action.liked {
+color: #f1a3de;
+}
+
+.search-status {
+color: var(--muted);
+font-size: 12px;
+}
+
+.footer {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 12px;
+margin-top: 55px;
+padding: 25px 0 30px;
+border-top: 1px solid var(--border);
+}
+
+.footer-brand {
+font: 700 17px "Space Grotesk", sans-serif;
+letter-spacing: 2px;
+}
+
+.footer p {
+margin: 0 auto 0 10px;
+color: var(--muted);
+font-size: 11px;
+}
+
+.footer > span {
+color: #766985;
+font-size: 9px;
+letter-spacing: 1px;
+}
+
+.player {
+position: fixed;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 10;
+display: grid;
+min-height: 88px;
+grid-template-columns: minmax(0, 1fr) minmax(220px, 1.3fr) minmax(0, 1fr);
+align-items: center;
+gap: 24px;
+padding: 13px 28px;
+border-top: 1px solid #c69bff26;
+background: #160e23f5;
+backdrop-filter: blur(22px);
+}
+
+.now-playing {
+display: flex;
+min-width: 0;
+align-items: center;
+gap: 12px;
+}
+
+.player-cover {
+display: grid;
+width: 48px;
+height: 48px;
+flex-shrink: 0;
+place-items: center;
+border: 1px solid #c39aff40;
+border-radius: 9px;
+background: linear-gradient(140deg, #7142a6, #251537);
+color: #f4e8ff;
+font-size: 23px;
+}
+
+.track-info {
+min-width: 0;
+}
+
+.track-title {
+overflow: hidden;
+font-size: 12px;
+font-weight: 600;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.track-artist {
+overflow: hidden;
+margin-top: 5px;
+color: var(--muted);
+font-size: 10px;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+
+.heart-button {
+margin-left: 4px;
+border: 0;
+background: transparent;
+color: var(--muted);
+font-size: 22px;
+}
+
+.heart-button.liked {
+color: #f1a3de;
+}
+
+.player-center {
+min-width: 0;
+}
+
+.player-controls {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: clamp(8px, 2vw, 20px);
+}
+
+.control-button {
+min-width: 25px;
+padding: 5px 0;
+border: 0;
+background: transparent;
+color: #a89bb8;
+font-size: 16px;
+}
+
+.control-button:hover, .control-button.enabled {
+color: #d8b5ff;
+}
+
+.play-button {
+display: grid;
+width: 36px;
+height: 36px;
+flex-shrink: 0;
+place-items: center;
+border: 0;
+border-radius: 50%;
+background: #e6d3ff;
+color: #211331;
+font-size: 13px;
+transition: transform .2s;
+}
+
+.play-button:hover {
+transform: scale(1.07);
+}
+
+.progress-row {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-top: 7px;
+color: #9687a8;
+font-size: 9px;
+font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+width: 100%;
+height: 4px;
+margin: 0;
+border-radius: 10px;
+accent-color: #bd8bff;
+cursor: pointer;
+}
+
+.player-extra {
+display: flex;
+align-items: center;
+justify-content: flex-end;
+gap: 12px;
+}
+
+.volume-icon {
+color: #b8a4cf;
+font-size: 17px;
+}
+
+.player-extra input {
+max-width: 110px;
+}
+
+.mobile-nav {
+display: none;
+}
+
+.toast {
+position: fixed;
+right: 20px;
+bottom: 110px;
+z-index: 20;
+max-width: calc(100vw - 40px);
+padding: 12px 17px;
+border: 1px solid #b88cff45;
+border-radius: 10px;
+background: #27183a;
+color: #f5eaff;
+box-shadow: 0 10px 35px #0005;
+opacity: 0;
+pointer-events: none;
+transform: translateY(8px);
+transition: opacity .2s, transform .2s;
+}
+
+.toast.show {
+opacity: 1;
+transform: translateY(0);
+}
+
+@keyframes rotate {
+to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes wave {
+from { transform: scaleY(.55); }
+to { transform: scaleY(1); }
+}
+
+@media (min-width: 1500px) {
+.main-content { padding-right: 60px; padding-left: 60px; }
+}
+
+@media (max-width: 1100px) {
+.sidebar { width: 200px; padding-right: 15px; padding-left: 15px; }
+.main-content { margin-left: 200px; padding-right: 25px; padding-left: 25px; }
+.hero { padding: 35px; }
+.hero-art { right: 2%; transform: translateY(-50%) scale(.8); }
+.music-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.player { gap: 14px; padding-right: 18px; padding-left: 18px; }
+}
+
+@media (max-width: 760px) {
+body { padding-bottom: 154px; }
+.sidebar { display: none; }
+.main-content { margin-left: 0; padding: 0 17px; }
+.topbar { height: 72px; gap: 11px; }
+.mobile-brand { display: flex; gap: 7px; font-size: 17px; letter-spacing: 1px; }
+.mobile-brand .brand-mark { width: 29px; height: 29px; border-radius: 9px; font-size: 17px; }
+.search-box { flex: 1; width: auto; height: 40px; gap: 6px; padding: 0 10px; }
+.search-box input { font-size: 12px; }
+.search-box kbd, .upload-button { display: none; }
+.hero { min-height: 330px; padding: 29px 23px; border-radius: 16px; }
+.hero h1 { font-size: clamp(38px, 9vw, 54px); letter-spacing: -1.7px; }
+.hero-content > p { font-size: 12px; }
+.eyebrow { font-size: 8px; letter-spacing: 1.4px; }
+.hero-art { right: -55px; top: 18%; transform: scale(.65); opacity: .5; }
+.hero-content { z-index: 2; }
+.hero-bottom-label { font-size: 7px; }
+.music-section { padding-top: 31px; }
+.section-heading h2 { font-size: 24px; }
+.music-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.track-card { padding: 9px; }
+.card-play { width: 34px; height: 34px; opacity: 1; transform: none; }
+.footer { margin-top: 35px; }
+.footer p { flex-basis: 100%; order: 2; margin-left: 0; }
+.footer > span { margin-left: auto; }
+.player {
+bottom: 57px;
+min-height: 86px;
+grid-template-columns: minmax(0, 1fr) auto;
+gap: 8px;
+padding: 10px 14px;
+}
+.player-cover { width: 42px; height: 42px; }
+.now-playing { gap: 8px; }
+.track-title { max-width: 36vw; font-size: 11px; }
+.track-artist { max-width: 36vw; font-size: 9px; }
+.heart-button { font-size: 19px; }
+.player-center { grid-column: 1 / -1; grid-row: 2; }
+.player-controls { position: absolute; top: 21px; right: 14px; gap: 12px; }
+.player-controls #shuffleButton,
+.player-controls #previousButton,
+.player-controls #nextButton,
+.player-controls #repeatButton { display: none; }
+.play-button { width: 38px; height: 38px; }
+.progress-row { gap: 8px; margin-top: 10px; }
+.player-extra { display: none; }
+.mobile-nav {
+position: fixed;
+right: 0;
+bottom: 0;
+left: 0;
+z-index: 11;
+display: flex;
+height: 57px;
+align-items: center;
+justify-content: space-around;
+border-top: 1px solid var(--border);
+background: #130c20f7;
+backdrop-filter: blur(18px);
+}
+.mobile-nav-link {
+display: flex;
+min-width: 56px;
+flex-direction: column;
+align-items: center;
+gap: 3px;
+border: 0;
+background: transparent;
+color: #93859f;
+font-size: 9px;
+}
+.mobile-nav-link span { font-size: 20px; }
+.mobile-nav-link.active { color: #d4b1ff; }
+.toast { right: 12px; bottom: 166px; }
+}
+
+@media (max-width: 370px) {
+.main-content { padding-right: 11px; padding-left: 11px; }
+.mobile-brand { font-size: 14px; }
+.mobile-brand .brand-mark { width: 25px; height: 25px; }
+.hero { padding: 23px 17px; }
+.hero h1 { font-size: 37px; }
+.player { padding-right: 9px; padding-left: 9px; }
+.player-controls { right: 9px; }
+}
