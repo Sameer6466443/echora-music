@@ -942,9 +942,10 @@ Find your sound. Make every moment yours.
 
 <nav class="section-nav" aria-label="Music sections">
   <button class="section-tab active" type="button" data-section="discover">01&nbsp; DISCOVER</button>
-  <button class="section-tab" type="button" data-section="favorites">02&nbsp; FAVOURITES</button>
-  <button class="section-tab" type="button" data-section="recent">03&nbsp; RECENT</button>
-  <button class="section-tab" type="button" data-section="library">04&nbsp; MY LIBRARY</button>
+  <button class="section-tab" type="button" data-section="echoraMusic">02&nbsp; ECHORA MUSIC</button>
+  <button class="section-tab" type="button" data-section="favorites">03&nbsp; FAVOURITES</button>
+  <button class="section-tab" type="button" data-section="recent">04&nbsp; RECENT</button>
+  <button class="section-tab" type="button" data-section="library">05&nbsp; MY LIBRARY</button>
 </nav>
 
 <section class="dashboard-view active" id="discoverView" data-view="discover" aria-label="Discover music">
@@ -968,7 +969,15 @@ Find your sound. Make every moment yours.
     <button class="category" data-mood="Focus"><strong>Focus</strong><span>05 / CONCENTRATE</span></button>
     <button class="category active" data-mood="All"><strong>All time</strong><span>06 / CLASSICS</span></button>
   </section>
-  <div class="discover-note">Choose a mood, then open <strong>MY LIBRARY</strong> to browse and play matching tracks.</div>
+  <div class="discover-note">Choose a mood, then explore <strong>ECHORA MUSIC</strong> for public tracks or <strong>MY LIBRARY</strong> for your own uploads.</div>
+</section>
+
+<section class="dashboard-view" id="echoraMusicView" data-view="echoraMusic" aria-label="Public ECHORA music">
+  <div class="view-heading"><h2>ECHORA Music</h2><span id="publicTrackCount">03 / TRACKS</span></div>
+  <div class="library-tools">
+    <input class="search" type="search" id="publicSearchInput" placeholder="SEARCH ECHORA SONGS..." aria-label="Search ECHORA songs">
+  </div>
+  <div class="track-list" id="publicTrackList"></div>
 </section>
 
 <section class="dashboard-view" id="favoritesView" data-view="favorites" aria-label="Favourite songs">
@@ -1148,6 +1157,7 @@ playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
 let currentIndex=-1;
 let currentMood="All";
 let searchText="";
+let publicSearchText="";
 let uploadedURLs=[];
 let shuffleEnabled=false;
 let repeatEnabled=false;
@@ -1365,35 +1375,60 @@ recent,
 
 }
 
-/* MAIN LIBRARY */
+/* PUBLIC ECHORA MUSIC — HOSTED TRACKS ONLY */
 
-function renderSongs(){
+function renderPublicSongs(){
+  const publicTrackList=document.getElementById("publicTrackList");
+  publicTrackList.innerHTML="";
 
-trackList.innerHTML="";
+  const publicSongs=songs
+    .map((song,index)=>({...song,index}))
+    .filter(song=>song.type==="hosted")
+    .filter(song=>{
+      const matchesMood=currentMood==="All"||song.mood===currentMood;
+      const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(publicSearchText);
+      return matchesMood&&matchesSearch;
+    });
 
-const filtered=songs
-.map((song,index)=>({...song,index}))
-.filter(song=>{
-const matchesMood=currentMood==="All"||song.mood===currentMood;
-const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
-return matchesMood&&matchesSearch;
-});
+  document.getElementById("publicTrackCount").textContent=
+    String(songs.filter(song=>song.type==="hosted").length).padStart(2,"0")+" / TRACKS";
 
-document.getElementById("trackCount").textContent=
-String(songs.length).padStart(2,"0")+" / TRACKS";
-
-if(filtered.length===0){
-trackList.innerHTML='<div class="empty">NO SONGS FOUND.<br>TRY ANOTHER SEARCH OR ADD YOUR MUSIC.</div>';
-}else{
-
-filtered.forEach((song,position)=>{
-trackList.appendChild(createTrackRow(song,position));
-});
-
+  if(publicSongs.length===0){
+    publicTrackList.innerHTML='<div class="empty">NO ECHORA SONGS FOUND.<br>TRY ANOTHER SEARCH OR MOOD.</div>';
+  }else{
+    publicSongs.forEach((song,position)=>{
+      publicTrackList.appendChild(createTrackRow(song,position));
+    });
+  }
 }
 
-renderCollections();
+/* MY LIBRARY — ONLY SONGS UPLOADED BY THE SIGNED-IN USER */
 
+function renderSongs(){
+  trackList.innerHTML="";
+
+  const personalSongs=songs
+    .map((song,index)=>({...song,index}))
+    .filter(song=>song.type==="cloud")
+    .filter(song=>{
+      const matchesMood=currentMood==="All"||song.mood===currentMood;
+      const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
+      return matchesMood&&matchesSearch;
+    });
+
+  document.getElementById("trackCount").textContent=
+    String(songs.filter(song=>song.type==="cloud").length).padStart(2,"0")+" / TRACKS";
+
+  if(personalSongs.length===0){
+    trackList.innerHTML='<div class="empty">YOUR PERSONAL LIBRARY IS EMPTY.<br>UPLOAD A SONG TO SEE IT HERE.</div>';
+  }else{
+    personalSongs.forEach((song,position)=>{
+      trackList.appendChild(createTrackRow(song,position));
+    });
+  }
+
+  renderPublicSongs();
+  renderCollections();
 }
 
 /* PLAY SONG */
@@ -1595,7 +1630,7 @@ function switchSection(sectionName){
 document.querySelectorAll(".section-tab").forEach(button=>{
   button.addEventListener("click",()=>switchSection(button.dataset.section));
 });
-document.getElementById("browseLibraryButton").addEventListener("click",()=>switchSection("library"));
+document.getElementById("browseLibraryButton").addEventListener("click",()=>switchSection("echoraMusic"));
 
 /* MOOD SELECTION */
 
