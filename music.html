@@ -590,6 +590,15 @@ input[type="range"]{
 }
 .account-fields input:focus,.upload-form input:focus,.upload-form select:focus{border-color:#aaa}
 .account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.account-entry-actions{flex-direction:column}
+.account-entry-actions button{width:100%;min-height:46px}
+.guest-modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px}
+.guest-modal.open{display:flex}
+.guest-dialog{width:min(100%,440px);background:#111;border:1px solid #555;padding:26px;box-shadow:0 20px 80px #000}
+.guest-dialog h3{font-size:21px;letter-spacing:.5px;margin-bottom:13px}
+.guest-dialog p{font-size:13px;color:#bbb;line-height:1.75}
+.guest-dialog .modal-actions{flex-direction:column}
+.guest-dialog .modal-actions button{min-height:45px}
 .account-actions button,.modal-actions button{
   border:1px solid #777;background:#eee;color:#080808;padding:12px 16px;font:11px var(--mono);font-weight:700;letter-spacing:1px;cursor:pointer
 }
@@ -691,23 +700,19 @@ Find your sound. Make every moment yours.
     <span class="account-status" id="accountStatus">NOT SIGNED IN</span>
   </div>
   <div id="signedOutView">
-    <div class="account-fields">
-      <input id="accountEmail" type="email" autocomplete="email" placeholder="EMAIL ADDRESS" aria-label="Email address">
-      <input id="accountPassword" type="password" autocomplete="current-password" placeholder="PASSWORD" aria-label="Password">
-    </div>
-    <div class="account-actions">
-      <button type="button" id="signInButton">LOG IN</button>
-      <button type="button" class="secondary" id="signUpButton">CREATE ACCOUNT</button>
+    <div class="account-actions account-entry-actions">
+      <button type="button" id="googleSignInButton">CONTINUE WITH GOOGLE</button>
+      <button type="button" class="secondary" id="continueGuestButton">CONTINUE AS GUEST</button>
     </div>
   </div>
   <div id="signedInView" hidden>
-    <div class="account-user">SIGNED IN AS <strong id="accountUserEmail"></strong></div>
+    <div class="account-user" id="accountUserLabel">SIGNED IN AS <strong id="accountUserEmail"></strong></div>
     <div class="upload-limit" id="accountLimit">YOUR PERSONAL MUSIC LIBRARY</div>
     <div class="account-actions">
       <button type="button" class="secondary" id="signOutButton">LOG OUT</button>
     </div>
   </div>
-  <div class="account-message" id="accountMessage" aria-live="polite">Log in to access your personal music uploads across devices.</div>
+  <div class="account-message" id="accountMessage" aria-live="polite">Sign in with Google to access your personal music uploads across devices, or continue as a guest.</div>
 </section>
 
 <div class="section-title">
@@ -810,6 +815,18 @@ aria-label="Search songs or artists">
 </main>
 
 
+<div class="guest-modal" id="guestModal" role="dialog" aria-modal="true" aria-labelledby="guestHeading">
+  <div class="guest-dialog">
+    <h3 id="guestHeading">CONTINUE AS GUEST?</h3>
+    <p>Explore the music. Enjoy the sound. Guest access lets you listen to songs available in ECHORA, while your personal music library awaits when you sign in. ♡</p>
+    <div class="account-message">Guests can listen to public ECHORA songs, but cannot upload or delete songs, access personal music libraries, or sync a personal collection across devices.</div>
+    <div class="modal-actions">
+      <button type="button" id="confirmGuestButton">OKAY, CONTINUE AS GUEST</button>
+      <button type="button" class="secondary" id="cancelGuestButton">GO BACK</button>
+    </div>
+  </div>
+</div>
+
 <div class="upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadHeading">
   <form class="upload-form" id="uploadForm">
     <h3 id="uploadHeading">Add your music</h3>
@@ -891,7 +908,9 @@ ECHORA © 2026 — CREATED BY SAMEER
 const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const ECHORA_OWNER_EMAIL = "sameerking91220@gmail.com";
 let currentUser = null;
+let guestMode = sessionStorage.getItem("echora_guest_mode")==="true";
 let cloudSongIds = new Set();
 
 const audio=document.getElementById("audio");
@@ -1361,7 +1380,7 @@ renderSongs();
 
 });
 
-/* ACCOUNT + CLOUD MUSIC */
+/* ACCOUNT + CLOUD MUSIC — GOOGLE LOGIN + GUEST ACCESS */
 
 function setAccountMessage(message){
   document.getElementById("accountMessage").textContent=message;
@@ -1371,28 +1390,61 @@ function setUploadMessage(message){
   document.getElementById("uploadMessage").textContent=message;
 }
 
+function isOwnerAccount(user=currentUser){
+  return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
+}
+
 function showSignedOut(){
+  guestMode=false;
+  sessionStorage.removeItem("echora_guest_mode");
+  currentUser=null;
   document.body.classList.add("auth-locked");
   document.getElementById("signedOutView").hidden=false;
   document.getElementById("signedInView").hidden=true;
-  document.getElementById("accountStatus").textContent="LOGIN REQUIRED";
-  document.getElementById("openUploadButton").textContent="+ LOG IN TO ADD MUSIC";
+  document.getElementById("accountStatus").textContent="NOT SIGNED IN";
+  document.getElementById("openUploadButton").textContent="+ SIGN IN TO ADD MUSIC";
+  document.getElementById("openUploadButton").disabled=false;
+}
+
+function showGuestMode(){
+  guestMode=true;
+  sessionStorage.setItem("echora_guest_mode","true");
+  currentUser=null;
+  document.body.classList.remove("auth-locked");
+  document.getElementById("signedOutView").hidden=true;
+  document.getElementById("signedInView").hidden=false;
+  document.getElementById("accountStatus").textContent="GUEST ACCESS";
+  document.getElementById("accountUserLabel").innerHTML='ACCESSING AS <strong>GUEST</strong>';
+  document.getElementById("accountLimit").textContent="PUBLIC ECHORA SONGS ONLY · NO PERSONAL CLOUD LIBRARY";
+  document.getElementById("signOutButton").textContent="EXIT GUEST MODE";
+  const uploadButton=document.getElementById("openUploadButton");
+  uploadButton.textContent="GUEST MODE — UPLOADS UNAVAILABLE";
+  uploadButton.disabled=true;
+  setAccountMessage("You're listening as a guest. Sign in with Google to access your personal cloud library.");
 }
 
 function showSignedIn(user){
   currentUser=user;
+  guestMode=false;
   document.body.classList.remove("auth-locked");
   document.getElementById("signedOutView").hidden=true;
   document.getElementById("signedInView").hidden=false;
   document.getElementById("accountStatus").textContent="ACCOUNT CONNECTED";
+  document.getElementById("accountUserLabel").innerHTML='SIGNED IN AS <strong id="accountUserEmail"></strong>';
   document.getElementById("accountUserEmail").textContent=user.email||"ECHORA USER";
-  document.getElementById("openUploadButton").textContent="+ ADD YOUR MUSIC";
+  document.getElementById("accountLimit").textContent=isOwnerAccount(user)
+    ?"OWNER ACCOUNT · UP TO 100 SONGS"
+    :"PERSONAL CLOUD LIBRARY · UP TO 10 SONGS";
+  document.getElementById("signOutButton").textContent="LOG OUT";
+  const uploadButton=document.getElementById("openUploadButton");
+  uploadButton.textContent="+ ADD YOUR MUSIC";
+  uploadButton.disabled=false;
 }
 
 async function loadCloudSongs(){
   songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"));
   cloudSongIds.clear();
-  if(!currentUser){renderSongs();return;}
+  if(!currentUser||guestMode){renderSongs();return;}
 
   const {data,error}=await supabaseClient
     .from("echora_songs")
@@ -1409,15 +1461,7 @@ async function loadCloudSongs(){
 
   (data||[]).forEach(item=>{
     cloudSongIds.add(item.id);
-    songs.push({
-      id:item.id,
-      title:item.title,
-      artist:item.artist,
-      mood:item.mood,
-      storagePath:item.storage_path,
-      src:"",
-      type:"cloud"
-    });
+    songs.push({id:item.id,title:item.title,artist:item.artist,mood:item.mood,storagePath:item.storage_path,src:"",type:"cloud"});
   });
   renderSongs();
   setAccountMessage("Your personal songs are synced with this account.");
@@ -1430,58 +1474,78 @@ async function refreshAccount(){
   if(currentUser){
     showSignedIn(currentUser);
     await loadCloudSongs();
+  }else if(guestMode){
+    showGuestMode();
+    await loadCloudSongs();
   }else{
     showSignedOut();
     await loadCloudSongs();
-    setAccountMessage("Log in to access your personal music uploads across devices.");
+    setAccountMessage("Sign in with Google to access your personal music uploads across devices, or continue as a guest.");
   }
 }
 
-async function signIn(){
-  const email=document.getElementById("accountEmail").value.trim();
-  const password=document.getElementById("accountPassword").value;
-  if(!email||!password){setAccountMessage("Enter your email and password first.");return;}
-  const button=document.getElementById("signInButton");
-  button.disabled=true;button.textContent="LOGGING IN...";
-  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
-  button.disabled=false;button.textContent="LOG IN";
-  if(error){setAccountMessage(error.message);return;}
-  document.getElementById("accountPassword").value="";
-  await refreshAccount();
+async function signInWithGoogle(){
+  guestMode=false;
+  sessionStorage.removeItem("echora_guest_mode");
+  const button=document.getElementById("googleSignInButton");
+  button.disabled=true;
+  button.textContent="CONNECTING TO GOOGLE...";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:"google",
+    options:{redirectTo}
+  });
+  if(error){
+    button.disabled=false;
+    button.textContent="CONTINUE WITH GOOGLE";
+    setAccountMessage(error.message||"Google sign-in could not be started. Please try again.");
+  }
 }
 
-async function signUp(){
-  const email=document.getElementById("accountEmail").value.trim();
-  const password=document.getElementById("accountPassword").value;
-  if(!email||!password){setAccountMessage("Enter your email and choose a password first.");return;}
-  if(password.length<6){setAccountMessage("Use a password with at least 6 characters.");return;}
-  const button=document.getElementById("signUpButton");
-  button.disabled=true;button.textContent="CREATING...";
-  const {data,error}=await supabaseClient.auth.signUp({email,password});
-  button.disabled=false;button.textContent="CREATE ACCOUNT";
-  if(error){setAccountMessage(error.message);return;}
-  if(data.session){
-    await refreshAccount();
-    setAccountMessage("Your ECHORA account has been created and you're signed in.");
-  }else{
-    setAccountMessage("Account created. Check your email for the confirmation link, then log in.");
+function openGuestConfirmation(){
+  document.getElementById("guestModal").classList.add("open");
+}
+
+function closeGuestConfirmation(){
+  document.getElementById("guestModal").classList.remove("open");
+}
+
+async function continueAsGuest(){
+  closeGuestConfirmation();
+  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
+    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
   }
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setAccountMessage("Could not clear the previous account session. Please try again.");return;}
+  showGuestMode();
+  await loadCloudSongs();
 }
 
 async function signOut(){
+  if(guestMode){
+    guestMode=false;
+    sessionStorage.removeItem("echora_guest_mode");
+    showSignedOut();
+    await loadCloudSongs();
+    setAccountMessage("Guest mode ended. Sign in with Google to access your personal library.");
+    return;
+  }
   const {error}=await supabaseClient.auth.signOut();
   if(error){setAccountMessage(error.message);return;}
   if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
     audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
   }
   currentUser=null;
+  guestMode=false;
+  sessionStorage.removeItem("echora_guest_mode");
   await refreshAccount();
 }
 
 function openUploadModal(){
-  if(!currentUser){
-    setAccountMessage("Please log in or create an account before uploading music.");
-    document.getElementById("accountEmail").focus();
+  if(!currentUser||guestMode){
+    setAccountMessage(guestMode?"Guest access is listen-only. Sign in with Google to upload music.":"Sign in with Google before uploading music.");
     document.querySelector(".account-panel").scrollIntoView({behavior:"smooth",block:"center"});
     return;
   }
@@ -1497,7 +1561,14 @@ function closeUploadModal(){
 
 async function uploadCloudSong(event){
   event.preventDefault();
-  if(!currentUser){setUploadMessage("Please log in first.");return;}
+  if(!currentUser||guestMode){setUploadMessage("Sign in with Google to upload music.");return;}
+
+  const uploadLimit=isOwnerAccount(currentUser)?100:10;
+  const existingCloudSongs=songs.filter(song=>song.type==="cloud").length;
+  if(existingCloudSongs>=uploadLimit){
+    setUploadMessage("Your upload limit of "+uploadLimit+" songs has been reached. Delete one of your uploads before adding another.");
+    return;
+  }
 
   const file=document.getElementById("cloudSongFile").files[0];
   const title=document.getElementById("cloudSongTitle").value.trim();
@@ -1547,7 +1618,7 @@ async function uploadCloudSong(event){
 }
 
 async function deleteCloudSong(song){
-  if(!currentUser||song.type!=="cloud")return;
+  if(!currentUser||guestMode||song.type!=="cloud")return;
   if(!confirm('Delete "'+song.title+'" from your ECHORA account?'))return;
 
   const {error:storageError}=await supabaseClient.storage
@@ -1575,8 +1646,13 @@ async function deleteCloudSong(song){
   document.getElementById("playerStatus").textContent="SONG DELETED";
 }
 
-document.getElementById("signInButton").addEventListener("click",signIn);
-document.getElementById("signUpButton").addEventListener("click",signUp);
+document.getElementById("googleSignInButton").addEventListener("click",signInWithGoogle);
+document.getElementById("continueGuestButton").addEventListener("click",openGuestConfirmation);
+document.getElementById("confirmGuestButton").addEventListener("click",continueAsGuest);
+document.getElementById("cancelGuestButton").addEventListener("click",closeGuestConfirmation);
+document.getElementById("guestModal").addEventListener("click",event=>{
+  if(event.target.id==="guestModal")closeGuestConfirmation();
+});
 document.getElementById("signOutButton").addEventListener("click",signOut);
 document.getElementById("openUploadButton").addEventListener("click",openUploadModal);
 document.getElementById("cancelUploadButton").addEventListener("click",closeUploadModal);
@@ -1587,7 +1663,12 @@ document.getElementById("uploadModal").addEventListener("click",event=>{
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
   if(currentUser){
+    guestMode=false;
+    sessionStorage.removeItem("echora_guest_mode");
     showSignedIn(currentUser);
+    setTimeout(()=>loadCloudSongs(),0);
+  }else if(guestMode){
+    showGuestMode();
     setTimeout(()=>loadCloudSongs(),0);
   }else{
     showSignedOut();
