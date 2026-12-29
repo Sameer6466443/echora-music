@@ -617,11 +617,58 @@ input[type="range"]{
  .upload-form{padding:20px}
 }
 
+/* LOGIN GATE: keep the music experience hidden until authentication succeeds. */
+body.auth-locked{
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body.auth-locked main > :not(.account-panel){
+  display:none !important;
+}
+body.auth-locked footer,
+body.auth-locked .player,
+body.auth-locked .upload-modal{
+  display:none !important;
+}
+body.auth-locked .account-panel{
+  position:fixed;
+  z-index:2000;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:min(440px,calc(100vw - 32px));
+  margin:0;
+  padding:28px;
+  background:#111;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 24px 90px rgba(0,0,0,.75);
+}
+body.auth-locked .account-top{
+  display:block;
+  margin-bottom:22px;
+}
+body.auth-locked .account-top strong{
+  display:block;
+  font-size:19px;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+body.auth-locked .account-status{
+  display:inline-block;
+  font-size:9px;
+}
+body.auth-locked .account-message{
+  margin-top:16px;
+}
+@media(max-width:600px){
+  body.auth-locked .account-panel{padding:23px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
-<body>
+<body class="auth-locked">
 
 <header>
   <a href="index.html" class="brand">ECHORA</a>
@@ -1325,13 +1372,16 @@ function setUploadMessage(message){
 }
 
 function showSignedOut(){
+  document.body.classList.add("auth-locked");
   document.getElementById("signedOutView").hidden=false;
   document.getElementById("signedInView").hidden=true;
-  document.getElementById("accountStatus").textContent="NOT SIGNED IN";
+  document.getElementById("accountStatus").textContent="LOGIN REQUIRED";
   document.getElementById("openUploadButton").textContent="+ LOG IN TO ADD MUSIC";
 }
 
 function showSignedIn(user){
+  currentUser=user;
+  document.body.classList.remove("auth-locked");
   document.getElementById("signedOutView").hidden=true;
   document.getElementById("signedInView").hidden=false;
   document.getElementById("accountStatus").textContent="ACCOUNT CONNECTED";
