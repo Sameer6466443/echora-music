@@ -574,6 +574,79 @@ input[type="range"]{
 }
 
 
+/* ECHORA SECTION NAVIGATION */
+.section-nav{
+  position:sticky;
+  top:0;
+  z-index:15;
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px 0;
+  margin:26px 0 8px;
+  background:rgba(8,8,8,.96);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  scrollbar-width:none;
+}
+.section-nav::-webkit-scrollbar{display:none}
+.section-tab{
+  flex:0 0 auto;
+  border:1px solid var(--line);
+  background:transparent;
+  color:#999;
+  padding:11px 15px;
+  font:10px var(--mono);
+  letter-spacing:1px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.section-tab.active{
+  color:#080808;
+  background:#f5f5f5;
+  border-color:#f5f5f5;
+}
+.dashboard-view{display:none;animation:sectionIn .22s ease}
+.discover-note{margin:22px 0 8px;padding:15px;border:1px solid var(--line);color:#888;font:11px/1.7 var(--mono)}
+.discover-note strong{color:#eee;font-weight:500}
+.dashboard-view.active{display:block}
+@keyframes sectionIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.view-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  margin:30px 0 22px;
+}
+.view-heading h2{font-size:clamp(25px,5vw,36px);letter-spacing:-1px}
+.view-heading span{color:#777;font:10px var(--mono);letter-spacing:2px;text-align:right}
+.account-panel{margin:28px 0 8px;padding:17px 19px}
+.account-top{margin-bottom:10px;flex-direction:row;align-items:center}
+.account-top strong{font-size:13px}
+.account-fields{grid-template-columns:1fr 1fr}
+.account-message{margin-top:8px}
+.account-user{font-size:11px}
+.account-actions{margin-top:9px}
+.account-actions button{padding:10px 14px}
+
+@media(max-width:650px){
+  main{padding:30px 5% 42px}
+  .eyebrow{margin-bottom:15px}
+  h1{font-size:clamp(42px,11vw,64px);letter-spacing:-2.8px;line-height:1.02}
+  .intro{margin-top:13px;font-size:13px;line-height:1.6}
+  .account-panel{margin:22px 0 6px;padding:15px}
+  .account-top{flex-direction:row;align-items:center;gap:8px}
+  .account-status{font-size:9px;text-align:right}
+  .section-nav{margin-top:20px;gap:7px;padding:10px 0}
+  .section-tab{padding:10px 12px;font-size:9px}
+  .view-heading{margin:26px 0 18px}
+  .section-title{margin:30px 0 18px}
+  .featured{min-height:0}
+  .feature-art{min-height:190px}
+  .feature-info{padding:23px}
+  .feature-info h3{font-size:29px}
+  .categories{padding:6px 2px;gap:10px}
+  .category{height:100px;min-height:100px;padding:14px}
+  .category.active{transform:scale(1.025)}
+}
+
 /* ACCOUNT + CLOUD UPLOAD */
 .account-panel{
   margin:42px 0 10px;
@@ -715,102 +788,55 @@ Find your sound. Make every moment yours.
   <div class="account-message" id="accountMessage" aria-live="polite">Sign in with Google to access your personal music uploads across devices, or continue as a guest.</div>
 </section>
 
-<div class="section-title">
-<h2>Featured</h2>
-<span>01 / EXPLORE</span>
-</div>
+<nav class="section-nav" aria-label="Music sections">
+  <button class="section-tab active" type="button" data-section="discover">01&nbsp; DISCOVER</button>
+  <button class="section-tab" type="button" data-section="favorites">02&nbsp; FAVOURITES</button>
+  <button class="section-tab" type="button" data-section="recent">03&nbsp; RECENT</button>
+  <button class="section-tab" type="button" data-section="library">04&nbsp; MY LIBRARY</button>
+</nav>
 
-<section class="featured">
+<section class="dashboard-view active" id="discoverView" data-view="discover" aria-label="Discover music">
+  <div class="section-title"><h2>Featured</h2><span>01 / EXPLORE</span></div>
+  <section class="featured">
+    <div class="feature-art"><div class="disc" id="featureDisc"></div></div>
+    <div class="feature-info">
+      <small>WELCOME TO ECHORA</small>
+      <h3>Feel every sound.</h3>
+      <p>A place where music meets moments. Discover your next favourite sound.</p>
+      <button class="feature-button" type="button" id="browseLibraryButton">EXPLORE MUSIC ↗</button>
+    </div>
+  </section>
 
-<div class="feature-art">
-<div class="disc" id="featureDisc"></div>
-</div>
-
-<div class="feature-info">
-<small>WELCOME TO ECHORA</small>
-<h3>Feel every sound.</h3>
-<p>
-A place where music meets moments.
-Discover your next favourite sound.
-</p>
-<button class="feature-button" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">
-EXPLORE MUSIC ↗
-</button>
-</div>
-
+  <div class="section-title"><h2>Explore moods</h2><span>02 / DISCOVER</span></div>
+  <section class="categories">
+    <button class="category" data-mood="Chill"><strong>Chill</strong><span>01 / RELAX</span></button>
+    <button class="category" data-mood="Romantic"><strong>Romantic</strong><span>02 / FEEL</span></button>
+    <button class="category" data-mood="Energetic"><strong>Energetic</strong><span>03 / MOVE</span></button>
+    <button class="category" data-mood="Sad"><strong>Sad</strong><span>04 / EMOTIONS</span></button>
+    <button class="category" data-mood="Focus"><strong>Focus</strong><span>05 / CONCENTRATE</span></button>
+    <button class="category active" data-mood="All"><strong>All time</strong><span>06 / CLASSICS</span></button>
+  </section>
+  <div class="discover-note">Choose a mood, then open <strong>MY LIBRARY</strong> to browse and play matching tracks.</div>
 </section>
 
-<div class="section-title">
-<h2>Explore moods</h2>
-<span>02 / DISCOVER</span>
-</div>
-
-<section class="categories">
-
-<button class="category" data-mood="Chill">
-<strong>Chill</strong><span>01 / RELAX</span>
-</button>
-
-<button class="category" data-mood="Romantic">
-<strong>Romantic</strong><span>02 / FEEL</span>
-</button>
-
-<button class="category" data-mood="Energetic">
-<strong>Energetic</strong><span>03 / MOVE</span>
-</button>
-
-<button class="category" data-mood="Sad">
-<strong>Sad</strong><span>04 / EMOTIONS</span>
-</button>
-
-<button class="category" data-mood="Focus">
-<strong>Focus</strong><span>05 / CONCENTRATE</span>
-</button>
-
-<button class="category active" data-mood="All">
-<strong>All time</strong><span>06 / CLASSICS</span>
-</button>
-
+<section class="dashboard-view" id="favoritesView" data-view="favorites" aria-label="Favourite songs">
+  <div class="view-heading"><h2>Favourites ♡</h2><span id="favoriteCount">00 / SAVED</span></div>
+  <div class="track-list" id="favoriteList"></div>
 </section>
 
-<!-- FAVOURITES -->
+<section class="dashboard-view" id="recentView" data-view="recent" aria-label="Recently played songs">
+  <div class="view-heading"><h2>Recently played</h2><span id="recentCount">00 / TRACKS</span></div>
+  <div class="track-list" id="recentList"></div>
+</section>
 
-<div class="section-title" id="favoritesSection">
-<h2>Favourites ♡</h2>
-<span id="favoriteCount">00 / SAVED</span>
-</div>
-
-<div class="track-list" id="favoriteList"></div>
-
-<!-- RECENTLY PLAYED -->
-
-<div class="section-title" id="recentSection">
-<h2>Recently played</h2>
-<span id="recentCount">00 / TRACKS</span>
-</div>
-
-<div class="track-list" id="recentList"></div>
-
-<!-- MAIN LIBRARY -->
-
-<div class="section-title" id="library">
-<h2>Your library</h2>
-<span id="trackCount">03 / TRACKS</span>
-</div>
-
-<div class="library-tools">
-
-<input class="search" type="search" id="searchInput"
-placeholder="SEARCH SONGS OR ARTISTS..."
-aria-label="Search songs or artists">
-
-<button class="upload-button" id="openUploadButton" type="button">
-+ ADD YOUR MUSIC
-</button>
-
-</div>
-
-<div class="track-list" id="trackList"></div>
+<section class="dashboard-view" id="libraryView" data-view="library" aria-label="Music library">
+  <div class="view-heading"><h2>Your library</h2><span id="trackCount">03 / TRACKS</span></div>
+  <div class="library-tools">
+    <input class="search" type="search" id="searchInput" placeholder="SEARCH SONGS OR ARTISTS..." aria-label="Search songs or artists">
+    <button class="upload-button" id="openUploadButton" type="button">+ ADD YOUR MUSIC</button>
+  </div>
+  <div class="track-list" id="trackList"></div>
+</section>
 
 </main>
 
@@ -1359,6 +1385,28 @@ document.getElementById("searchInput").addEventListener("input",event=>{
 searchText=event.target.value.toLowerCase().trim();
 renderSongs();
 });
+
+/* SECTION NAVIGATION */
+function switchSection(sectionName){
+  document.querySelectorAll(".section-tab").forEach(button=>{
+    const active=button.dataset.section===sectionName;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-current",active?"page":"false");
+  });
+  document.querySelectorAll(".dashboard-view").forEach(view=>{
+    view.classList.toggle("active",view.dataset.view===sectionName);
+  });
+  const nav=document.querySelector(".section-nav");
+  if(nav){
+    const top=nav.getBoundingClientRect().top+window.scrollY-8;
+    window.scrollTo({top,behavior:"smooth"});
+  }
+}
+
+document.querySelectorAll(".section-tab").forEach(button=>{
+  button.addEventListener("click",()=>switchSection(button.dataset.section));
+});
+document.getElementById("browseLibraryButton").addEventListener("click",()=>switchSection("library"));
 
 /* MOOD SELECTION */
 
