@@ -7,105 +7,577 @@
 <meta name="theme-color" content="#080808">
 <title>ECHORA — Owner Studio</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+ --bg:#080808;
+ --white:#f5f5f5;
+ --muted:#888;
+ --line:rgba(255,255,255,.13);
+ --mono:"DM Mono",monospace;
+ --sans:"DM Sans",sans-serif;
+}
+
 body{
- background:#080808;color:#fff;
- font-family:Arial,sans-serif;
- min-height:100vh;padding:24px;
+ background:var(--bg);
+ color:var(--white);
+ font-family:var(--sans);
+ min-height:100vh;
+ padding-bottom:80px;
 }
-.container{max-width:850px;margin:auto}
+
 header{
- display:flex;justify-content:space-between;
- align-items:center;gap:15px;
- padding:15px 0 28px;border-bottom:1px solid #252525;
+ height:72px;
+ padding:0 6%;
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
 }
-.brand{font-size:25px;font-weight:800;letter-spacing:5px}
-.brand small{display:block;font-size:10px;letter-spacing:4px;color:#888;margin-top:6px}
-button{
- border:1px solid #444;background:#fff;color:#000;
- padding:13px 19px;border-radius:8px;
- font-weight:700;cursor:pointer;
+
+.brand{
+ color:white;
+ text-decoration:none;
+ font-size:21px;
+ font-weight:900;
+ letter-spacing:4px;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{background:#111;color:#fff}
-button.danger{background:#250e0e;color:#ff7777;border-color:#572222}
+
+.header-actions{
+ display:flex;
+ align-items:center;
+ gap:20px;
+}
+
+.back{
+ color:#aaa;
+ text-decoration:none;
+ font:11px var(--mono);
+ letter-spacing:1px;
+ transition:.2s;
+}
+
+.back:hover{color:#fff}
+
+main{
+ max-width:1200px;
+ margin:auto;
+ padding:55px 6%;
+}
+
+.eyebrow{
+ color:#888;
+ font:11px var(--mono);
+ letter-spacing:3px;
+ margin-bottom:20px;
+}
+
+h1{
+ font-size:clamp(42px,8vw,76px);
+ font-weight:900;
+ letter-spacing:-4px;
+ line-height:1;
+}
+
+h2{
+ font-size:22px;
+ font-weight:800;
+ letter-spacing:-.5px;
+}
+
+.intro{
+ margin-top:18px;
+ color:#888;
+ font-size:15px;
+ line-height:1.7;
+ max-width:570px;
+}
+
+.section{
+ margin-top:55px;
+ padding-top:30px;
+ border-top:1px solid var(--line);
+}
+
+.section-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ margin-bottom:12px;
+}
+
+.section-description{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.7;
+ margin-top:9px;
+}
+
 .panel{
- background:#111;border:1px solid #292929;
- border-radius:15px;padding:25px;margin-top:25px;
+ border:1px solid var(--line);
+ padding:28px;
+ margin-top:24px;
+ background:rgba(255,255,255,.015);
 }
-h1{font-size:25px;margin-bottom:10px}
-h2{font-size:19px;margin-bottom:20px}
-.muted{color:#999;font-size:13px;line-height:1.6}
-.field{margin-top:17px}
-label{display:block;font-size:11px;color:#aaa;margin-bottom:9px;letter-spacing:1px}
+
+.field{margin-top:22px}
+
+label{
+ display:block;
+ color:#999;
+ font:10px var(--mono);
+ letter-spacing:1.7px;
+ margin-bottom:10px;
+}
+
 input,select{
- width:100%;padding:14px;background:#080808;
- color:#fff;border:1px solid #383838;border-radius:8px;
- outline:none;font-size:14px;
+ width:100%;
+ min-height:49px;
+ padding:13px 15px;
+ background:#080808;
+ color:#f5f5f5;
+ border:1px solid #303030;
+ border-radius:0;
+ outline:none;
+ font:14px var(--sans);
+ transition:border .2s;
 }
-input:focus,select:focus{border-color:#fff}
-.full{width:100%;margin-top:20px}
-.status{font-size:13px;margin-top:15px;line-height:1.6;overflow-wrap:anywhere}
-.song{
- display:flex;justify-content:space-between;
- align-items:center;gap:15px;
- padding:17px 0;border-bottom:1px solid #292929;
+
+input:focus,select:focus{
+ border-color:#aaa;
 }
-.song-info{min-width:0}
-.song-info strong{display:block;font-size:14px}
-.song-info span{display:block;color:#999;font-size:12px;margin-top:6px}
-.song button{padding:10px 13px;flex-shrink:0}
+
+input::placeholder{color:#555}
+
+input[type="file"]{
+ font-size:12px;
+ color:#999;
+}
+
+input[type="file"]::file-selector-button{
+ background:#f5f5f5;
+ color:#080808;
+ border:0;
+ padding:9px 12px;
+ margin-right:12px;
+ font:11px var(--mono);
+ cursor:pointer;
+}
+
+select option{
+ background:#111;
+ color:#fff;
+}
+
+button{
+ border:1px solid #f5f5f5;
+ background:#f5f5f5;
+ color:#080808;
+ padding:14px 20px;
+ border-radius:0;
+ font:500 11px var(--mono);
+ letter-spacing:1px;
+ cursor:pointer;
+ transition:.2s;
+}
+
+button:hover{
+ background:#ccc;
+ border-color:#ccc;
+}
+
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+}
+
+button.secondary{
+ background:transparent;
+ color:#f5f5f5;
+ border-color:#444;
+}
+
+button.secondary:hover{
+ border-color:#fff;
+ background:#171717;
+}
+
+button.danger{
+ background:transparent;
+ color:#aaa;
+ border-color:#444;
+}
+
+button.danger:hover{
+ color:#fff;
+ border-color:#aaa;
+ background:#191919;
+}
+
+.full{
+ width:100%;
+ margin-top:25px;
+}
+
+.status{
+ font-size:12px;
+ color:#999;
+ margin-top:16px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+ font-family:var(--mono);
+}
+
 .hidden{display:none!important}
-#dashboard{padding-bottom:40px}
-@media(max-width:520px){
- body{padding:16px}
- .panel{padding:19px}
- header{align-items:flex-start}
- .brand{font-size:21px}
- .song{align-items:flex-start}
+
+#dashboard{padding-bottom:30px}
+
+.song{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:20px;
+ padding:21px 0;
+ border-bottom:1px solid var(--line);
+}
+
+.song:first-child{margin-top:15px}
+
+.song-info{
+ min-width:0;
+ flex:1;
+}
+
+.song-info strong{
+ display:block;
+ font-size:15px;
+ font-weight:700;
+ overflow-wrap:anywhere;
+}
+
+.song-info span{
+ display:block;
+ color:#888;
+ font:10px var(--mono);
+ letter-spacing:.5px;
+ margin-top:8px;
+}
+
+.song-actions{
+ display:flex;
+ gap:8px;
+ flex-shrink:0;
+}
+
+.song-actions button{
+ padding:10px 13px;
+ font-size:10px;
+}
+
+.song-actions .edit-btn{
+ background:transparent;
+ color:#f5f5f5;
+ border-color:#555;
+}
+
+.song-actions .edit-btn:hover{
+ background:#1b1b1b;
+ border-color:#fff;
+}
+
+.delete-confirm{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ margin-top:12px;
+}
+
+.delete-confirm span{
+ color:#999;
+ font:10px var(--mono);
+}
+
+.empty{
+ padding:25px 0;
+ color:#777;
+ font:11px var(--mono);
+ letter-spacing:.5px;
+}
+
+/* EDIT MODAL */
+
+.modal-backdrop{
+ position:fixed;
+ inset:0;
+ z-index:1000;
+ background:rgba(0,0,0,.82);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ overflow-y:auto;
+}
+
+.modal{
+ width:100%;
+ max-width:540px;
+ background:#0c0c0c;
+ border:1px solid #444;
+ padding:30px;
+ margin:auto;
+}
+
+.modal-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ padding-bottom:20px;
+ border-bottom:1px solid var(--line);
+}
+
+.modal-top h2{
+ font-size:20px;
+}
+
+.close-btn{
+ padding:8px 12px;
+ font-size:16px;
+ background:transparent;
+ color:#fff;
+ border-color:#444;
+}
+
+.modal-actions{
+ display:flex;
+ gap:10px;
+ margin-top:25px;
+}
+
+.modal-actions button{flex:1}
+
+footer{
+ max-width:1200px;
+ margin:auto;
+ padding:25px 6%;
+ border-top:1px solid var(--line);
+ color:#555;
+ font:10px var(--mono);
+ letter-spacing:1px;
+}
+
+@media(max-width:600px){
+
+ header{padding:0 5%}
+ main{padding:42px 5%}
+
+ h1{letter-spacing:-2.5px}
+
+ .panel{padding:20px}
+
+ .section{margin-top:42px}
+
+ .song{
+  align-items:flex-start;
+  flex-direction:column;
+  gap:15px;
+ }
+
+ .song-actions{width:100%}
+ .song-actions button{flex:1}
+
+ .header-actions{gap:12px}
+ .back{font-size:9px}
+
+ .modal{padding:21px}
+
+ .modal-actions{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
 <header>
- <div class="brand">ECHORA<small>OWNER STUDIO</small></div>
- <button class="secondary hidden" id="logoutBtn">LOG OUT</button>
+ <a class="brand" href="music.html">ECHORA</a>
+
+ <div class="header-actions">
+  <a class="back" href="music.html">BACK TO MUSIC ↗</a>
+  <button class="secondary hidden" id="logoutBtn" type="button">LOG OUT</button>
+ </div>
 </header>
 
-<section class="panel" id="loginPanel">
- <h1>Welcome to Owner Studio.</h1>
- <p class="muted">Sign in with your owner Google account to manage public ECHORA Music.</p>
- <button class="full" id="googleLoginBtn" type="button">CONTINUE WITH GOOGLE</button>
- <div class="status" id="loginStatus" role="status"></div>
-</section>
+<main>
 
-<section id="dashboard" class="hidden">
+ <div class="eyebrow">ECHORA / PRIVATE ACCESS</div>
 
- <div class="panel">
-  <h1>Publish new music.</h1>
-  <p class="muted">Upload an MP3 and publish it directly to public ECHORA Music.</p>
+ <h1>Owner<br>Studio.</h1>
 
-  <form id="uploadForm">
+ <p class="intro">
+  Your music. Your collection. Your control.
+  Manage the songs published on ECHORA.
+ </p>
+
+ <!-- LOGIN -->
+
+ <section class="panel" id="loginPanel">
+
+  <div class="eyebrow">OWNER AUTHENTICATION</div>
+
+  <h2>Welcome back.</h2>
+
+  <p class="section-description">
+   Sign in with your authorized Google account to access Owner Studio.
+  </p>
+
+  <button class="full" id="googleLoginBtn" type="button">
+   CONTINUE WITH GOOGLE
+  </button>
+
+  <div class="status" id="loginStatus" role="status"></div>
+
+ </section>
+
+ <!-- DASHBOARD -->
+
+ <section id="dashboard" class="hidden">
+
+  <!-- UPLOAD -->
+
+  <div class="section">
+
+   <div class="eyebrow">01 / PUBLISH</div>
+
+   <h2>Publish new music.</h2>
+
+   <p class="section-description">
+    Add a new song to the public ECHORA Music collection.
+   </p>
+
+   <div class="panel">
+
+    <form id="uploadForm">
+
+     <div class="field">
+      <label for="songTitle">SONG TITLE</label>
+      <input id="songTitle" required maxlength="120" placeholder="Enter song title">
+     </div>
+
+     <div class="field">
+      <label for="songArtist">ARTIST</label>
+      <input id="songArtist" required maxlength="120" placeholder="Enter artist name">
+     </div>
+
+     <div class="field">
+      <label for="songMood">MOOD</label>
+      <select id="songMood">
+       <option>Chill</option>
+       <option>Romantic</option>
+       <option>Energetic</option>
+       <option>Sad</option>
+       <option>Focus</option>
+      </select>
+     </div>
+
+     <div class="field">
+      <label for="coverUrl">COVER IMAGE URL / OPTIONAL</label>
+      <input id="coverUrl" type="url" placeholder="https://example.com/cover.jpg">
+     </div>
+
+     <div class="field">
+      <label for="songFile">MP3 FILE / MAXIMUM 8 MB</label>
+      <input id="songFile" type="file" accept=".mp3,audio/mpeg" required>
+     </div>
+
+     <button class="full" id="publishBtn" type="submit">
+      PUBLISH SONG ↗
+     </button>
+
+     <div class="status" id="uploadStatus" role="status"></div>
+
+    </form>
+
+   </div>
+  </div>
+
+  <!-- SONG MANAGEMENT -->
+
+  <div class="section">
+
+   <div class="section-head">
+    <div>
+     <div class="eyebrow">02 / YOUR COLLECTION</div>
+     <h2>Published songs.</h2>
+    </div>
+   </div>
+
+   <p class="section-description">
+    Edit song information or remove a song from public ECHORA Music.
+   </p>
+
+   <div class="panel">
+
+    <div id="songList" class="status">
+     Loading songs...
+    </div>
+
+    <button class="secondary full" id="refreshBtn" type="button">
+     ↻ REFRESH COLLECTION
+    </button>
+
+   </div>
+
+  </div>
+
+ </section>
+
+</main>
+
+<footer>
+ ECHORA — ECHO YOUR WORLD.
+</footer>
+
+<!-- EDIT MODAL -->
+
+<div class="modal-backdrop hidden" id="editModal">
+
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+
+  <div class="modal-top">
+   <div>
+    <div class="eyebrow">SONG MANAGEMENT</div>
+    <h2 id="editHeading">Edit song.</h2>
+   </div>
+
+   <button class="close-btn" id="closeEditBtn" type="button" aria-label="Close">
+    ×
+   </button>
+  </div>
+
+  <form id="editForm">
 
    <div class="field">
-    <label>SONG TITLE</label>
-    <input id="songTitle" required maxlength="120" placeholder="Enter song title">
+    <label for="editTitle">SONG TITLE</label>
+    <input id="editTitle" required maxlength="120">
    </div>
 
    <div class="field">
-    <label>ARTIST</label>
-    <input id="songArtist" required maxlength="120" placeholder="Enter artist name">
+    <label for="editArtist">ARTIST</label>
+    <input id="editArtist" required maxlength="120">
    </div>
 
    <div class="field">
-    <label>MOOD</label>
-    <select id="songMood">
+    <label for="editMood">MOOD</label>
+    <select id="editMood">
      <option>Chill</option>
      <option>Romantic</option>
      <option>Energetic</option>
@@ -115,28 +587,21 @@ input:focus,select:focus{border-color:#fff}
    </div>
 
    <div class="field">
-    <label>COVER IMAGE URL (OPTIONAL)</label>
-    <input id="coverUrl" type="url" placeholder="https://example.com/cover.jpg">
+    <label for="editCoverUrl">COVER IMAGE URL / OPTIONAL</label>
+    <input id="editCoverUrl" type="url" placeholder="https://example.com/cover.jpg">
    </div>
 
-   <div class="field">
-    <label>MP3 FILE (MAXIMUM 8 MB FOR THIS VERSION)</label>
-    <input id="songFile" type="file" accept=".mp3,audio/mpeg" required>
+   <div class="status" id="editStatus" role="status"></div>
+
+   <div class="modal-actions">
+    <button type="submit" id="saveEditBtn">SAVE CHANGES</button>
+    <button type="button" class="secondary" id="cancelEditBtn">CANCEL</button>
    </div>
 
-   <button class="full" id="publishBtn" type="submit">PUBLISH SONG</button>
-   <div class="status" id="uploadStatus" role="status"></div>
   </form>
+
  </div>
 
- <div class="panel">
-  <h2>Published songs</h2>
-  <p class="muted">Manage the songs currently published in ECHORA Music.</p>
-  <div id="songList" class="status">Loading songs...</div>
-  <button class="secondary full" id="refreshBtn" type="button">REFRESH SONGS</button>
- </div>
-
-</section>
 </div>
 
 <script>
@@ -181,6 +646,8 @@ const songList = $("songList");
 
 let currentUser = null;
 let busy = false;
+let editingSongId = null;
+let deleteConfirmationId = null;
 
 /* =========================================
    STATUS
@@ -192,6 +659,7 @@ function message(element,text,error=false){
 }
 
 function showDashboard(user){
+
  currentUser = user;
 
  const isOwner =
@@ -216,9 +684,11 @@ function showDashboard(user){
 $("googleLoginBtn").addEventListener("click",async function(){
 
  if(busy)return;
+
  busy = true;
 
  const btn = $("googleLoginBtn");
+
  btn.disabled = true;
  btn.textContent = "OPENING GOOGLE...";
 
@@ -279,7 +749,9 @@ async function checkSession(){
   }
 
  }catch(error){
+
   message(loginStatus,error.message,true);
+
  }
 }
 
@@ -290,12 +762,16 @@ db.auth.onAuthStateChange((event,session)=>{
  }
 
  if(event === "SIGNED_OUT"){
+
   currentUser = null;
+
   dashboard.classList.add("hidden");
   loginPanel.classList.remove("hidden");
+
   $("logoutBtn").classList.add("hidden");
   $("googleLoginBtn").disabled = false;
   $("googleLoginBtn").textContent = "CONTINUE WITH GOOGLE";
+
  }
 });
 
@@ -310,6 +786,7 @@ async function ownerRequest(body){
  const {data:{session},error} = await db.auth.getSession();
 
  if(error)throw error;
+
  if(!session)throw new Error("Please sign in again.");
 
  const response = await fetch(FUNCTION_URL,{
@@ -326,7 +803,8 @@ async function ownerRequest(body){
 
  if(!response.ok){
   throw new Error(
-   result.error + (result.details ? " " + result.details : "")
+   (result.error || "Request failed.") +
+   (result.details ? " " + result.details : "")
   );
  }
 
@@ -365,19 +843,27 @@ $("uploadForm").addEventListener("submit",async function(event){
  }
 
  if(coverUrl){
+
   try{
+
    const parsed = new URL(coverUrl);
+
    if(parsed.protocol !== "https:"){
     throw new Error();
    }
+
   }catch{
+
    message(uploadStatus,"Please enter a valid HTTPS cover image URL.",true);
    return;
+
   }
  }
 
  busy = true;
+
  const btn = $("publishBtn");
+
  btn.disabled = true;
  btn.textContent = "UPLOADING...";
 
@@ -394,8 +880,12 @@ $("uploadForm").addEventListener("submit",async function(event){
     resolve(result.split(",")[1]);
    };
 
-   reader.onerror = ()=>reject(new Error("Could not read the MP3 file."));
+   reader.onerror = ()=>reject(
+    new Error("Could not read the MP3 file.")
+   );
+
    reader.readAsDataURL(file);
+
   });
 
   const safeName =
@@ -427,13 +917,15 @@ $("uploadForm").addEventListener("submit",async function(event){
  }catch(error){
 
   console.error("ECHORA upload:",error);
+
   message(uploadStatus,error.message || "Upload failed.",true);
 
  }finally{
 
   busy = false;
   btn.disabled = false;
-  btn.textContent = "PUBLISH SONG";
+  btn.textContent = "PUBLISH SONG ↗";
+
  }
 });
 
@@ -443,8 +935,10 @@ $("uploadForm").addEventListener("submit",async function(event){
 
 async function loadSongs(){
 
- if(!currentUser ||
- currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase())return;
+ if(
+  !currentUser ||
+  currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()
+ )return;
 
  songList.textContent = "Loading songs...";
 
@@ -460,8 +954,14 @@ async function loadSongs(){
   songList.innerHTML = "";
 
   if(!data || data.length === 0){
-   songList.textContent = "No public songs published yet.";
+
+   const empty = document.createElement("div");
+   empty.className = "empty";
+   empty.textContent = "NO PUBLIC SONGS PUBLISHED YET.";
+
+   songList.appendChild(empty);
    return;
+
   }
 
   data.forEach(song=>{
@@ -477,35 +977,245 @@ async function loadSongs(){
 
    const artist = document.createElement("span");
    artist.textContent =
-    (song.artist || "Unknown artist") + " · " + (song.mood || "Chill");
+    (song.artist || "Unknown artist") +
+    " · " +
+    (song.mood || "Chill");
 
    info.append(title,artist);
 
+   const actions = document.createElement("div");
+   actions.className = "song-actions";
+
+   const edit = document.createElement("button");
+   edit.type = "button";
+   edit.className = "edit-btn";
+   edit.textContent = "EDIT";
+
+   edit.addEventListener("click",()=>{
+    openEditModal(song);
+   });
+
    const del = document.createElement("button");
+   del.type = "button";
    del.className = "danger";
    del.textContent = "DELETE";
-   del.type = "button";
 
-   del.addEventListener("click",()=>deleteSong(song.id,del));
+   del.addEventListener("click",()=>{
+    showDeleteConfirmation(song.id,row,del);
+   });
 
-   row.append(info,del);
+   actions.append(edit,del);
+   row.append(info,actions);
+
    songList.appendChild(row);
+
   });
 
  }catch(error){
 
   console.error("ECHORA song list:",error);
-  songList.textContent = "Could not load songs: " + error.message;
+
+  songList.textContent =
+   "Could not load songs: " + error.message;
+
  }
 }
+
+/* =========================================
+   EDIT SONG
+========================================= */
+
+function openEditModal(song){
+
+ editingSongId = song.id;
+
+ $("editTitle").value = song.title || "";
+ $("editArtist").value = song.artist || "";
+ $("editMood").value = song.mood || "Chill";
+ $("editCoverUrl").value = song.cover_url || "";
+
+ message($("editStatus"),"");
+
+ $("editModal").classList.remove("hidden");
+
+ document.body.style.overflow = "hidden";
+
+ setTimeout(()=>{
+  $("editTitle").focus();
+ },100);
+
+}
+
+function closeEditModal(){
+
+ if(busy)return;
+
+ editingSongId = null;
+
+ $("editModal").classList.add("hidden");
+
+ document.body.style.overflow = "";
+
+ $("editForm").reset();
+
+ message($("editStatus"),"");
+
+}
+
+$("closeEditBtn").addEventListener("click",closeEditModal);
+$("cancelEditBtn").addEventListener("click",closeEditModal);
+
+$("editModal").addEventListener("click",event=>{
+
+ if(event.target === $("editModal")){
+  closeEditModal();
+ }
+
+});
+
+document.addEventListener("keydown",event=>{
+
+ if(event.key === "Escape" && !$("editModal").classList.contains("hidden")){
+  closeEditModal();
+ }
+
+});
+
+$("editForm").addEventListener("submit",async function(event){
+
+ event.preventDefault();
+
+ if(busy || !editingSongId)return;
+
+ const title = $("editTitle").value.trim();
+ const artist = $("editArtist").value.trim();
+ const mood = $("editMood").value;
+ const coverUrl = $("editCoverUrl").value.trim();
+
+ if(!title || !artist){
+
+  message($("editStatus"),"Title and artist are required.",true);
+  return;
+
+ }
+
+ if(coverUrl){
+
+  try{
+
+   const parsed = new URL(coverUrl);
+
+   if(parsed.protocol !== "https:"){
+    throw new Error();
+   }
+
+  }catch{
+
+   message($("editStatus"),"Please enter a valid HTTPS cover image URL.",true);
+   return;
+
+  }
+ }
+
+ busy = true;
+
+ const btn = $("saveEditBtn");
+
+ btn.disabled = true;
+ btn.textContent = "SAVING...";
+
+ message($("editStatus"),"Updating song details...");
+
+ try{
+
+  const result = await ownerRequest({
+   action:"edit",
+   songId:editingSongId,
+   title,
+   artist,
+   mood,
+   coverUrl
+  });
+
+  message(uploadStatus,result.message || "Song updated successfully!");
+
+  editingSongId = null;
+
+  $("editModal").classList.add("hidden");
+  document.body.style.overflow = "";
+
+  $("editForm").reset();
+
+  await loadSongs();
+
+ }catch(error){
+
+  console.error("ECHORA edit:",error);
+
+  message($("editStatus"),error.message || "Could not update song.",true);
+
+ }finally{
+
+  busy = false;
+  btn.disabled = false;
+  btn.textContent = "SAVE CHANGES";
+
+ }
+
+});
 
 /* =========================================
    DELETE SONG
 ========================================= */
 
+function showDeleteConfirmation(songId,row,button){
+
+ if(deleteConfirmationId === songId){
+
+  const old = row.querySelector(".delete-confirm");
+
+  if(old)old.remove();
+
+  deleteConfirmationId = null;
+  button.textContent = "DELETE";
+
+  return;
+ }
+
+ document.querySelectorAll(".delete-confirm").forEach(el=>el.remove());
+
+ document.querySelectorAll(".song-actions .danger").forEach(el=>{
+  el.textContent = "DELETE";
+ });
+
+ deleteConfirmationId = songId;
+ button.textContent = "CANCEL";
+
+ const confirmBox = document.createElement("div");
+ confirmBox.className = "delete-confirm";
+
+ const text = document.createElement("span");
+ text.textContent = "REMOVE THIS SONG?";
+
+ const yes = document.createElement("button");
+ yes.type = "button";
+ yes.className = "danger";
+ yes.textContent = "YES, DELETE";
+
+ yes.addEventListener("click",()=>{
+  deleteSong(songId,yes);
+ });
+
+ confirmBox.append(text,yes);
+ row.appendChild(confirmBox);
+
+}
+
 async function deleteSong(songId,button){
 
- if(!confirm("Delete this song from public ECHORA Music?"))return;
+ if(busy)return;
+
+ busy = true;
 
  button.disabled = true;
  button.textContent = "DELETING...";
@@ -517,15 +1227,27 @@ async function deleteSong(songId,button){
    songId
   });
 
+  deleteConfirmationId = null;
+
   message(uploadStatus,result.message || "Song deleted.");
+
   await loadSongs();
 
  }catch(error){
 
+  console.error("ECHORA delete:",error);
+
   message(uploadStatus,error.message || "Delete failed.",true);
+
   button.disabled = false;
-  button.textContent = "DELETE";
+  button.textContent = "YES, DELETE";
+
+ }finally{
+
+  busy = false;
+
  }
+
 }
 
 /* =========================================
@@ -541,7 +1263,9 @@ $("logoutBtn").addEventListener("click",async()=>{
  if(error){
   message(loginStatus,error.message,true);
  }
+
 });
 </script>
+
 </body>
 </html>
