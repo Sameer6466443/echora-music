@@ -1835,9 +1835,19 @@ async function signOut(){
   }
   const {error}=await supabaseClient.auth.signOut();
   if(error){setAccountMessage(error.message);return;}
-  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
-    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
-  }
+
+  // Logging out must stop every song, including public and locally loaded tracks.
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  currentIndex=-1;
+  document.getElementById("songTitle").textContent="Choose a song";
+  document.getElementById("songArtist").textContent="ECHORA MUSIC";
+  document.getElementById("currentTime").textContent="0:00";
+  document.getElementById("duration").textContent="0:00";
+  document.getElementById("progress").value=0;
+  document.getElementById("playerStatus").textContent="READY TO PLAY";
+
   currentUser=null;
   guestMode=false;
   sessionStorage.removeItem("echora_guest_mode");
@@ -2100,6 +2110,22 @@ refreshAccount();
     overlay.classList.remove("is-open");
     overlay.setAttribute("aria-hidden","true");
   };
+
+  // A logout performed inside requests.html must also stop the parent player.
+  window.addEventListener("message",event=>{
+    if(event.source!==frame.contentWindow)return;
+    if(event.data?.type!=="ECHORA_STOP_PLAYBACK")return;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    document.getElementById("currentTime").textContent="0:00";
+    document.getElementById("duration").textContent="0:00";
+    document.getElementById("progress").value=0;
+    document.getElementById("playerStatus").textContent="READY TO PLAY";
+  });
 })();
 </script>
 
