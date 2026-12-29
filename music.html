@@ -572,7 +572,53 @@ input[type="range"]{
 @media(prefers-reduced-motion:reduce){
   .category{transition:none}
 }
+
+
+/* ACCOUNT + CLOUD UPLOAD */
+.account-panel{
+  margin:42px 0 10px;
+  border:1px solid var(--line);
+  background:#101010;
+  padding:22px;
+}
+.account-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.account-top strong{font-size:14px;letter-spacing:.5px}
+.account-status{font:10px var(--mono);letter-spacing:1px;color:#999}
+.account-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.account-fields input,.upload-form input,.upload-form select{
+  width:100%;background:#080808;border:1px solid var(--line);padding:13px;color:#fff;outline:none;font:12px var(--mono);min-width:0
+}
+.account-fields input:focus,.upload-form input:focus,.upload-form select:focus{border-color:#aaa}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.account-actions button,.modal-actions button{
+  border:1px solid #777;background:#eee;color:#080808;padding:12px 16px;font:11px var(--mono);font-weight:700;letter-spacing:1px;cursor:pointer
+}
+.account-actions .secondary,.modal-actions .secondary{background:transparent;color:#ddd;border-color:var(--line)}
+.account-message{font:11px var(--mono);color:#aaa;line-height:1.6;margin-top:12px;min-height:16px;overflow-wrap:anywhere}
+.account-user{font-size:12px;color:#aaa;line-height:1.7;overflow-wrap:anywhere}
+.account-user strong{color:#fff}
+.upload-limit{font:10px var(--mono);letter-spacing:1px;color:#888;margin-top:10px}
+.cloud-delete{border:0;background:transparent;color:#888;font-size:17px;cursor:pointer;padding:5px 8px}
+.cloud-delete:hover{color:#fff}
+.upload-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}
+.upload-modal.open{display:flex}
+.upload-form{width:min(100%,440px);background:#111;border:1px solid #444;padding:25px;box-shadow:0 20px 80px #000}
+.upload-form h3{font-size:22px;margin-bottom:8px}
+.upload-form p{font-size:12px;color:#888;line-height:1.6;margin-bottom:18px}
+.upload-form label{display:block;font:10px var(--mono);letter-spacing:1px;color:#999;margin:14px 0 7px}
+.upload-form input[type=file]{padding:10px}
+.upload-form select{appearance:auto}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1}
+@media(max-width:600px){
+ .account-panel{padding:17px;margin-top:30px}
+ .account-fields{grid-template-columns:1fr}
+ .account-top{align-items:flex-start;flex-direction:column}
+ .upload-form{padding:20px}
+}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -591,6 +637,31 @@ input[type="range"]{
 <p class="intro">
 Find your sound. Make every moment yours.
 </p>
+
+<section class="account-panel" aria-label="ECHORA account">
+  <div class="account-top">
+    <strong>YOUR ECHORA ACCOUNT</strong>
+    <span class="account-status" id="accountStatus">NOT SIGNED IN</span>
+  </div>
+  <div id="signedOutView">
+    <div class="account-fields">
+      <input id="accountEmail" type="email" autocomplete="email" placeholder="EMAIL ADDRESS" aria-label="Email address">
+      <input id="accountPassword" type="password" autocomplete="current-password" placeholder="PASSWORD" aria-label="Password">
+    </div>
+    <div class="account-actions">
+      <button type="button" id="signInButton">LOG IN</button>
+      <button type="button" class="secondary" id="signUpButton">CREATE ACCOUNT</button>
+    </div>
+  </div>
+  <div id="signedInView" hidden>
+    <div class="account-user">SIGNED IN AS <strong id="accountUserEmail"></strong></div>
+    <div class="upload-limit" id="accountLimit">YOUR PERSONAL MUSIC LIBRARY</div>
+    <div class="account-actions">
+      <button type="button" class="secondary" id="signOutButton">LOG OUT</button>
+    </div>
+  </div>
+  <div class="account-message" id="accountMessage" aria-live="polite">Log in to access your personal music uploads across devices.</div>
+</section>
 
 <div class="section-title">
 <h2>Featured</h2>
@@ -681,17 +752,42 @@ EXPLORE MUSIC ↗
 placeholder="SEARCH SONGS OR ARTISTS..."
 aria-label="Search songs or artists">
 
-<button class="upload-button" onclick="document.getElementById('fileInput').click()">
+<button class="upload-button" id="openUploadButton" type="button">
 + ADD YOUR MUSIC
 </button>
-
-<input type="file" id="fileInput" accept="audio/*" multiple>
 
 </div>
 
 <div class="track-list" id="trackList"></div>
 
 </main>
+
+
+<div class="upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadHeading">
+  <form class="upload-form" id="uploadForm">
+    <h3 id="uploadHeading">Add your music</h3>
+    <p>Your song will be saved privately to your ECHORA account and available when you log in on another device.</p>
+    <label for="cloudSongFile">SONG FILE</label>
+    <input id="cloudSongFile" type="file" accept="audio/*" required>
+    <label for="cloudSongTitle">SONG NAME</label>
+    <input id="cloudSongTitle" type="text" maxlength="120" placeholder="Enter song name" required>
+    <label for="cloudSongArtist">ARTIST</label>
+    <input id="cloudSongArtist" type="text" maxlength="120" placeholder="Artist name" value="Unknown Artist">
+    <label for="cloudSongMood">MOOD / CATEGORY</label>
+    <select id="cloudSongMood" required>
+      <option value="Chill">Chill</option>
+      <option value="Romantic">Romantic</option>
+      <option value="Energetic">Energetic</option>
+      <option value="Sad">Sad</option>
+      <option value="Focus">Focus</option>
+    </select>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="cancelUploadButton">CANCEL</button>
+      <button type="submit" id="saveUploadButton">UPLOAD SONG</button>
+    </div>
+    <div class="account-message" id="uploadMessage" aria-live="polite"></div>
+  </form>
+</div>
 
 <footer>
 ECHORA © 2026 — CREATED BY SAMEER
@@ -743,6 +839,13 @@ ECHORA © 2026 — CREATED BY SAMEER
 <audio id="audio" preload="metadata"></audio>
 
 <script>
+
+/* ECHORA SUPABASE CONNECTION */
+const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let cloudSongIds = new Set();
 
 const audio=document.getElementById("audio");
 const playButton=document.getElementById("playButton");
@@ -910,6 +1013,20 @@ toggleFavorite(song.id);
 
 row.append(number,info,action,heart);
 
+if(song.type==="cloud"){
+  const removeButton=document.createElement("button");
+  removeButton.className="cloud-delete";
+  removeButton.type="button";
+  removeButton.textContent="×";
+  removeButton.title="Delete your uploaded song";
+  removeButton.setAttribute("aria-label","Delete "+song.title);
+  removeButton.addEventListener("click",event=>{
+    event.stopPropagation();
+    deleteCloudSong(song);
+  });
+  row.appendChild(removeButton);
+}
+
 row.addEventListener("click",()=>{
 if(songIndex!==-1)playSong(songIndex);
 });
@@ -1000,34 +1117,41 @@ renderCollections();
 
 /* PLAY SONG */
 
-function playSong(index){
+async function playSong(index){
 
 if(index<0||index>=songs.length)return;
 
 currentIndex=index;
 const song=songs[currentIndex];
 
-audio.src=song.src;
-audio.load();
-
 document.getElementById("songTitle").textContent=song.title;
 document.getElementById("songArtist").textContent=song.artist;
 document.getElementById("playerStatus").textContent="LOADING...";
 
-audio.play()
-.then(()=>{
-setPlayIcon(true);
-document.getElementById("playerStatus").textContent="NOW PLAYING";
-document.getElementById("featureDisc").classList.add("playing");
-addToRecentlyPlayed(currentIndex);
-renderSongs();
-})
-.catch(()=>{
-setPlayIcon(false);
-document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
-renderSongs();
-alert("This audio could not be played. Please check your internet connection or try another track.");
-});
+try{
+  let playableURL=song.src;
+  if(song.type==="cloud"){
+    const {data,error}=await supabaseClient.storage
+      .from("echora-music")
+      .createSignedUrl(song.storagePath,3600);
+    if(error)throw error;
+    playableURL=data.signedUrl;
+  }
+  audio.src=playableURL;
+  audio.load();
+  await audio.play();
+  setPlayIcon(true);
+  document.getElementById("playerStatus").textContent="NOW PLAYING";
+  document.getElementById("featureDisc").classList.add("playing");
+  addToRecentlyPlayed(currentIndex);
+  renderSongs();
+}catch(error){
+  setPlayIcon(false);
+  document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+  renderSongs();
+  console.error("ECHORA playback error:",error);
+  alert("This audio could not be played. Please check your connection or try again.");
+}
 
 renderSongs();
 
@@ -1190,52 +1314,241 @@ renderSongs();
 
 });
 
-/* UPLOAD MUSIC */
+/* ACCOUNT + CLOUD MUSIC */
 
-document.getElementById("fileInput").addEventListener("change",event=>{
-
-const files=Array.from(event.target.files||[]);
-
-files.forEach(file=>{
-
-if(!file.type.startsWith("audio/"))return;
-
-const objectURL=URL.createObjectURL(file);
-uploadedURLs.push(objectURL);
-
-songs.push({
-id:"local-"+Date.now()+"-"+Math.random().toString(36).slice(2),
-title:file.name.replace(/\.[^/.]+$/,""),
-artist:"Your device",
-mood:"All",
-src:objectURL,
-type:"local"
-});
-
-});
-
-currentMood="All";
-
-document.querySelectorAll(".category").forEach(item=>{
-item.classList.remove("active");
-});
-
-document.querySelector('[data-mood="All"]').classList.add("active");
-
-event.target.value="";
-
-renderSongs();
-
-if(files.length>0){
-document.getElementById("playerStatus").textContent=
-files.length+" FILE(S) ADDED";
+function setAccountMessage(message){
+  document.getElementById("accountMessage").textContent=message;
 }
 
+function setUploadMessage(message){
+  document.getElementById("uploadMessage").textContent=message;
+}
+
+function showSignedOut(){
+  document.getElementById("signedOutView").hidden=false;
+  document.getElementById("signedInView").hidden=true;
+  document.getElementById("accountStatus").textContent="NOT SIGNED IN";
+  document.getElementById("openUploadButton").textContent="+ LOG IN TO ADD MUSIC";
+}
+
+function showSignedIn(user){
+  document.getElementById("signedOutView").hidden=true;
+  document.getElementById("signedInView").hidden=false;
+  document.getElementById("accountStatus").textContent="ACCOUNT CONNECTED";
+  document.getElementById("accountUserEmail").textContent=user.email||"ECHORA USER";
+  document.getElementById("openUploadButton").textContent="+ ADD YOUR MUSIC";
+}
+
+async function loadCloudSongs(){
+  songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"));
+  cloudSongIds.clear();
+  if(!currentUser){renderSongs();return;}
+
+  const {data,error}=await supabaseClient
+    .from("echora_songs")
+    .select("id,title,artist,mood,storage_path,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Could not load personal songs:",error);
+    setAccountMessage("Your account is connected, but your personal songs could not be loaded. Please refresh.");
+    renderSongs();
+    return;
+  }
+
+  (data||[]).forEach(item=>{
+    cloudSongIds.add(item.id);
+    songs.push({
+      id:item.id,
+      title:item.title,
+      artist:item.artist,
+      mood:item.mood,
+      storagePath:item.storage_path,
+      src:"",
+      type:"cloud"
+    });
+  });
+  renderSongs();
+  setAccountMessage("Your personal songs are synced with this account.");
+}
+
+async function refreshAccount(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){setAccountMessage("Could not check your login. Please refresh.");return;}
+  currentUser=data.session?.user||null;
+  if(currentUser){
+    showSignedIn(currentUser);
+    await loadCloudSongs();
+  }else{
+    showSignedOut();
+    await loadCloudSongs();
+    setAccountMessage("Log in to access your personal music uploads across devices.");
+  }
+}
+
+async function signIn(){
+  const email=document.getElementById("accountEmail").value.trim();
+  const password=document.getElementById("accountPassword").value;
+  if(!email||!password){setAccountMessage("Enter your email and password first.");return;}
+  const button=document.getElementById("signInButton");
+  button.disabled=true;button.textContent="LOGGING IN...";
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  button.disabled=false;button.textContent="LOG IN";
+  if(error){setAccountMessage(error.message);return;}
+  document.getElementById("accountPassword").value="";
+  await refreshAccount();
+}
+
+async function signUp(){
+  const email=document.getElementById("accountEmail").value.trim();
+  const password=document.getElementById("accountPassword").value;
+  if(!email||!password){setAccountMessage("Enter your email and choose a password first.");return;}
+  if(password.length<6){setAccountMessage("Use a password with at least 6 characters.");return;}
+  const button=document.getElementById("signUpButton");
+  button.disabled=true;button.textContent="CREATING...";
+  const {data,error}=await supabaseClient.auth.signUp({email,password});
+  button.disabled=false;button.textContent="CREATE ACCOUNT";
+  if(error){setAccountMessage(error.message);return;}
+  if(data.session){
+    await refreshAccount();
+    setAccountMessage("Your ECHORA account has been created and you're signed in.");
+  }else{
+    setAccountMessage("Account created. Check your email for the confirmation link, then log in.");
+  }
+}
+
+async function signOut(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setAccountMessage(error.message);return;}
+  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
+    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
+  }
+  currentUser=null;
+  await refreshAccount();
+}
+
+function openUploadModal(){
+  if(!currentUser){
+    setAccountMessage("Please log in or create an account before uploading music.");
+    document.getElementById("accountEmail").focus();
+    document.querySelector(".account-panel").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  document.getElementById("uploadForm").reset();
+  document.getElementById("cloudSongArtist").value="Unknown Artist";
+  setUploadMessage("");
+  document.getElementById("uploadModal").classList.add("open");
+}
+
+function closeUploadModal(){
+  document.getElementById("uploadModal").classList.remove("open");
+}
+
+async function uploadCloudSong(event){
+  event.preventDefault();
+  if(!currentUser){setUploadMessage("Please log in first.");return;}
+
+  const file=document.getElementById("cloudSongFile").files[0];
+  const title=document.getElementById("cloudSongTitle").value.trim();
+  const artist=document.getElementById("cloudSongArtist").value.trim()||"Unknown Artist";
+  const mood=document.getElementById("cloudSongMood").value;
+  if(!file||!file.type.startsWith("audio/")){setUploadMessage("Choose a valid audio file.");return;}
+  if(!title){setUploadMessage("Enter the song name.");return;}
+
+  const button=document.getElementById("saveUploadButton");
+  button.disabled=true;button.textContent="UPLOADING...";
+  setUploadMessage("Uploading your song securely. Please keep this page open.");
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const storagePath=currentUser.id+"/"+crypto.randomUUID()+"-"+safeName;
+  let fileUploaded=false;
+
+  try{
+    const {error:storageError}=await supabaseClient.storage
+      .from("echora-music")
+      .upload(storagePath,file,{contentType:file.type||"audio/mpeg",upsert:false});
+    if(storageError)throw storageError;
+    fileUploaded=true;
+
+    const {error:databaseError}=await supabaseClient
+      .from("echora_songs")
+      .insert({user_id:currentUser.id,title,artist,mood,storage_path:storagePath});
+    if(databaseError)throw databaseError;
+
+    await loadCloudSongs();
+    closeUploadModal();
+    document.getElementById("playerStatus").textContent="SONG UPLOADED";
+    alert("Your song has been uploaded to your ECHORA account.");
+  }catch(error){
+    console.error("ECHORA upload error:",error);
+    if(fileUploaded){
+      await supabaseClient.storage.from("echora-music").remove([storagePath]);
+    }
+    const message=String(error.message||"");
+    if(message.includes("Upload limit reached")){
+      setUploadMessage(message+" Delete one of your uploaded songs before adding another.");
+    }else{
+      setUploadMessage(message||"Upload failed. Please try again.");
+    }
+  }finally{
+    button.disabled=false;button.textContent="UPLOAD SONG";
+  }
+}
+
+async function deleteCloudSong(song){
+  if(!currentUser||song.type!=="cloud")return;
+  if(!confirm('Delete "'+song.title+'" from your ECHORA account?'))return;
+
+  const {error:storageError}=await supabaseClient.storage
+    .from("echora-music")
+    .remove([song.storagePath]);
+  if(storageError){alert("The song file could not be deleted: "+storageError.message);return;}
+
+  const {error:databaseError}=await supabaseClient
+    .from("echora_songs")
+    .delete()
+    .eq("id",song.id)
+    .eq("user_id",currentUser.id);
+  if(databaseError){
+    alert("The audio file was removed, but its library record could not be deleted. Please contact ECHORA support.");
+    console.error(databaseError);
+    return;
+  }
+
+  if(currentIndex!==-1&&songs[currentIndex]?.id===song.id){
+    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
+  }
+  await loadCloudSongs();
+  document.getElementById("playerStatus").textContent="SONG DELETED";
+}
+
+document.getElementById("signInButton").addEventListener("click",signIn);
+document.getElementById("signUpButton").addEventListener("click",signUp);
+document.getElementById("signOutButton").addEventListener("click",signOut);
+document.getElementById("openUploadButton").addEventListener("click",openUploadModal);
+document.getElementById("cancelUploadButton").addEventListener("click",closeUploadModal);
+document.getElementById("uploadForm").addEventListener("submit",uploadCloudSong);
+document.getElementById("uploadModal").addEventListener("click",event=>{
+  if(event.target.id==="uploadModal")closeUploadModal();
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  if(currentUser){
+    showSignedIn(currentUser);
+    setTimeout(()=>loadCloudSongs(),0);
+  }else{
+    showSignedOut();
+    setTimeout(()=>loadCloudSongs(),0);
+  }
 });
 
 /* FIRST RENDER */
 
 renderSongs();
+refreshAccount();
 
 </script>
 
