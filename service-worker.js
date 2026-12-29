@@ -1,4 +1,4 @@
-const CACHE_NAME = "echora-shell-v3";
+const CACHE_NAME = "echora-shell-v4";
 
 const APP_FILES = [
   "./",
