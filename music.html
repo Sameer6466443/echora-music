@@ -782,17 +782,69 @@ body.auth-locked .account-message{
 }
 
 
-/* ECHORA DELETE CONFIRMATION */
-.delete-modal{position:fixed;inset:0;z-index:4000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+/* ECHORA DELETE CONFIRMATION — matched to the site's monochrome design */
+.delete-modal{
+  position:fixed;
+  inset:0;
+  z-index:4000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.86);
+}
 .delete-modal.open{display:flex}
-.delete-dialog{width:min(100%,420px);padding:26px;background:linear-gradient(145deg,#211432,#10091c);border:1px solid #a970ff66;border-radius:16px;box-shadow:0 22px 80px #000b}
-.delete-dialog h3{margin:0 0 12px;color:#f8f4ff;font-size:20px;letter-spacing:.3px}
-.delete-dialog p{margin:0;color:#c2b5d2;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
-.delete-dialog .modal-actions{display:flex;gap:10px;margin-top:22px}
-.delete-dialog .modal-actions button{flex:1;min-height:45px;border:1px solid #a970ff70;border-radius:9px;background:#a970ff;color:#160d22;font-weight:700;cursor:pointer}
-.delete-dialog .modal-actions button.secondary{background:transparent;color:#e5d7f5;border-color:#ffffff35}
-.delete-dialog .modal-actions button:disabled{opacity:.55;cursor:wait}
-@media(max-width:600px){.delete-dialog{padding:22px}.delete-dialog .modal-actions{flex-direction:row}}
+.delete-dialog{
+  width:min(100%,440px);
+  padding:26px;
+  background:#111;
+  border:1px solid #555;
+  border-radius:0;
+  box-shadow:0 20px 80px #000;
+}
+.delete-dialog h3{
+  margin:0 0 13px;
+  color:var(--white);
+  font:700 21px var(--sans);
+  letter-spacing:.5px;
+}
+.delete-dialog p{
+  margin:0;
+  color:#bbb;
+  font:13px/1.75 var(--sans);
+  overflow-wrap:anywhere;
+}
+.delete-dialog .modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.delete-dialog .modal-actions button{
+  flex:1;
+  min-height:45px;
+  border:1px solid #777;
+  border-radius:0;
+  background:#eee;
+  color:#080808;
+  padding:12px 16px;
+  font:700 11px var(--mono);
+  letter-spacing:1px;
+  cursor:pointer;
+}
+.delete-dialog .modal-actions button.secondary{
+  background:transparent;
+  color:#ddd;
+  border-color:var(--line);
+}
+.delete-dialog .modal-actions button:disabled{
+  opacity:.55;
+  cursor:wait;
+}
+@media(max-width:600px){
+  .delete-dialog{padding:22px;width:min(100%,400px)}
+  .delete-dialog .modal-actions{flex-direction:row}
+  .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
