@@ -899,6 +899,11 @@ body.auth-locked .account-message{
   .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
 }
 
+
+/* ECHORA same-tab request page: keep the music player mounted underneath. */
+#requestsPageOverlay{position:fixed;inset:0;z-index:99999;background:#080808;display:none}
+#requestsPageOverlay.is-open{display:block}
+#requestsPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -947,7 +952,7 @@ Find your sound. Make every moment yours.
   <button class="section-tab" type="button" data-section="favorites">03&nbsp; FAVOURITES</button>
   <button class="section-tab" type="button" data-section="recent">04&nbsp; RECENT</button>
   <button class="section-tab" type="button" data-section="library">05&nbsp; MY LIBRARY</button>
-  <a class="section-tab request-song-tab" href="requests.html" target="_blank" rel="noopener">06&nbsp; REQUEST A SONG ↗</a>
+  <a class="section-tab request-song-tab" href="requests.html" id="openRequestsPage">06&nbsp; REQUEST A SONG ↗</a>
 </nav>
 
 <section class="dashboard-view active" id="discoverView" data-view="discover" aria-label="Discover music">
@@ -1114,6 +1119,7 @@ ECHORA © 2026 — CREATED BY SAMEER
 </div>
 
 <audio id="audio" preload="metadata"></audio>
+<div id="requestsPageOverlay" aria-hidden="true"><iframe id="requestsPageFrame" title="ECHORA Song Requests" src="about:blank"></iframe></div>
 
 <script>
 
@@ -2074,6 +2080,27 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
 renderSongs();
 refreshAccount();
 
+
+
+// Open requests inside an overlay so the existing audio element never unloads.
+(function setupSameTabRequests(){
+  const link=document.getElementById("openRequestsPage");
+  const overlay=document.getElementById("requestsPageOverlay");
+  const frame=document.getElementById("requestsPageFrame");
+  if(!link||!overlay||!frame)return;
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+    if(frame.src==="about:blank" || !frame.src.endsWith("/requests.html")){
+      frame.src="requests.html";
+    }
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden","false");
+  });
+  window.closeEchoraRequestsPage=function(){
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden","true");
+  };
+})();
 </script>
 
 </body>
