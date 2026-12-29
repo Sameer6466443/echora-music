@@ -8,6 +8,7 @@
 <title>ECHORA — Echo Your World</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
@@ -45,27 +46,44 @@ body{
   inset:0;
   z-index:-1;
   pointer-events:none;
+  overflow:hidden;
+  contain:strict;
 }
 
 .star{
   position:absolute;
-  background:white;
+  display:block;
   border-radius:50%;
-  animation:twinkle 4s ease-in-out infinite;
+  background:#fff;
+  opacity:.2;
+  animation:twinkle var(--duration,4.5s) ease-in-out var(--delay,0s) infinite alternate;
+  backface-visibility:hidden;
 }
 
 @keyframes twinkle{
-  0%,100%{opacity:.12}
-  50%{opacity:.85}
+  0%{opacity:.12}
+  100%{opacity:.78}
 }
 
+/* Lightweight background texture */
 .grain{
   position:fixed;
-  inset:-50%;
+  inset:0;
   z-index:10;
   pointer-events:none;
-  opacity:.035;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  opacity:.025;
+  background-image:
+    radial-gradient(rgba(255,255,255,.55) .45px,transparent .7px);
+  background-size:4px 4px;
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
 }
 
 /* HEADER */
@@ -216,7 +234,7 @@ header{
   font-size:14px;
   font-weight:900;
   letter-spacing:1.5px;
-  transition:.3s;
+  transition:background .3s,color .3s,transform .3s,outline-color .3s;
 }
 
 .enter-button:hover{
@@ -228,7 +246,7 @@ header{
 
 .enter-button .arrow{
   font-size:29px;
-  transition:.3s;
+  transition:transform .3s;
 }
 
 .enter-button:hover .arrow{
@@ -258,6 +276,7 @@ header{
 }
 
 .orb{
+  position:relative;
   width:145px;
   height:145px;
   border-radius:50%;
@@ -269,12 +288,12 @@ header{
 .orb::before{
   content:"";
   position:absolute;
-  inset:20px;
+  inset:50%;
   width:220px;
   height:220px;
   border:1px solid #ffffff25;
   border-radius:50%;
-  transform:rotateX(70deg) rotate(-25deg);
+  transform:translate(-50%,-50%) rotateX(70deg) rotate(-25deg);
 }
 
 @keyframes float{
@@ -402,8 +421,8 @@ footer strong{
 <body>
 
 <div class="background"></div>
-<div id="stars"></div>
-<div class="grain"></div>
+<div id="stars" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
 <header>
   <a href="index.html" class="brand">
@@ -421,7 +440,7 @@ footer strong{
 
 <section class="hero">
 
-  <div class="orbital-art">
+  <div class="orbital-art" aria-hidden="true">
     <div class="orb"></div>
   </div>
 
@@ -448,6 +467,7 @@ footer strong{
 
       <div class="action-area">
 
+        <!-- Login is shown by music.html before the library is accessible. -->
         <a href="music.html" class="enter-button">
           <span>ENTER ECHORA</span>
           <span class="arrow">↗</span>
@@ -471,24 +491,35 @@ footer strong{
 </footer>
 
 <script>
-/* STARS */
+/* PERFORMANCE-FRIENDLY STARS
+   Star positions are assigned once and never changed.
+   Only opacity animates, so stars cannot randomly jump across the screen.
+*/
+(function(){
+  const container = document.getElementById("stars");
+  if(!container) return;
 
-const stars=document.getElementById("stars");
+  const isSmallScreen = window.matchMedia("(max-width:700px)").matches;
+  const starCount = isSmallScreen ? 34 : 48;
+  const fragment = document.createDocumentFragment();
 
-for(let i=0;i<65;i++){
-  const s=document.createElement("span");
-  s.className="star";
+  for(let i = 0; i < starCount; i++){
+    const star = document.createElement("span");
+    star.className = "star";
 
-  const size=Math.random()*2+1;
+    const size = Math.random() * 1.4 + 0.7;
+    star.style.left = (Math.random() * 100).toFixed(2) + "%";
+    star.style.top = (Math.random() * 100).toFixed(2) + "%";
+    star.style.width = size.toFixed(2) + "px";
+    star.style.height = size.toFixed(2) + "px";
+    star.style.setProperty("--duration", (3.8 + Math.random() * 2.4).toFixed(2) + "s");
+    star.style.setProperty("--delay", (-Math.random() * 5).toFixed(2) + "s");
 
-  s.style.left=Math.random()*100+"%";
-  s.style.top=Math.random()*100+"%";
-  s.style.width=size+"px";
-  s.style.height=size+"px";
-  s.style.animationDelay=Math.random()*5+"s";
+    fragment.appendChild(star);
+  }
 
-  stars.appendChild(s);
-}
+  container.appendChild(fragment);
+})();
 </script>
 
 </body>
