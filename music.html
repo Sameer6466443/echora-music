@@ -1237,34 +1237,12 @@ let uploadedURLs=[];
 let shuffleEnabled=false;
 let repeatEnabled=false;
 
-/* SONG LIBRARY */
-
-const songs=[
-{
-id:"tuu-mere-naam-thi",
-title:"Tuu Mere Naam Thi",
-artist:"Mizajii",
-mood:"Sad",
-src:"assets/music/Tuu%20mere%20naam%20thi%20-%20Mizajii%20-%20Topic%20(128k).mp3",
-type:"hosted"
-},
-{
-id:"ghar",
-title:"Ghar",
-artist:"Bharat Chauhan",
-mood:"Sad",
-src:"assets/music/Bharat%20Chauhan%20-%20Ghar%20%5BOfficial%20Music%20Video%5D.mp3",
-type:"hosted"
-},
-{
-id:"waqt-ki-baatein",
-title:"Waqt Ki Baatein (Slowed + Reverb)",
-artist:"Wrain",
-mood:"Sad",
-src:"assets/music/waqt-ki-baatein.mp3",
-type:"hosted"
-}
-];
+/* SONG LIBRARY
+   Public tracks are loaded from the ECHORA database.
+   Personal uploads are loaded from the signed-in user's library.
+   No built-in demo songs are included here.
+*/
+const songs=[];
 
 /* OWNER STUDIO PUBLIC SONGS — LOAD AUTOMATICALLY */
 async function loadOwnerPublishedSongs(){
