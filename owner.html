@@ -241,6 +241,22 @@ button.danger:hover{
 
 #dashboard{padding-bottom:30px}
 
+/* Keep long Owner Studio lists compact with their own internal scrolling. */
+.song-list-scroll{
+ max-height: min(520px, 65vh);
+ overflow-y: auto;
+ overflow-x: hidden;
+ overscroll-behavior: contain;
+ padding-right: 8px;
+ scrollbar-width: thin;
+ scrollbar-color: #555 #111;
+}
+
+.song-list-scroll::-webkit-scrollbar{width:6px}
+.song-list-scroll::-webkit-scrollbar-track{background:#111}
+.song-list-scroll::-webkit-scrollbar-thumb{background:#555}
+.song-list-scroll::-webkit-scrollbar-thumb:hover{background:#888}
+
 .song{
  display:flex;
  align-items:center;
@@ -599,7 +615,7 @@ footer{
    </div>
    <p class="section-description">View songs uploaded by ECHORA listeners. As the owner, you can remove an upload and its stored file to free Supabase storage.</p>
    <div class="panel">
-    <div id="personalSongList" class="status">Loading personal uploads...</div>
+    <div id="personalSongList" class="status song-list-scroll" role="region" aria-label="Personal songs list" tabindex="0">Loading personal uploads...</div>
     <button class="secondary full" id="refreshPersonalSongsBtn" type="button">↻ REFRESH PERSONAL UPLOADS</button>
     <div class="status" id="personalSongStatus" role="status"></div>
    </div>
@@ -680,7 +696,7 @@ footer{
 
    <div class="panel">
 
-    <div id="songList" class="status">
+    <div id="songList" class="status song-list-scroll" role="region" aria-label="Published songs list" tabindex="0">
      Loading songs...
     </div>
 
@@ -714,7 +730,7 @@ footer{
      <button type="button" class="secondary" id="showReviewedReports">REVIEWED</button>
      <button type="button" class="secondary" id="showAllReports">ALL</button>
     </div>
-    <div id="reportList" class="status">Loading problem reports...</div>
+    <div id="reportList" class="status song-list-scroll" role="region" aria-label="Problem reports list" tabindex="0">Loading problem reports...</div>
     <button class="secondary full" id="refreshReportsBtn" type="button">↻ REFRESH REPORTS</button>
    </div>
 
