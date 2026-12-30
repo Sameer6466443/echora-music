@@ -720,6 +720,19 @@ input[type="range"]{
 .file-drop-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
 .file-drop-copy strong{font-size:12px;letter-spacing:.5px}
 .file-drop-copy span{overflow:hidden;color:#888;font:10px/1.5 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+
+/* ECHORA PLAYBACK ERROR — custom recovery dialog */
+.playback-error-modal{position:fixed;inset:0;z-index:6000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88)}
+.playback-error-modal.open{display:flex}
+.playback-error-dialog{width:min(100%,430px);padding:27px;background:#111;border:1px solid #555;box-shadow:0 20px 80px #000}
+.playback-error-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:17px;border:1px solid #777;border-radius:50%;color:#eee;font:20px var(--mono)}
+.playback-error-dialog h3{margin:0 0 11px;color:var(--white);font:700 21px var(--sans)}
+.playback-error-dialog p{margin:0;color:#aaa;font:13px/1.7 var(--sans)}
+.playback-error-dialog .modal-actions{display:flex;gap:10px;margin-top:22px}
+.playback-error-dialog .modal-actions button{flex:1;min-height:45px;padding:11px 12px;border:1px solid #777;background:#eee;color:#080808;font:700 10px var(--mono);letter-spacing:.8px;cursor:pointer}
+.playback-error-dialog .modal-actions button.secondary{background:transparent;color:#ddd;border-color:var(--line)}
+@media(max-width:600px){.playback-error-dialog{padding:22px}.playback-error-dialog .modal-actions button{padding:10px 7px}}
+
 .upload-toast{
   position:fixed;left:50%;bottom:110px;z-index:5000;display:flex;align-items:center;gap:12px;
   width:min(420px,calc(100vw - 28px));padding:15px 17px;
@@ -1128,6 +1141,19 @@ Find your sound. Make every moment yours.
   </div>
 </div>
 
+
+<div class="playback-error-modal" id="playbackErrorModal" role="dialog" aria-modal="true" aria-labelledby="playbackErrorHeading" aria-describedby="playbackErrorMessage">
+  <div class="playback-error-dialog">
+    <div class="playback-error-mark" aria-hidden="true">!</div>
+    <h3 id="playbackErrorHeading">Unable to play this song</h3>
+    <p id="playbackErrorMessage">ECHORA couldn't load this audio right now. Please check your connection and try again.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="closePlaybackErrorButton">CLOSE</button>
+      <button type="button" id="retryPlaybackButton">TRY AGAIN</button>
+    </div>
+  </div>
+</div>
+
 <div class="upload-toast" id="echoraToast" role="status" aria-live="polite" aria-atomic="true">
   <span class="upload-toast-mark" id="echoraToastMark" aria-hidden="true">✓</span>
   <span class="upload-toast-copy"><strong id="echoraToastTitle">ECHORA</strong><span id="echoraToastMessage">Your song is ready.</span></span>
@@ -1220,6 +1246,22 @@ const trackList=document.getElementById("trackList");
 const favoriteList=document.getElementById("favoriteList");
 const recentList=document.getElementById("recentList");
 
+document.getElementById("closePlaybackErrorButton").addEventListener("click",closePlaybackError);
+document.getElementById("retryPlaybackButton").addEventListener("click",retryCurrentSong);
+document.getElementById("playbackErrorModal").addEventListener("click",event=>{
+  if(event.target.id==="playbackErrorModal")closePlaybackError();
+});
+
+// Catch media errors that occur after audio.play() initially resolves.
+audio.addEventListener("error",()=>{
+  if(currentIndex<0||!audio.src)return;
+  setPlayIcon(false);
+  document.getElementById("featureDisc").classList.remove("playing");
+  document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+  const failedSong=songs[currentIndex];
+  showPlaybackError("ECHORA couldn't load "+(failedSong?.title||"this song")+". Please check your connection or try again.");
+});
+
 function setPlayIcon(isPlaying){
 playButton.innerHTML=isPlaying
 ? '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>'
@@ -1269,7 +1311,8 @@ async function loadOwnerPublishedSongs(){
       title:item.title||"Untitled",
       artist:item.artist||"Unknown Artist",
       mood:item.mood||"Chill",
-      src:item.storage_path,
+      src:"",
+      storagePath:item.storage_path,
       coverUrl:item.cover_url||"",
       type:"hosted",
       ownerPublished:true
@@ -1320,6 +1363,22 @@ return favoriteIds.includes(song.id);
 
 function getSongById(id){
 return songs.find(song=>song.id===id);
+}
+
+function showPlaybackError(message){
+  const modal=document.getElementById("playbackErrorModal");
+  const messageNode=document.getElementById("playbackErrorMessage");
+  if(messageNode)messageNode.textContent=message||"ECHORA couldn't load this audio right now. Please check your connection and try again.";
+  if(modal)modal.classList.add("open");
+}
+
+function closePlaybackError(){
+  document.getElementById("playbackErrorModal")?.classList.remove("open");
+}
+
+async function retryCurrentSong(){
+  closePlaybackError();
+  if(currentIndex>=0)await playSong(currentIndex);
 }
 
 /* FAVOURITES */
@@ -1523,8 +1582,7 @@ function renderSongs(){
   renderCollections();
 }
 
-/* PLAY SONG */
-
+/* PLAY SONG — resolve Supabase storage paths for both public and personal tracks */
 async function playSong(index){
 
 if(index<0||index>=songs.length)return;
@@ -1537,14 +1595,27 @@ document.getElementById("songArtist").textContent=song.artist;
 document.getElementById("playerStatus").textContent="LOADING...";
 
 try{
-  let playableURL=song.src;
-  if(song.type==="cloud"){
-    const {data,error}=await supabaseClient.storage
-      .from("echora-music")
-      .createSignedUrl(song.storagePath,3600);
-    if(error)throw error;
-    playableURL=data.signedUrl;
+  let playableURL=song.src||"";
+
+  // Public Owner Studio tracks and personal uploads both live in this bucket.
+  // Database storage_path values are object paths, not playable browser URLs.
+  if(song.type==="cloud"||song.type==="hosted"){
+    const storagePath=song.storagePath||song.src;
+    if(!storagePath)throw new Error("This song has no audio storage path.");
+
+    if(/^https?:\/\//i.test(storagePath)){
+      playableURL=storagePath;
+    }else{
+      const {data,error}=await supabaseClient.storage
+        .from("echora-music")
+        .createSignedUrl(storagePath,3600);
+      if(error)throw error;
+      if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
+      playableURL=data.signedUrl;
+    }
   }
+
+  if(!playableURL)throw new Error("No playable audio URL was found.");
   audio.src=playableURL;
   audio.load();
   await audio.play();
@@ -1555,10 +1626,11 @@ try{
   renderSongs();
 }catch(error){
   setPlayIcon(false);
+  document.getElementById("featureDisc").classList.remove("playing");
   document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
   renderSongs();
   console.error("ECHORA playback error:",error);
-  alert("This audio could not be played. Please check your connection or try again.");
+  showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
 }
 
 renderSongs();
