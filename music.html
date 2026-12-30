@@ -351,7 +351,7 @@ h1{
 }
 
 footer{
-  padding:24px 15px 92px;
+  padding:20px 15px 68px;
   text-align:center;
   color:#777;
   font:10px var(--mono);
@@ -1127,8 +1127,8 @@ Find your sound. Make every moment yours.
 
 <footer>
   <nav class="footer-links" aria-label="Website information">
-    <a href="about.html">ABOUT &amp; HELP</a>
-    <a href="owner.html">OWNER STUDIO ↗</a>
+    <a href="about.html" id="aboutHelpLink">ABOUT &amp; HELP</a>
+    <a href="owner.html" id="ownerStudioLink" hidden>OWNER STUDIO ↗</a>
   </nav>
   <div class="footer-credit">ECHORA © 2026 — CREATED BY SAMEER</div>
 </footer>
@@ -1795,8 +1795,14 @@ function isOwnerAccount(user=currentUser){
   return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
 }
 
+function updateOwnerStudioVisibility(){
+  const link=document.getElementById("ownerStudioLink");
+  if(link) link.hidden=!isOwnerAccount(currentUser) || guestMode;
+}
+
 function showSignedOut(){
   guestMode=false;
+  updateOwnerStudioVisibility();
   sessionStorage.removeItem("echora_guest_mode");
   currentUser=null;
   document.body.classList.add("auth-locked");
@@ -1809,6 +1815,7 @@ function showSignedOut(){
 
 function showGuestMode(){
   guestMode=true;
+  updateOwnerStudioVisibility();
   sessionStorage.setItem("echora_guest_mode","true");
   currentUser=null;
   document.body.classList.remove("auth-locked");
@@ -1826,6 +1833,7 @@ function showGuestMode(){
 
 function showSignedIn(user){
   currentUser=user;
+  updateOwnerStudioVisibility();
   guestMode=false;
   document.body.classList.remove("auth-locked");
   document.getElementById("signedOutView").hidden=true;
@@ -2202,6 +2210,7 @@ document.getElementById("uploadModal").addEventListener("click",event=>{
 });
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
+  updateOwnerStudioVisibility();
   if(currentUser){
     guestMode=false;
     sessionStorage.removeItem("echora_guest_mode");
@@ -2224,29 +2233,63 @@ refreshAccount();
 
 
 
-// Open requests inside an overlay so the existing audio element never unloads.
-(function setupSameTabRequests(){
-  const link=document.getElementById("openRequestsPage");
+// Keep the main music player mounted while About, Requests and Owner Studio
+// are displayed in a same-tab overlay. The parent audio element keeps playing.
+(function setupSameTabPages(){
   const overlay=document.getElementById("requestsPageOverlay");
   const frame=document.getElementById("requestsPageFrame");
-  if(!link||!overlay||!frame)return;
-  link.addEventListener("click",event=>{
-    event.preventDefault();
-    if(frame.src==="about:blank" || !frame.src.endsWith("/requests.html")){
-      frame.src="requests.html";
-    }
+  if(!overlay||!frame)return;
+
+  function openPage(url,title){
+    frame.title=title;
+    frame.src=url;
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden","false");
-  });
-  window.closeEchoraRequestsPage=function(){
+  }
+  function closePage(){
     overlay.classList.remove("is-open");
     overlay.setAttribute("aria-hidden","true");
-  };
+    frame.src="about:blank";
+  }
+  window.closeEchoraRequestsPage=closePage;
 
-  // A logout performed inside requests.html must also stop the parent player.
+  document.getElementById("openRequestsPage")?.addEventListener("click",event=>{
+    event.preventDefault();
+    openPage("requests.html","ECHORA Song Requests");
+  });
+  document.getElementById("aboutHelpLink")?.addEventListener("click",event=>{
+    event.preventDefault();
+    openPage("about.html","ECHORA About and Help");
+  });
+  document.getElementById("ownerStudioLink")?.addEventListener("click",event=>{
+    event.preventDefault();
+    if(!isOwnerAccount()||guestMode){
+      updateOwnerStudioVisibility();
+      return;
+    }
+    openPage("owner.html","ECHORA Owner Studio");
+  });
+
+  // Convert the inner page's Back to Music links into an overlay close action.
+  frame.addEventListener("load",()=>{
+    try{
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      doc.querySelectorAll('a[href]').forEach(link=>{
+        const href=link.getAttribute("href")||"";
+        if(/(^|\/)music\.html(?:[?#].*)?$/i.test(href)){
+          link.addEventListener("click",event=>{
+            event.preventDefault();
+            closePage();
+          });
+        }
+      });
+    }catch(error){console.warn("Could not attach same-tab return navigation:",error);}
+  });
+
+  // A logout performed inside the embedded page must also stop the parent player.
   window.addEventListener("message",event=>{
-    if(event.source!==frame.contentWindow)return;
-    if(event.data?.type!=="ECHORA_STOP_PLAYBACK")return;
+    if(event.source!==frame.contentWindow||event.data?.type!=="ECHORA_STOP_PLAYBACK")return;
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
