@@ -1,4 +1,9 @@
-/* ECHORA — Safe Premium Maintenance System */
+
+/* =====================================================
+   ECHORA — SAFE MAINTENANCE SYSTEM
+   Version: 4
+   Does not hide the page while checking Supabase.
+   ===================================================== */
 
 (function () {
   "use strict";
@@ -10,32 +15,28 @@
     "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
 
   var OWNER_EMAIL = "sameerking91220@gmail.com";
+  var SETTINGS_URL =
+    SUPABASE_URL +
+    "/rest/v1/echora_site_settings" +
+    "?select=maintenance_enabled&id=eq.1";
 
-  var path = (window.location.pathname || "").toLowerCase();
+  var path = (window.location.pathname || "/").toLowerCase();
 
-  // Never interfere with the homepage.
+  // Never block the homepage or Owner Studio.
   if (
     path === "/" ||
-    path.endsWith("/") ||
-    path.endsWith("/index.html")
+    path.endsWith("/index.html") ||
+    path.endsWith("/owner.html")
   ) {
     return;
   }
 
-  // Keep Owner Studio accessible.
-  if (path.endsWith("/owner.html")) {
-    return;
-  }
-
-  var client = null;
+  var overlay = null;
+  var lastKnownState = false;
   var checking = false;
-  var checkedSuccessfully = false;
-  var lastMaintenanceState = false;
+  var requestController = null;
 
-  // IMPORTANT:
-  // This version NEVER hides the website body.
-  // If Supabase fails, the website remains visible.
-
+  // Keep the page visible at all times.
   var style = document.createElement("style");
 
   style.textContent = `
@@ -43,224 +44,129 @@
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      overflow-y: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px 22px;
-      background:
-        radial-gradient(
-          ellipse at 50% 35%,
-          rgba(255,255,255,.09),
-          transparent 65%
-        ),
-        #080808;
+      padding: 24px;
+      overflow-y: auto;
+      background: #080808;
       color: #f5f5f5;
-      font-family: Inter, -apple-system,
-        BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
       text-align: center;
       box-sizing: border-box;
-      animation: echoraFade .6s ease both;
-      -webkit-font-smoothing: antialiased;
     }
 
     #echora-maintenance-overlay * {
       box-sizing: border-box;
     }
 
-    #echora-maintenance-overlay::before {
-      content: "";
-      position: absolute;
-      inset: 12px;
-      border: 1px solid rgba(255,255,255,.1);
-      pointer-events: none;
-    }
-
-    .echora-shell {
-      position: relative;
+    #echora-maintenance-overlay .echora-panel {
       width: 100%;
-      max-width: 540px;
-      margin: auto;
-      padding: 20px 0;
+      max-width: 460px;
+      padding: 38px 24px;
+      border: 1px solid #303030;
+      border-radius: 22px;
+      background: #101010;
     }
 
-    .echora-brand {
-      margin-bottom: 38px;
+    #echora-maintenance-overlay .echora-mark {
+      margin-bottom: 28px;
+      font-size: 13px;
+      letter-spacing: 7px;
+      font-weight: 700;
     }
 
-    .echora-logo {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 9px;
-      padding-left: 9px;
+    #echora-maintenance-overlay .echora-symbol {
+      margin-bottom: 22px;
+      color: #b7b7b7;
+      font-size: 34px;
     }
 
-    .echora-line {
-      width: 32px;
-      height: 1px;
-      margin: 15px auto 0;
-      background: #eee;
+    #echora-maintenance-overlay h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 7vw, 42px);
+      line-height: 1.15;
+      letter-spacing: -1px;
     }
 
-    .echora-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 11px 14px;
-      border: 1px solid #333;
-      border-radius: 50px;
-      color: #bbb;
-      font-size: 9px;
-      letter-spacing: 2px;
-    }
-
-    .echora-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #fff;
-      animation: echoraPulse 1.8s infinite;
-    }
-
-    .echora-wave {
-      height: 62px;
-      margin: 30px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .echora-wave span {
-      width: 3px;
-      height: var(--h);
-      border-radius: 4px;
-      background: linear-gradient(#fff, #777);
-      animation: echoraWave var(--speed) ease-in-out
-        var(--delay) infinite alternate;
-    }
-
-    .echora-eyebrow {
-      margin: 0 0 17px;
-      color: #888;
-      font-size: 10px;
-      letter-spacing: 2.5px;
+    #echora-maintenance-overlay p {
+      margin: 0 auto;
+      max-width: 330px;
+      color: #b0b0b0;
+      font-size: 15px;
       line-height: 1.8;
     }
 
-    .echora-heading {
-      margin: 0;
-      font-family: "Helvetica Neue", Arial, sans-serif;
-      font-size: clamp(38px, 8vw, 64px);
-      font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -2px;
-    }
-
-    .echora-heading span {
-      display: block;
-      margin-top: 5px;
-      color: #777;
-      font-weight: 400;
-    }
-
-    .echora-description {
-      max-width: 390px;
-      margin: 23px auto 0;
-      color: #aaa;
-      font-size: 14px;
-      line-height: 1.9;
-    }
-
-    .echora-divider {
-      width: 38px;
-      height: 1px;
-      margin: 28px auto;
-      background: #555;
-    }
-
-    .echora-note {
-      color: #888;
-      font-size: 11px;
-      line-height: 1.9;
-    }
-
-    .echora-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 40px;
-      padding-top: 19px;
-      border-top: 1px solid #242424;
-      color: #666;
-      font-size: 9px;
-      letter-spacing: 1.5px;
-    }
-
-    .echora-footer strong {
-      color: #ccc;
-      letter-spacing: 2px;
-    }
-
-    @keyframes echoraFade {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes echoraPulse {
-      0%, 100% { opacity: .4; }
-      50% { opacity: 1; }
-    }
-
-    @keyframes echoraWave {
-      from {
-        transform: scaleY(.35);
-        opacity: .5;
-      }
-      to {
-        transform: scaleY(1);
-        opacity: 1;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .echora-logo {
-        font-size: 22px;
-        letter-spacing: 8px;
-      }
-
-      .echora-heading {
-        font-size: clamp(36px, 9.5vw, 48px);
-        letter-spacing: -1.5px;
-      }
-
-      .echora-description {
-        font-size: 13px;
-      }
-
-      .echora-footer {
-        font-size: 8px;
-        letter-spacing: 1px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #echora-maintenance-overlay,
-      .echora-dot,
-      .echora-wave span {
-        animation: none !important;
-      }
+    #echora-maintenance-overlay .echora-status {
+      margin-top: 28px;
+      color: #d6d6d6;
+      font-size: 10px;
+      letter-spacing: 3px;
     }
   `;
 
-  (document.head || document.documentElement)
-    .appendChild(style);
+  (document.head || document.documentElement).appendChild(style);
+
+  function isOwnerOnThisDevice() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        var value = localStorage.getItem(key);
+
+        if (!value) continue;
+
+        // Look for an authenticated owner email in saved session data.
+        if (
+          value.toLowerCase().indexOf(OWNER_EMAIL.toLowerCase()) !== -1
+        ) {
+          try {
+            var parsed = JSON.parse(value);
+
+            if (containsOwnerEmail(parsed)) {
+              return true;
+            }
+          } catch (e) {
+            // Ignore plain text or unrelated storage values.
+          }
+        }
+      }
+    } catch (e) {
+      // Storage can be unavailable in some browser modes.
+    }
+
+    return false;
+  }
+
+  function containsOwnerEmail(value) {
+    if (!value) return false;
+
+    if (typeof value === "string") {
+      try {
+        return containsOwnerEmail(JSON.parse(value));
+      } catch (e) {
+        return value.toLowerCase() === OWNER_EMAIL.toLowerCase();
+      }
+    }
+
+    if (Array.isArray(value)) {
+      return value.some(containsOwnerEmail);
+    }
+
+    if (typeof value === "object") {
+      if (
+        typeof value.email === "string" &&
+        value.email.toLowerCase() === OWNER_EMAIL.toLowerCase()
+      ) {
+        return true;
+      }
+
+      return Object.keys(value).some(function (key) {
+        return containsOwnerEmail(value[key]);
+      });
+    }
+
+    return false;
+  }
 
   function showMaintenance() {
     if (!document.body) {
@@ -272,81 +178,25 @@
       return;
     }
 
-    if (
-      document.getElementById(
-        "echora-maintenance-overlay"
-      )
-    ) {
+    if (document.getElementById("echora-maintenance-overlay")) {
       return;
     }
 
-    var heights = [
-      12, 20, 32, 18, 39, 25, 48, 31, 18, 42,
-      55, 28, 39, 18, 46, 32, 58, 24, 40, 16,
-      33, 49, 22, 38, 14
-    ];
-
-    var bars = "";
-
-    for (var i = 0; i < heights.length; i++) {
-      bars +=
-        '<span style="' +
-        "--h:" + heights[i] + "px;" +
-        "--speed:" + (0.5 + (i % 5) * 0.12) + "s;" +
-        "--delay:-" + (i % 7) * 0.15 + "s;" +
-        '"></span>';
-    }
-
-    var overlay = document.createElement("div");
-
+    overlay = document.createElement("div");
     overlay.id = "echora-maintenance-overlay";
 
     overlay.innerHTML = `
-      <main class="echora-shell">
-
-        <header class="echora-brand">
-          <div class="echora-logo">ECHORA</div>
-          <div class="echora-line"></div>
-        </header>
-
-        <div class="echora-status">
-          <span class="echora-dot"></span>
-          <span>SYSTEM UNDER MAINTENANCE</span>
-        </div>
-
-        <div class="echora-wave" aria-hidden="true">
-          ${bars}
-        </div>
-
-        <p class="echora-eyebrow">
-          A LITTLE PAUSE. A BETTER EXPERIENCE.
+      <div class="echora-panel">
+        <div class="echora-mark">ECHORA</div>
+        <div class="echora-symbol" aria-hidden="true">♪</div>
+        <h1>We'll be back soon.</h1>
+        <p>
+          We're tuning things behind the scenes to make your
+          ECHORA experience even better. Your music world
+          will be back shortly.
         </p>
-
-        <h1 class="echora-heading">
-          We'll be back
-          <span>in a little while.</span>
-        </h1>
-
-        <p class="echora-description">
-          We're fine-tuning your world of sound.
-          ECHORA is taking a short pause while we
-          make things even better.
-        </p>
-
-        <div class="echora-divider"></div>
-
-        <p class="echora-note">
-          Your music is worth the wait.
-          <br>
-          Thank you for being part of ECHORA.
-        </p>
-
-        <footer class="echora-footer">
-          <strong>ECHORA</strong>
-          <span>YOUR WORLD. YOUR SOUND.</span>
-        </footer>
-
-      </main>
+        <div class="echora-status">A LITTLE PAUSE. MORE MUSIC SOON.</div>
+      </div>
     `;
 
     document.body.appendChild(overlay);
@@ -354,159 +204,93 @@
   }
 
   function hideMaintenance() {
-    var overlay = document.getElementById(
+    var existing = document.getElementById(
       "echora-maintenance-overlay"
     );
 
-    if (overlay) {
-      overlay.remove();
+    if (existing) {
+      existing.remove();
     }
 
-    if (
-      document.title === "ECHORA — Back Soon"
-    ) {
-      document.title = "ECHORA";
-    }
-  }
-
-  function loadSupabaseLibrary() {
-    return new Promise(function (resolve, reject) {
-      if (
-        window.supabase &&
-        typeof window.supabase.createClient === "function"
-      ) {
-        resolve();
-        return;
-      }
-
-      var script = document.createElement("script");
-
-      script.src =
-        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
-      script.onload = resolve;
-
-      script.onerror = function () {
-        reject(new Error("Could not load Supabase."));
-      };
-
-      document.head.appendChild(script);
-    });
+    overlay = null;
   }
 
   async function checkMaintenance() {
     if (checking) return;
-
     checking = true;
 
     try {
-      if (!client) {
-        // Stop a stalled library download from blocking checks.
-        await Promise.race([
-          loadSupabaseLibrary(),
-
-          new Promise(function (_, reject) {
-            window.setTimeout(function () {
-              reject(new Error("Supabase loading timed out."));
-            }, 7000);
-          })
-        ]);
-
-        client = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_KEY,
-          {
-            auth: {
-              persistSession: true,
-              autoRefreshToken: false,
-              detectSessionInUrl: false
-            }
-          }
-        );
-      }
-
-      var sessionResult = await Promise.race([
-        client.auth.getSession(),
-
-        new Promise(function (_, reject) {
-          window.setTimeout(function () {
-            reject(new Error("Session check timed out."));
-          }, 7000);
-        })
-      ]);
-
-      var user =
-        sessionResult &&
-        sessionResult.data &&
-        sessionResult.data.session
-          ? sessionResult.data.session.user
-          : null;
-
-      if (
-        user &&
-        String(user.email || "").toLowerCase() ===
-          OWNER_EMAIL.toLowerCase()
-      ) {
-        checkedSuccessfully = true;
-        lastMaintenanceState = false;
+      if (isOwnerOnThisDevice()) {
+        lastKnownState = false;
         hideMaintenance();
         return;
       }
 
-      var result = await Promise.race([
-        client
-          .from("echora_site_settings")
-          .select("maintenance_enabled")
-          .eq("id", 1)
-          .single(),
-
-        new Promise(function (_, reject) {
-          window.setTimeout(function () {
-            reject(new Error("Maintenance check timed out."));
-          }, 7000);
-        })
-      ]);
-
-      if (result.error) {
-        throw result.error;
+      if (requestController) {
+        requestController.abort();
       }
 
-      lastMaintenanceState =
-        !!(
-          result.data &&
-          result.data.maintenance_enabled === true
-        );
+      requestController = new AbortController();
 
-      checkedSuccessfully = true;
+      var timeout = window.setTimeout(function () {
+        requestController.abort();
+      }, 6000);
 
-      if (lastMaintenanceState) {
-        showMaintenance();
-      } else {
-        hideMaintenance();
+      try {
+        var response = await fetch(SETTINGS_URL, {
+          method: "GET",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: "Bearer " + SUPABASE_KEY,
+            Accept: "application/json"
+          },
+          cache: "no-store",
+          signal: requestController.signal
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            "Maintenance settings request failed: " +
+            response.status
+          );
+        }
+
+        var rows = await response.json();
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          throw new Error("Maintenance settings row was not found.");
+        }
+
+        lastKnownState =
+          rows[0].maintenance_enabled === true;
+
+        if (lastKnownState) {
+          showMaintenance();
+        } else {
+          hideMaintenance();
+        }
+      } finally {
+        window.clearTimeout(timeout);
       }
-
     } catch (error) {
+      // A failed check must never blank the website.
       console.warn(
-        "ECHORA maintenance check failed:",
+        "ECHORA maintenance check failed; keeping the page available.",
         error
       );
 
-      // Keep the website visible if the initial check fails.
-      // Preserve the last known state after a successful check.
-      if (!checkedSuccessfully) {
+      // Preserve an already displayed maintenance screen only
+      // if maintenance was previously confirmed as enabled.
+      if (!lastKnownState) {
         hideMaintenance();
       }
-
     } finally {
       checking = false;
     }
   }
 
-  // Check immediately, then poll every four seconds.
+  // Check immediately and recheck periodically.
   checkMaintenance();
 
-  window.setInterval(function () {
-    checkMaintenance();
-  }, 4000);
-
+  window.setInterval(checkMaintenance, 15000);
 })();
