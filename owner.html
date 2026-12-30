@@ -583,13 +583,13 @@ footer{
   <div class="section">
    <div class="eyebrow">00 / ECHORA OVERVIEW</div>
    <h2>Your storage &amp; public library.</h2>
-   <p class="section-description">Monitor personal-upload storage in Supabase and the number of public songs hosted on GitHub.</p>
+   <p class="section-description">Monitor all users’ personal-upload storage in Supabase and the number of public songs hosted on GitHub.</p>
 
    <div class="overview-grid">
     <div class="overview-card">
-     <div class="overview-label">PERSONAL MUSIC STORAGE / SUPABASE</div>
+     <div class="overview-label">TOTAL PERSONAL UPLOAD STORAGE / SUPABASE</div>
      <div class="overview-value" id="storageUsed">CHECKING...</div>
-     <div class="overview-note" id="storageNote">Reading the echora-music bucket...</div>
+     <div class="overview-note" id="storageNote">Calculating all personal uploads in Supabase...</div>
      <div class="usage-track"><div class="usage-fill" id="storageFill"></div></div>
     </div>
     <div class="overview-card">
@@ -1323,23 +1323,27 @@ async function loadStorageUsage(){
  const fillEl=$("storageFill");
  if(!usedEl)return;
  usedEl.textContent="CHECKING...";
- noteEl.textContent="Reading the echora-music bucket...";
+ noteEl.textContent="Calculating all personal uploads stored in Supabase...";
  fillEl.style.width="0%";
  try{
-  const files=await listAllBucketFiles("");
-  const used=files.reduce((total,file)=>{
-   const size=Number(file.metadata?.size ?? file.metadata?.['size'] ?? 0);
-   return total + (Number.isFinite(size) ? size : 0);
-  },0);
+  // Use the owner-only Edge Function so the count includes every user's
+  // objects in echora-music, not just files visible to the browser session.
+  // GitHub-hosted public songs are stored elsewhere and are not included.
+  const result=await personalOwnerRequest({action:"storage_usage"});
+  const used=Number(result.total_bytes);
+  const files=Number(result.file_count);
+  if(!Number.isFinite(used)||used<0||!Number.isFinite(files)||files<0){
+   throw new Error("The storage usage response was incomplete.");
+  }
   const percent=Math.min(100,(used/STORAGE_PLAN_BYTES)*100);
   usedEl.textContent=formatBytes(used);
-  noteEl.textContent=formatBytes(used) + " used · of 1 GB plan reference · " + files.length + " files";
+  noteEl.textContent=formatBytes(used)+" used · all users' personal uploads · "+files+" files · 1 GB plan reference";
   fillEl.style.width=percent.toFixed(2)+"%";
   fillEl.setAttribute("aria-label",percent.toFixed(1)+" percent of 1 GB");
  }catch(error){
   console.error("ECHORA storage overview:",error);
   usedEl.textContent="UNAVAILABLE";
-  noteEl.textContent="Storage listing is blocked by current bucket permissions. Usage could not be verified.";
+  noteEl.textContent="Could not calculate total Supabase storage: "+(error.message||"Unknown error");
  }
 }
 
