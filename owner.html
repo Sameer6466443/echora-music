@@ -696,6 +696,8 @@ footer{
 
    <div class="panel">
 
+    <input id="publishedSongSearch" type="search" placeholder="Search published songs by title, artist or mood..." aria-label="Search published songs" autocomplete="off">
+
     <div id="songList" class="status song-list-scroll" role="region" aria-label="Published songs list" tabindex="0">
      Loading songs...
     </div>
@@ -1388,6 +1390,9 @@ async function loadSongs(){
    const row = document.createElement("div");
    row.className = "song";
 
+   row.dataset.search = [song.title || "", song.artist || "", song.mood || ""]
+    .join(" ").toLocaleLowerCase();
+
    const info = document.createElement("div");
    info.className = "song-info";
 
@@ -1430,6 +1435,13 @@ async function loadSongs(){
 
   });
 
+  const noMatches = document.createElement("div");
+  noMatches.className = "empty hidden";
+  noMatches.id = "publishedSongNoMatches";
+  noMatches.textContent = "NO PUBLISHED SONGS MATCH YOUR SEARCH.";
+  songList.appendChild(noMatches);
+  filterPublishedSongs();
+
  }catch(error){
 
   console.error("ECHORA song list:",error);
@@ -1439,6 +1451,25 @@ async function loadSongs(){
 
  }
 }
+
+function filterPublishedSongs(){
+ const search = $("publishedSongSearch");
+ if(!search)return;
+ const query = search.value.trim().toLocaleLowerCase();
+ const rows = [...songList.querySelectorAll(".song")];
+ let visible = 0;
+ rows.forEach(row=>{
+  const match = !query || (row.dataset.search || "").includes(query);
+  row.hidden = !match;
+  if(match)visible++;
+ });
+ const noMatches = $("publishedSongNoMatches");
+ if(noMatches){
+  noMatches.classList.toggle("hidden", rows.length === 0 || visible > 0);
+ }
+}
+
+$("publishedSongSearch").addEventListener("input",filterPublishedSongs);
 
 /* =========================================
    EDIT SONG
