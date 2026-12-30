@@ -540,7 +540,7 @@ footer{
      </div>
 
      <div class="field">
-      <label for="songFile">MP3 FILE / MAXIMUM 8 MB</label>
+      <label for="songFile">MP3 FILE / MAXIMUM 50 MB</label>
       <input id="songFile" type="file" accept=".mp3,audio/mpeg" required>
      </div>
 
@@ -914,8 +914,8 @@ $("uploadForm").addEventListener("submit",async function(event){
   return;
  }
 
- if(file.size > 8 * 1024 * 1024){
-  message(uploadStatus,"The MP3 must be 8 MB or smaller.",true);
+ if(file.size > 50 * 1024 * 1024){
+  message(uploadStatus,"The MP3 must be 50 MB or smaller.",true);
   return;
  }
 
@@ -946,24 +946,7 @@ $("uploadForm").addEventListener("submit",async function(event){
 
  try{
 
-  message(uploadStatus,"Preparing your song...");
-
-  const base64 = await new Promise((resolve,reject)=>{
-
-   const reader = new FileReader();
-
-   reader.onload = ()=>{
-    const result = String(reader.result);
-    resolve(result.split(",")[1]);
-   };
-
-   reader.onerror = ()=>reject(
-    new Error("Could not read the MP3 file.")
-   );
-
-   reader.readAsDataURL(file);
-
-  });
+  message(uploadStatus,"Uploading your MP3 to secure ECHORA storage...");
 
   const safeName =
    file.name
@@ -973,19 +956,45 @@ $("uploadForm").addEventListener("submit",async function(event){
     .slice(0,100) +
    "-" + Date.now() + ".mp3";
 
-  message(uploadStatus,"Publishing your song to ECHORA...");
+  const {data:uploaded,error:uploadError} = await db.storage
+   .from("echora-public-music")
+   .upload(safeName,file,{
+    contentType:"audio/mpeg",
+    cacheControl:"3600",
+    upsert:false
+   });
 
-  const result = await ownerRequest({
-   action:"upload",
-   title,
-   artist,
-   mood,
-   fileName:safeName,
-   fileBase64:base64,
-   coverUrl
-  });
+  if(uploadError)throw uploadError;
 
-  message(uploadStatus,result.message || "Song published successfully!");
+  const {data:publicData} = db.storage
+   .from("echora-public-music")
+   .getPublicUrl(uploaded.path);
+
+  const publicUrl = publicData?.publicUrl;
+
+  if(!publicUrl){
+   await db.storage.from("echora-public-music").remove([uploaded.path]);
+   throw new Error("Could not create the public song URL.");
+  }
+
+  message(uploadStatus,"Saving your song to the ECHORA collection...");
+
+  const {error:insertError} = await db
+   .from("echora_public_songs")
+   .insert({
+    title,
+    artist,
+    mood,
+    storage_path:publicUrl,
+    cover_url:coverUrl || null
+   });
+
+  if(insertError){
+   await db.storage.from("echora-public-music").remove([uploaded.path]);
+   throw insertError;
+  }
+
+  message(uploadStatus,"Song published successfully!");
 
   $("uploadForm").reset();
 
@@ -1299,14 +1308,55 @@ async function deleteSong(songId,button){
 
  try{
 
-  const result = await ownerRequest({
-   action:"delete",
-   songId
-  });
+  const {data:song,error:readError} = await db
+   .from("echora_public_songs")
+   .select("storage_path")
+   .eq("id",songId)
+   .single();
+
+  if(readError)throw readError;
+
+  const storageUrl = String(song?.storage_path || "");
+  const bucketMarker = "/storage/v1/object/public/echora-public-music/";
+
+  if(storageUrl.includes(bucketMarker)){
+
+   const objectPath = decodeURIComponent(
+    storageUrl.split(bucketMarker)[1].split("?")[0]
+   );
+
+   if(!objectPath)throw new Error("Could not identify the stored MP3 file.");
+
+   const {error:storageError} = await db.storage
+    .from("echora-public-music")
+    .remove([objectPath]);
+
+   if(storageError)throw storageError;
+
+   const {error:deleteRowError} = await db
+    .from("echora_public_songs")
+    .delete()
+    .eq("id",songId);
+
+   if(deleteRowError){
+    throw new Error("The MP3 file was removed, but its song record could not be deleted: " + deleteRowError.message);
+   }
+
+  }else{
+
+   // Keep the existing Edge Function for older songs stored on GitHub.
+   const result = await ownerRequest({
+    action:"delete",
+    songId
+   });
+
+   if(result?.error)throw new Error(result.error);
+
+  }
 
   deleteConfirmationId = null;
 
-  message(uploadStatus,result.message || "Song deleted.");
+  message(uploadStatus,"Song deleted.");
 
   await loadSongs();
 
