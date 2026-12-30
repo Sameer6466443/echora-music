@@ -6,10 +6,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
 <title>ECHORA — Song Requests</title>
+
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- ECHORA MAINTENANCE MODE -->
+<!-- ECHORA EARLY MAINTENANCE CHECK -->
+<style>
+html.echora-maintenance-checking::before {
+  content: "ECHORA / CHECKING SITE STATUS";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #080808;
+  color: #f5f5f5;
+  font: 11px monospace;
+  letter-spacing: 2px;
+  text-align: center;
+}
+</style>
+
+<script>
+(function () {
+  var path = location.pathname.toLowerCase();
+
+  if (
+    path === "/" ||
+    path.endsWith("/") ||
+    path.endsWith("/index.html") ||
+    path.endsWith("/owner.html")
+  ) {
+    return;
+  }
+
+  document.documentElement.classList.add(
+    "echora-maintenance-checking"
+  );
+})();
+</script>
+
 <script src="./maintenance.js"></script>
 
 <style>
@@ -64,112 +102,399 @@ input::placeholder,textarea::placeholder{color:#555}
 .request-actions select{background:#080808;color:white;border:1px solid #444;padding:9px;font:11px var(--mono)}
 .empty{border:1px dashed #333;padding:25px;text-align:center;color:#777;font-size:13px;line-height:1.7}
 footer{text-align:center;color:#555;font:10px var(--mono);letter-spacing:1.5px;padding:25px 10px;border-top:1px solid var(--line)}
-@media(max-width:600px){header{height:64px;padding:0 5%}.brand{font-size:18px}.back{font-size:9px}main{width:90%;padding-top:48px}h1{letter-spacing:-3px}.account{align-items:flex-start;flex-direction:column}.account button{width:100%}.panel-top{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){
+  header{height:64px;padding:0 5%}
+  .brand{font-size:18px}
+  .back{font-size:9px}
+  main{width:90%;padding-top:48px}
+  h1{letter-spacing:-3px}
+  .account{align-items:flex-start;flex-direction:column}
+  .account button{width:100%}
+  .panel-top{align-items:flex-start;flex-direction:column}
+}
 </style>
 </head>
+
 <body>
 <header>
 <a class="brand" href="index.html">ECHORA</a>
 <a class="back" id="backToMusic" href="music.html">← BACK TO MUSIC</a>
 </header>
+
 <main>
 <div class="eyebrow">ECHORA / COMMUNITY</div>
 <h1>REQUEST<br>A SONG.</h1>
+
 <p class="intro">YOUR MUSIC. YOUR VOICE.<br>Can't find the song you love? Tell us what you want to hear next. We'll listen to your request and, if approved, add it to the public ECHORA music collection.</p>
-<div class="note"><strong>HOW IT WORKS</strong><p>Send us the song name and artist. Requests are reviewed by the ECHORA team. Approved songs may be added to ECHORA Music for everyone to enjoy. Sending a request does not automatically add the song.</p></div>
+
+<div class="note">
+<strong>HOW IT WORKS</strong>
+<p>Send us the song name and artist. Requests are reviewed by the ECHORA team. Approved songs may be added to ECHORA Music for everyone to enjoy. Sending a request does not automatically add the song.</p>
+</div>
+
 <section class="panel" aria-labelledby="requestHeading">
-<div class="panel-top"><h2 id="requestHeading">Make a request</h2><span>01 / YOUR PICK</span></div>
-<div class="account" id="accountBox"><div class="account-copy"><strong>YOUR ECHORA ACCOUNT</strong><span id="accountLabel">Checking sign-in...</span></div><button type="button" id="signOutButton" class="hidden">LOG OUT</button></div>
+<div class="panel-top">
+<h2 id="requestHeading">Make a request</h2>
+<span>01 / YOUR PICK</span>
+</div>
+
+<div class="account" id="accountBox">
+<div class="account-copy">
+<strong>YOUR ECHORA ACCOUNT</strong>
+<span id="accountLabel">Checking sign-in...</span>
+</div>
+<button type="button" id="signOutButton" class="hidden">LOG OUT</button>
+</div>
+
 <button type="button" class="signin hidden" id="signInButton">CONTINUE WITH GOOGLE</button>
+
 <form id="requestForm" class="hidden">
-<label for="songTitle">SONG NAME *</label><input id="songTitle" name="songTitle" maxlength="120" placeholder="Enter the song name" required>
-<label for="artistName">ARTIST *</label><input id="artistName" name="artistName" maxlength="120" placeholder="Enter artist name" required>
-<label for="songLink">SONG LINK (OPTIONAL)</label><input id="songLink" name="songLink" type="url" maxlength="500" placeholder="YouTube / Spotify / other link">
-<label for="reason">WHY SHOULD ECHORA ADD IT? (OPTIONAL)</label><textarea id="reason" name="reason" maxlength="1000" placeholder="Tell us why this song matters to you..."></textarea>
-<button class="submit" id="submitButton" type="submit">SEND SONG REQUEST ↗</button><div class="status" id="formStatus" role="status" aria-live="polite"></div>
+<label for="songTitle">SONG NAME *</label>
+<input id="songTitle" name="songTitle" maxlength="120" placeholder="Enter the song name" required>
+
+<label for="artistName">ARTIST *</label>
+<input id="artistName" name="artistName" maxlength="120" placeholder="Enter artist name" required>
+
+<label for="songLink">SONG LINK (OPTIONAL)</label>
+<input id="songLink" name="songLink" type="url" maxlength="500" placeholder="YouTube / Spotify / other link">
+
+<label for="reason">WHY SHOULD ECHORA ADD IT? (OPTIONAL)</label>
+<textarea id="reason" name="reason" maxlength="1000" placeholder="Tell us why this song matters to you..."></textarea>
+
+<button class="submit" id="submitButton" type="submit">SEND SONG REQUEST ↗</button>
+<div class="status" id="formStatus" role="status" aria-live="polite"></div>
 </form>
+
 <div class="status" id="signedOutHint">Sign in with Google to send a request. Your request will be linked to your ECHORA account.</div>
 </section>
-<section class="panel my-requests hidden" id="myRequestsSection" aria-labelledby="myRequestsHeading"><div class="admin-heading"><h2 id="myRequestsHeading">Your song requests</h2><button type="button" class="admin-action" id="refreshMyRequests">REFRESH</button></div><div class="request-list" id="myRequestList"><div class="empty">Loading your requests...</div></div><div class="status" id="myRequestsStatus" role="status" aria-live="polite"></div></section>
-<section class="admin hidden" id="adminSection"><div class="admin-heading"><h2>Song request inbox</h2><button type="button" class="admin-action" id="refreshRequests">REFRESH</button></div><div class="request-list" id="requestList"><div class="empty">Loading requests...</div></div><div class="status" id="adminStatus" role="status" aria-live="polite"></div></section>
+
+<section class="panel my-requests hidden" id="myRequestsSection" aria-labelledby="myRequestsHeading">
+<div class="admin-heading">
+<h2 id="myRequestsHeading">Your song requests</h2>
+<button type="button" class="admin-action" id="refreshMyRequests">REFRESH</button>
+</div>
+<div class="request-list" id="myRequestList">
+<div class="empty">Loading your requests...</div>
+</div>
+<div class="status" id="myRequestsStatus" role="status" aria-live="polite"></div>
+</section>
+
+<section class="admin hidden" id="adminSection">
+<div class="admin-heading">
+<h2>Song request inbox</h2>
+<button type="button" class="admin-action" id="refreshRequests">REFRESH</button>
+</div>
+<div class="request-list" id="requestList">
+<div class="empty">Loading requests...</div>
+</div>
+<div class="status" id="adminStatus" role="status" aria-live="polite"></div>
+</section>
 </main>
+
 <footer>ECHORA © 2026 — CREATED BY SAMEER</footer>
+
 <script>
 const SUPABASE_URL="https://caqhlbidqqlksetyhnnm.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
 const ECHORA_OWNER_EMAIL="sameerking91220@gmail.com";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
 let currentUser=null,sendingRequest=false;
-const accountLabel=document.getElementById("accountLabel"),signInButton=document.getElementById("signInButton"),signOutButton=document.getElementById("signOutButton"),requestForm=document.getElementById("requestForm"),signedOutHint=document.getElementById("signedOutHint"),formStatus=document.getElementById("formStatus"),adminSection=document.getElementById("adminSection"),myRequestsSection=document.getElementById("myRequestsSection"),myRequestList=document.getElementById("myRequestList"),myRequestsStatus=document.getElementById("myRequestsStatus"),requestList=document.getElementById("requestList"),adminStatus=document.getElementById("adminStatus");
-function isOwner(user=currentUser){return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase()}
-function setAccount(user){currentUser=user||null;if(currentUser){accountLabel.textContent=currentUser.email||"SIGNED IN";signInButton.classList.add("hidden");signOutButton.classList.remove("hidden");requestForm.classList.remove("hidden");signedOutHint.classList.add("hidden");adminSection.classList.toggle("hidden",!isOwner());myRequestsSection.classList.remove("hidden");loadMyRequests();if(isOwner())loadRequests()}else{accountLabel.textContent="NOT SIGNED IN";signInButton.classList.remove("hidden");signOutButton.classList.add("hidden");requestForm.classList.add("hidden");signedOutHint.classList.remove("hidden");adminSection.classList.add("hidden");myRequestsSection.classList.add("hidden");myRequestList.innerHTML='<div class="empty">Sign in to see your song requests.</div>'}}
-async function signInWithGoogle(){signInButton.disabled=true;signInButton.textContent="CONNECTING TO GOOGLE...";const redirectTo=window.location.origin+window.location.pathname;const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo,queryParams:{prompt:"select_account"}}});if(error){signInButton.disabled=false;signInButton.textContent="CONTINUE WITH GOOGLE";signedOutHint.textContent=error.message||"Google sign-in could not be started."}}
+
+const accountLabel=document.getElementById("accountLabel");
+const signInButton=document.getElementById("signInButton");
+const signOutButton=document.getElementById("signOutButton");
+const requestForm=document.getElementById("requestForm");
+const signedOutHint=document.getElementById("signedOutHint");
+const formStatus=document.getElementById("formStatus");
+const adminSection=document.getElementById("adminSection");
+const myRequestsSection=document.getElementById("myRequestsSection");
+const myRequestList=document.getElementById("myRequestList");
+const myRequestsStatus=document.getElementById("myRequestsStatus");
+const requestList=document.getElementById("requestList");
+const adminStatus=document.getElementById("adminStatus");
+
+function isOwner(user=currentUser){
+  return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
+}
+
+function setAccount(user){
+  currentUser=user||null;
+
+  if(currentUser){
+    accountLabel.textContent=currentUser.email||"SIGNED IN";
+    signInButton.classList.add("hidden");
+    signOutButton.classList.remove("hidden");
+    requestForm.classList.remove("hidden");
+    signedOutHint.classList.add("hidden");
+    adminSection.classList.toggle("hidden",!isOwner());
+    myRequestsSection.classList.remove("hidden");
+    loadMyRequests();
+    if(isOwner())loadRequests();
+  }else{
+    accountLabel.textContent="NOT SIGNED IN";
+    signInButton.classList.remove("hidden");
+    signOutButton.classList.add("hidden");
+    requestForm.classList.add("hidden");
+    signedOutHint.classList.remove("hidden");
+    adminSection.classList.add("hidden");
+    myRequestsSection.classList.add("hidden");
+    myRequestList.innerHTML='<div class="empty">Sign in to see your song requests.</div>';
+  }
+}
+
+async function signInWithGoogle(){
+  signInButton.disabled=true;
+  signInButton.textContent="CONNECTING TO GOOGLE...";
+  const redirectTo=window.location.origin+window.location.pathname;
+
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:"google",
+    options:{
+      redirectTo,
+      queryParams:{prompt:"select_account"}
+    }
+  });
+
+  if(error){
+    signInButton.disabled=false;
+    signInButton.textContent="CONTINUE WITH GOOGLE";
+    signedOutHint.textContent=error.message||"Google sign-in could not be started.";
+  }
+}
+
 async function signOut(){
-const {error}=await supabaseClient.auth.signOut();
-if(error){accountLabel.textContent=error.message;return}
-setAccount(null);
-if(window.parent&&window.parent!==window){window.parent.postMessage({type:"ECHORA_STOP_PLAYBACK"},"*")}
+  const {error}=await supabaseClient.auth.signOut();
+
+  if(error){
+    accountLabel.textContent=error.message;
+    return;
+  }
+
+  setAccount(null);
+
+  if(window.parent&&window.parent!==window){
+    window.parent.postMessage({type:"ECHORA_STOP_PLAYBACK"},"*");
+  }
 }
+
 async function submitRequest(event){
-event.preventDefault();
-if(sendingRequest||!currentUser)return;
-const title=document.getElementById("songTitle").value.trim(),artist=document.getElementById("artistName").value.trim(),link=document.getElementById("songLink").value.trim(),message=document.getElementById("reason").value.trim();
-if(!title||!artist){formStatus.textContent="Please enter both the song name and artist.";return}
-if(link){try{const parsed=new URL(link);if(!["http:","https:"].includes(parsed.protocol))throw new Error("Invalid link")}catch{formStatus.textContent="Please enter a valid YouTube, Spotify, or other HTTPS link.";return}}
-sendingRequest=true;
-const button=document.getElementById("submitButton");
-button.disabled=true;button.textContent="SENDING REQUEST...";formStatus.textContent="Sending your request...";
-const {error}=await supabaseClient.from("song_requests").insert({user_id:currentUser.id,user_email:currentUser.email||null,song_title:title,artist_name:artist,song_link:link||null,message:message||null});
-sendingRequest=false;button.disabled=false;button.textContent="SEND SONG REQUEST ↗";
-if(error){console.error("ECHORA song request error:",error);formStatus.textContent=error.message||"Your request could not be sent. Please try again.";return}
-requestForm.reset();formStatus.textContent="Your request has been sent. Thank you for helping shape ECHORA. ♡";await loadMyRequests();if(isOwner())await loadRequests()
+  event.preventDefault();
+
+  if(sendingRequest||!currentUser)return;
+
+  const title=document.getElementById("songTitle").value.trim();
+  const artist=document.getElementById("artistName").value.trim();
+  const link=document.getElementById("songLink").value.trim();
+  const message=document.getElementById("reason").value.trim();
+
+  if(!title||!artist){
+    formStatus.textContent="Please enter both the song name and artist.";
+    return;
+  }
+
+  if(link){
+    try{
+      const parsed=new URL(link);
+      if(!["http:","https:"].includes(parsed.protocol))throw new Error("Invalid link");
+    }catch{
+      formStatus.textContent="Please enter a valid YouTube, Spotify, or other HTTPS link.";
+      return;
+    }
+  }
+
+  sendingRequest=true;
+
+  const button=document.getElementById("submitButton");
+  button.disabled=true;
+  button.textContent="SENDING REQUEST...";
+  formStatus.textContent="Sending your request...";
+
+  const {error}=await supabaseClient.from("song_requests").insert({
+    user_id:currentUser.id,
+    user_email:currentUser.email||null,
+    song_title:title,
+    artist_name:artist,
+    song_link:link||null,
+    message:message||null
+  });
+
+  sendingRequest=false;
+  button.disabled=false;
+  button.textContent="SEND SONG REQUEST ↗";
+
+  if(error){
+    console.error("ECHORA song request error:",error);
+    formStatus.textContent=error.message||"Your request could not be sent. Please try again.";
+    return;
+  }
+
+  requestForm.reset();
+  formStatus.textContent="Your request has been sent. Thank you for helping shape ECHORA. ♡";
+
+  await loadMyRequests();
+  if(isOwner())await loadRequests();
 }
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character])}
-function readableStatus(status){return({pending:"PENDING",approved:"APPROVED",rejected:"REJECTED",added:"ADDED TO ECHORA"})[status]||String(status||"PENDING").toUpperCase()}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,character=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[character]);
+}
+
+function readableStatus(status){
+  return({
+    pending:"PENDING",
+    approved:"APPROVED",
+    rejected:"REJECTED",
+    added:"ADDED TO ECHORA"
+  })[status]||String(status||"PENDING").toUpperCase();
+}
+
 async function loadMyRequests(){
-if(!currentUser)return;
-myRequestList.innerHTML='<div class="empty">Loading your requests...</div>';myRequestsStatus.textContent="";
-const {data,error}=await supabaseClient.from("song_requests").select("id,song_title,artist_name,song_link,message,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
-if(error){console.error("Could not load your song requests:",error);myRequestList.innerHTML='<div class="empty">Could not load your requests. Please refresh and try again.</div>';myRequestsStatus.textContent=error.message;return}
-if(!data?.length){myRequestList.innerHTML='<div class="empty">You have not sent any song requests yet. Your requests will appear here.</div>';return}
-myRequestList.innerHTML=data.map(item=>`<article class="request-card"><h3>${escapeHTML(item.song_title)}</h3><div class="artist">by ${escapeHTML(item.artist_name)}</div><div class="request-meta">SENT ${escapeHTML(new Date(item.created_at).toLocaleString())}</div>${item.message?`<p class="request-message">${escapeHTML(item.message)}</p>`:""}${item.song_link?`<a class="request-link" href="${escapeHTML(item.song_link)}" target="_blank" rel="noopener noreferrer">OPEN SONG LINK ↗</a>`:""}<div><span class="my-request-status ${escapeHTML(item.status)}">STATUS: ${escapeHTML(readableStatus(item.status))}</span></div></article>`).join("")
+  if(!currentUser)return;
+
+  myRequestList.innerHTML='<div class="empty">Loading your requests...</div>';
+  myRequestsStatus.textContent="";
+
+  const {data,error}=await supabaseClient
+    .from("song_requests")
+    .select("id,song_title,artist_name,song_link,message,status,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Could not load your song requests:",error);
+    myRequestList.innerHTML='<div class="empty">Could not load your requests. Please refresh and try again.</div>';
+    myRequestsStatus.textContent=error.message;
+    return;
+  }
+
+  if(!data?.length){
+    myRequestList.innerHTML='<div class="empty">You have not sent any song requests yet. Your requests will appear here.</div>';
+    return;
+  }
+
+  myRequestList.innerHTML=data.map(item=>`
+    <article class="request-card">
+      <h3>${escapeHTML(item.song_title)}</h3>
+      <div class="artist">by ${escapeHTML(item.artist_name)}</div>
+      <div class="request-meta">SENT ${escapeHTML(new Date(item.created_at).toLocaleString())}</div>
+      ${item.message?`<p class="request-message">${escapeHTML(item.message)}</p>`:""}
+      ${item.song_link?`<a class="request-link" href="${escapeHTML(item.song_link)}" target="_blank" rel="noopener noreferrer">OPEN SONG LINK ↗</a>`:""}
+      <div><span class="my-request-status ${escapeHTML(item.status)}">STATUS: ${escapeHTML(readableStatus(item.status))}</span></div>
+    </article>
+  `).join("");
 }
+
 async function loadRequests(){
-if(!isOwner())return;
-requestList.innerHTML='<div class="empty">Loading requests...</div>';
-const {data,error}=await supabaseClient.from("song_requests").select("id,user_email,song_title,artist_name,song_link,message,status,created_at").order("created_at",{ascending:false});
-if(error){console.error("Could not load song requests:",error);requestList.innerHTML='<div class="empty">Could not load requests. Check the Supabase table and RLS policies.</div>';adminStatus.textContent=error.message;return}
-adminStatus.textContent="";
-if(!data?.length){requestList.innerHTML='<div class="empty">No song requests yet. New requests will appear here.</div>';return}
-requestList.innerHTML=data.map(item=>`<article class="request-card"><h3>${escapeHTML(item.song_title)}</h3><div class="artist">by ${escapeHTML(item.artist_name)}</div><div class="request-meta">FROM ${escapeHTML(item.user_email||"ECHORA USER")} · ${escapeHTML(new Date(item.created_at).toLocaleString())}</div>${item.message?`<p class="request-message">${escapeHTML(item.message)}</p>`:""}${item.song_link?`<a class="request-link" href="${escapeHTML(item.song_link)}" target="_blank" rel="noopener noreferrer">OPEN SONG LINK ↗</a>`:""}<div class="request-actions"><label for="status-${escapeHTML(item.id)}" style="margin:0">STATUS</label><select id="status-${escapeHTML(item.id)}" data-request-id="${escapeHTML(item.id)}"><option value="pending" ${item.status==="pending"?"selected":""}>Pending</option><option value="approved" ${item.status==="approved"?"selected":""}>Approved</option><option value="rejected" ${item.status==="rejected"?"selected":""}>Rejected</option><option value="added" ${item.status==="added"?"selected":""}>Added to ECHORA</option></select><button type="button" class="admin-action" data-save-status="${escapeHTML(item.id)}">SAVE STATUS</button></div></article>`).join("")
+  if(!isOwner())return;
+
+  requestList.innerHTML='<div class="empty">Loading requests...</div>';
+
+  const {data,error}=await supabaseClient
+    .from("song_requests")
+    .select("id,user_email,song_title,artist_name,song_link,message,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Could not load song requests:",error);
+    requestList.innerHTML='<div class="empty">Could not load requests. Check the Supabase table and RLS policies.</div>';
+    adminStatus.textContent=error.message;
+    return;
+  }
+
+  adminStatus.textContent="";
+
+  if(!data?.length){
+    requestList.innerHTML='<div class="empty">No song requests yet. New requests will appear here.</div>';
+    return;
+  }
+
+  requestList.innerHTML=data.map(item=>`
+    <article class="request-card">
+      <h3>${escapeHTML(item.song_title)}</h3>
+      <div class="artist">by ${escapeHTML(item.artist_name)}</div>
+      <div class="request-meta">FROM ${escapeHTML(item.user_email||"ECHORA USER")} · ${escapeHTML(new Date(item.created_at).toLocaleString())}</div>
+      ${item.message?`<p class="request-message">${escapeHTML(item.message)}</p>`:""}
+      ${item.song_link?`<a class="request-link" href="${escapeHTML(item.song_link)}" target="_blank" rel="noopener noreferrer">OPEN SONG LINK ↗</a>`:""}
+      <div class="request-actions">
+        <label for="status-${escapeHTML(item.id)}" style="margin:0">STATUS</label>
+        <select id="status-${escapeHTML(item.id)}" data-request-id="${escapeHTML(item.id)}">
+          <option value="pending" ${item.status==="pending"?"selected":""}>Pending</option>
+          <option value="approved" ${item.status==="approved"?"selected":""}>Approved</option>
+          <option value="rejected" ${item.status==="rejected"?"selected":""}>Rejected</option>
+          <option value="added" ${item.status==="added"?"selected":""}>Added to ECHORA</option>
+        </select>
+        <button type="button" class="admin-action" data-save-status="${escapeHTML(item.id)}">SAVE STATUS</button>
+      </div>
+    </article>
+  `).join("");
 }
+
 async function updateRequestStatus(id,status){
-if(!isOwner())return;
-adminStatus.textContent="Saving status...";
-const {error}=await supabaseClient.from("song_requests").update({status}).eq("id",id);
-if(error){adminStatus.textContent=error.message||"Could not update request status.";return}
-adminStatus.textContent="Request status updated.";await loadRequests();await loadMyRequests()
+  if(!isOwner())return;
+
+  adminStatus.textContent="Saving status...";
+
+  const {error}=await supabaseClient
+    .from("song_requests")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    adminStatus.textContent=error.message||"Could not update request status.";
+    return;
+  }
+
+  adminStatus.textContent="Request status updated.";
+  await loadRequests();
+  await loadMyRequests();
 }
+
 signInButton.addEventListener("click",signInWithGoogle);
 signOutButton.addEventListener("click",signOut);
 requestForm.addEventListener("submit",submitRequest);
 document.getElementById("refreshRequests").addEventListener("click",loadRequests);
 document.getElementById("refreshMyRequests").addEventListener("click",loadMyRequests);
+
 requestList.addEventListener("click",event=>{
-const button=event.target.closest("[data-save-status]");
-if(!button)return;
-const id=button.dataset.saveStatus;
-const select=requestList.querySelector(`select[data-request-id="${CSS.escape(id)}"]`);
-if(select)updateRequestStatus(id,select.value)
+  const button=event.target.closest("[data-save-status]");
+  if(!button)return;
+
+  const id=button.dataset.saveStatus;
+  const select=requestList.querySelector(`select[data-request-id="${CSS.escape(id)}"]`);
+
+  if(select)updateRequestStatus(id,select.value);
 });
+
 document.getElementById("backToMusic").addEventListener("click",event=>{
-if(window.parent!==window&&typeof window.parent.closeEchoraRequestsPage==="function"){event.preventDefault();window.parent.closeEchoraRequestsPage()}
+  if(
+    window.parent!==window&&
+    typeof window.parent.closeEchoraRequestsPage==="function"
+  ){
+    event.preventDefault();
+    window.parent.closeEchoraRequestsPage();
+  }
 });
+
 (async function init(){
-const {data,error}=await supabaseClient.auth.getSession();
-if(error){accountLabel.textContent="Could not check sign-in. Refresh the page.";return}
-setAccount(data.session?.user||null);
-supabaseClient.auth.onAuthStateChange((_event,session)=>setAccount(session?.user||null))
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error){
+    accountLabel.textContent="Could not check sign-in. Refresh the page.";
+    return;
+  }
+
+  setAccount(data.session?.user||null);
+
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    setAccount(session?.user||null);
+  });
 })();
 </script>
 </body>
