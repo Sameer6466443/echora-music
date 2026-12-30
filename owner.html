@@ -747,6 +747,21 @@ footer{
 
   </div>
 
+
+  <!-- SITE MAINTENANCE CONTROL -->
+  <div class="section">
+   <div class="eyebrow">04 / SITE CONTROL</div>
+   <h2>Maintenance mode.</h2>
+   <p class="section-description">Temporarily show a maintenance page to visitors while you update ECHORA. Your owner account will remain accessible.</p>
+   <div class="panel">
+    <div class="overview-label">CURRENT WEBSITE STATUS</div>
+    <div class="overview-value" id="maintenanceStatus">CHECKING...</div>
+    <div class="overview-note" id="maintenanceNote">Loading the central maintenance setting...</div>
+    <button class="full" id="maintenanceToggleBtn" type="button" disabled>LOADING...</button>
+    <div class="status" id="maintenanceMessage" role="status" aria-live="polite"></div>
+   </div>
+  </div>
+
  </section>
 
 </main>
@@ -872,6 +887,83 @@ function message(element,text,error=false){
  element.style.color = error ? "#ff7777" : "#aaa";
 }
 
+/* =========================================
+   CENTRAL MAINTENANCE MODE
+========================================= */
+
+let maintenanceEnabled = false;
+
+function renderMaintenanceStatus(enabled){
+ maintenanceEnabled = !!enabled;
+ $("maintenanceStatus").textContent = maintenanceEnabled ? "MAINTENANCE ON" : "SITE LIVE";
+ $("maintenanceNote").textContent = maintenanceEnabled
+  ? "Visitors will see the maintenance screen on pages where the maintenance check has been installed."
+  : "ECHORA is available to visitors.";
+ const button = $("maintenanceToggleBtn");
+ button.textContent = maintenanceEnabled ? "TURN MAINTENANCE OFF" : "TURN MAINTENANCE ON";
+ button.classList.toggle("secondary", maintenanceEnabled);
+ button.disabled = false;
+}
+
+async function loadMaintenanceStatus(){
+ const button = $("maintenanceToggleBtn");
+ button.disabled = true;
+ button.textContent = "LOADING...";
+ message($("maintenanceMessage"), "Loading maintenance setting...");
+ try{
+  const {data,error} = await db
+   .from("echora_site_settings")
+   .select("maintenance_enabled")
+   .eq("id",1)
+   .single();
+  if(error)throw error;
+  renderMaintenanceStatus(data.maintenance_enabled);
+  message($("maintenanceMessage"), "Maintenance setting connected.");
+ }catch(error){
+  console.error("ECHORA maintenance status:", error);
+  $("maintenanceStatus").textContent = "UNAVAILABLE";
+  $("maintenanceNote").textContent = "The maintenance setting could not be loaded.";
+  button.disabled = true;
+  button.textContent = "SETUP REQUIRED";
+  message($("maintenanceMessage"), "Create the Supabase maintenance settings table using the SQL instructions before using this control. " + (error.message || ""), true);
+ }
+}
+
+async function toggleMaintenanceMode(){
+ if(busy)return;
+ busy = true;
+ const button = $("maintenanceToggleBtn");
+ const nextValue = !maintenanceEnabled;
+ button.disabled = true;
+ button.textContent = "SAVING...";
+ message($("maintenanceMessage"), "Updating the website status...");
+ try{
+  const {data,error} = await db
+   .from("echora_site_settings")
+   .update({
+    maintenance_enabled: nextValue,
+    updated_at: new Date().toISOString()
+   })
+   .eq("id",1)
+   .select("maintenance_enabled")
+   .single();
+  if(error)throw error;
+  renderMaintenanceStatus(data.maintenance_enabled);
+  message($("maintenanceMessage"), data.maintenance_enabled
+   ? "Maintenance mode is ON. Visitors will see the maintenance screen on updated public pages."
+   : "Maintenance mode is OFF. ECHORA is live again.");
+ }catch(error){
+  console.error("ECHORA maintenance update:", error);
+  button.disabled = false;
+  button.textContent = maintenanceEnabled ? "TURN MAINTENANCE OFF" : "TURN MAINTENANCE ON";
+  message($("maintenanceMessage"), "Could not update maintenance mode: " + (error.message || "Unknown error"), true);
+ }finally{
+  busy = false;
+ }
+}
+
+$("maintenanceToggleBtn").addEventListener("click",toggleMaintenanceMode);
+
 function showDashboard(user){
 
  currentUser = user;
@@ -890,6 +982,7 @@ function showDashboard(user){
   loadProblemReports();
   loadStorageUsage();
   loadPersonalUploads();
+  loadMaintenanceStatus();
  }else if(user){
   message(loginStatus,"This account does not have owner access.",true);
  }
