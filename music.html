@@ -1267,16 +1267,13 @@ document.getElementById("playbackErrorModal").addEventListener("click",event=>{
   if(event.target.id==="playbackErrorModal")closePlaybackError();
 });
 
-// Only show a media error for the audio source that is still selected.
+// Catch media errors that occur after audio.play() initially resolves.
 audio.addEventListener("error",()=>{
-  if(currentIndex<0||!activePlaybackURL||!audio.currentSrc)return;
-  const currentSource= new URL(audio.currentSrc,window.location.href).href;
-  const expectedSource= new URL(activePlaybackURL,window.location.href).href;
-  if(currentSource!==expectedSource)return;
-  const failedSong=songs[currentIndex];
+  if(currentIndex<0||!audio.src)return;
   setPlayIcon(false);
   document.getElementById("featureDisc").classList.remove("playing");
   document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+  const failedSong=songs[currentIndex];
   showPlaybackError("ECHORA couldn't load "+(failedSong?.title||"this song")+". Please check your connection or try again.");
 });
 
@@ -1291,9 +1288,6 @@ playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
 
 let currentIndex=-1;
 let currentMood="All";
-// Each new selection invalidates any older song-loading request.
-let playbackRequestId=0;
-let activePlaybackURL="";
 let searchText="";
 let publicSearchText="";
 let uploadedURLs=[];
@@ -1309,6 +1303,7 @@ const songs=[];
 
 /* OWNER STUDIO PUBLIC SONGS — LOAD AUTOMATICALLY */
 async function loadOwnerPublishedSongs(){
+  const activeSongId=currentIndex>=0?songs[currentIndex]?.id:null;
   const requestId=++publicSongsLoadRequest;
   const {data,error}=await supabaseClient
     .from("echora_public_songs")
@@ -1344,6 +1339,10 @@ async function loadOwnerPublishedSongs(){
     ...songs.filter(song=>!song.ownerPublished),
     ...published
   );
+  if(activeSongId){
+    const restoredIndex=songs.findIndex(song=>song.id===activeSongId);
+    if(restoredIndex>=0)currentIndex=restoredIndex;
+  }
   renderSongs();
 }
 
@@ -1603,75 +1602,59 @@ function renderSongs(){
   renderCollections();
 }
 
-/* PLAY SONG — ignore outdated requests when the listener switches tracks quickly */
+/* PLAY SONG — resolve Supabase storage paths for both public and personal tracks */
 async function playSong(index){
-  if(index<0||index>=songs.length)return;
 
-  const requestId=++playbackRequestId;
-  currentIndex=index;
-  const song=songs[index];
-  activePlaybackURL="";
-  closePlaybackError();
+if(index<0||index>=songs.length)return;
 
-  // Stop the previous source immediately so it cannot continue loading in the background.
-  audio.pause();
-  audio.removeAttribute("src");
+currentIndex=index;
+const song=songs[currentIndex];
+
+document.getElementById("songTitle").textContent=song.title;
+document.getElementById("songArtist").textContent=song.artist;
+document.getElementById("playerStatus").textContent="LOADING...";
+
+try{
+  let playableURL=song.src||"";
+
+  // Public Owner Studio tracks and personal uploads both live in this bucket.
+  // Database storage_path values are object paths, not playable browser URLs.
+  if(song.type==="cloud"||song.type==="hosted"){
+    const storagePath=song.storagePath||song.src;
+    if(!storagePath)throw new Error("This song has no audio storage path.");
+
+    if(/^https?:\/\//i.test(storagePath)){
+      playableURL=storagePath;
+    }else{
+      const {data,error}=await supabaseClient.storage
+        .from("echora-music")
+        .createSignedUrl(storagePath,3600);
+      if(error)throw error;
+      if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
+      playableURL=data.signedUrl;
+    }
+  }
+
+  if(!playableURL)throw new Error("No playable audio URL was found.");
+  audio.src=playableURL;
   audio.load();
-
-  document.getElementById("songTitle").textContent=song.title;
-  document.getElementById("songArtist").textContent=song.artist;
-  document.getElementById("playerStatus").textContent="LOADING...";
+  await audio.play();
+  setPlayIcon(true);
+  document.getElementById("playerStatus").textContent="NOW PLAYING";
+  document.getElementById("featureDisc").classList.add("playing");
+  addToRecentlyPlayed(currentIndex);
+  renderSongs();
+}catch(error){
   setPlayIcon(false);
   document.getElementById("featureDisc").classList.remove("playing");
+  document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
   renderSongs();
+  console.error("ECHORA playback error:",error);
+  showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
+}
 
-  try{
-    let playableURL=song.src||"";
+renderSongs();
 
-    // Public Owner Studio tracks and personal uploads can use Supabase storage paths.
-    if(song.type==="cloud"||song.type==="hosted"){
-      const storagePath=song.storagePath||song.src;
-      if(!storagePath)throw new Error("This song has no audio storage path.");
-
-      if(/^https?:\/\//i.test(storagePath)){
-        playableURL=storagePath;
-      }else{
-        const {data,error}=await supabaseClient.storage
-          .from("echora-music")
-          .createSignedUrl(storagePath,3600);
-        if(error)throw error;
-        if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
-        playableURL=data.signedUrl;
-      }
-    }
-
-    // A newer tap happened while the signed URL was being requested.
-    if(requestId!==playbackRequestId)return;
-    if(!playableURL)throw new Error("No playable audio URL was found.");
-
-    activePlaybackURL=playableURL;
-    audio.src=playableURL;
-    audio.load();
-    await audio.play();
-
-    // Ignore completion from an older request if another song was selected meanwhile.
-    if(requestId!==playbackRequestId)return;
-    setPlayIcon(true);
-    document.getElementById("playerStatus").textContent="NOW PLAYING";
-    document.getElementById("featureDisc").classList.add("playing");
-    addToRecentlyPlayed(currentIndex);
-    renderSongs();
-  }catch(error){
-    // AbortError and late failures from previous selections must not interrupt the new song.
-    if(requestId!==playbackRequestId)return;
-    if(error?.name==="AbortError")return;
-    setPlayIcon(false);
-    document.getElementById("featureDisc").classList.remove("playing");
-    document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
-    renderSongs();
-    console.error("ECHORA playback error:",error);
-    showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
-  }
 }
 
 /* PLAY / PAUSE */
@@ -1946,6 +1929,7 @@ function showSignedIn(user){
 }
 
 async function loadCloudSongs(){
+  const activeSongId=currentIndex>=0?songs[currentIndex]?.id:null;
   const requestId=++cloudLoadRequest;
   const userId=currentUser?.id;
 
@@ -1988,6 +1972,10 @@ async function loadCloudSongs(){
 
   songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"),...uniqueSongs);
   cloudSongIds=new Set(seenIds);
+  if(activeSongId){
+    const restoredIndex=songs.findIndex(song=>song.id===activeSongId);
+    if(restoredIndex>=0)currentIndex=restoredIndex;
+  }
   renderSongs();
   setAccountMessage("Your personal songs are synced with this account.");
 }
@@ -2305,6 +2293,7 @@ document.getElementById("uploadModal").addEventListener("click",event=>{
 });
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
   currentUser=session?.user||null;
+  syncPersonalRealtime();
   updateOwnerStudioVisibility();
   if(currentUser){
     guestMode=false;
@@ -2320,11 +2309,68 @@ supabaseClient.auth.onAuthStateChange((_event,session)=>{
   }
 });
 
+/* =========================================
+   LIVE SYNC — SUPABASE REALTIME
+   Public song metadata syncs for everyone.
+   Personal uploads sync only for the signed-in user.
+========================================= */
+
+let publicRealtimeChannel=null;
+let personalRealtimeChannel=null;
+let publicRealtimeTimer=null;
+let personalRealtimeTimer=null;
+
+function startPublicRealtime(){
+  if(publicRealtimeChannel)return;
+  publicRealtimeChannel=supabaseClient
+    .channel("echora-public-song-live-sync")
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"echora_public_songs"
+    },()=>{
+      clearTimeout(publicRealtimeTimer);
+      publicRealtimeTimer=setTimeout(()=>loadOwnerPublishedSongs(),250);
+    })
+    .subscribe((status)=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("ECHORA public live sync:",status);
+      }
+    });
+}
+
+function syncPersonalRealtime(){
+  const userId=currentUser?.id;
+  if(personalRealtimeChannel){
+    supabaseClient.removeChannel(personalRealtimeChannel);
+    personalRealtimeChannel=null;
+  }
+  if(!userId||guestMode)return;
+
+  personalRealtimeChannel=supabaseClient
+    .channel("echora-personal-live-sync-"+userId)
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"echora_songs",
+      filter:"user_id=eq."+userId
+    },()=>{
+      clearTimeout(personalRealtimeTimer);
+      personalRealtimeTimer=setTimeout(()=>loadCloudSongs(),250);
+    })
+    .subscribe((status)=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("ECHORA personal live sync:",status);
+      }
+    });
+}
+
 /* FIRST RENDER */
 
 renderSongs();
 loadOwnerPublishedSongs();
-refreshAccount();
+startPublicRealtime();
+refreshAccount().then(()=>syncPersonalRealtime());
 
 
 
