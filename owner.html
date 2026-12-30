@@ -931,9 +931,24 @@ async function loadMaintenanceStatus(){
 
 async function toggleMaintenanceMode(){
  if(busy)return;
+
+ // Only the authenticated owner may change the central website setting.
+ if(!currentUser || currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()){
+  message($("maintenanceMessage"), "Owner access is required to change maintenance mode.", true);
+  return;
+ }
+
+ const nextValue = !maintenanceEnabled;
+
+ // Always ask before taking the public website offline.
+ if(nextValue && !window.confirm(
+  "Turn ON ECHORA maintenance mode? Visitors will see the maintenance page on connected public pages. Your Owner Studio will remain accessible."
+ )){
+  return;
+ }
+
  busy = true;
  const button = $("maintenanceToggleBtn");
- const nextValue = !maintenanceEnabled;
  button.disabled = true;
  button.textContent = "SAVING...";
  message($("maintenanceMessage"), "Updating the website status...");
