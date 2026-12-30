@@ -1661,13 +1661,35 @@ async function deleteSong(songId,button){
 
   }else{
 
-   // Keep the existing Edge Function for older songs stored on GitHub.
-   const result = await ownerRequest({
-    action:"delete",
-    songId
-   });
+   // First use the existing secure GitHub deletion function.
+   // If that legacy file cannot be removed there, remove its public
+   // database listing so it no longer appears on the ECHORA website.
+   let githubDeleteError = null;
 
-   if(result?.error)throw new Error(result.error);
+   try{
+    const result = await ownerRequest({
+     action:"delete",
+     songId
+    });
+    if(result?.error)throw new Error(result.error);
+   }catch(functionError){
+    githubDeleteError = functionError;
+
+    const {error:listingDeleteError} = await db
+     .from("echora_public_songs")
+     .delete()
+     .eq("id",songId);
+
+    if(listingDeleteError){
+     throw new Error(
+      "The old song could not be removed. GitHub deletion: " +
+      (functionError.message || "failed") +
+      ". Public listing deletion: " + listingDeleteError.message
+     );
+    }
+
+    message(uploadStatus,"Song removed from the public ECHORA list. Its old GitHub file may remain stored, but it is no longer listed on the website.");
+   }
 
   }
 
