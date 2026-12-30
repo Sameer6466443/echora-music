@@ -317,7 +317,7 @@ button.danger:hover{
 /* STORAGE OVERVIEW */
 .overview-grid{
  display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-columns:repeat(3,minmax(0,1fr));
  gap:14px;
  margin-top:22px;
 }
@@ -359,7 +359,22 @@ button.danger:hover{
  background:#f5f5f5;
  transition:width .3s ease;
 }
+@media(max-width:850px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.overview-grid{grid-template-columns:1fr}.overview-card{padding:19px}}
+
+/* PERSONAL UPLOAD MANAGEMENT */
+.personal-song{padding:20px 0;border-bottom:1px solid var(--line)}
+.personal-song:last-child{border-bottom:0}
+.personal-song-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.personal-song-info{min-width:0;flex:1}
+.personal-song-info strong{display:block;font-size:15px;overflow-wrap:anywhere}
+.personal-song-info .artist{display:block;color:#999;font-size:12px;margin-top:5px}
+.personal-song-meta{display:block;color:#777;font:10px/1.8 var(--mono);margin-top:10px;overflow-wrap:anywhere}
+.personal-song-actions{flex-shrink:0}
+.personal-song-actions button{padding:10px 12px;font-size:10px}
+.personal-delete-confirm{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+.personal-delete-confirm span{color:#999;font:10px var(--mono)}
+@media(max-width:480px){.personal-song-top{flex-direction:column}.personal-song-actions{width:100%}.personal-song-actions button{width:100%}}
 
 /* EDIT MODAL */
 
@@ -560,12 +575,34 @@ footer{
      <div class="usage-track"><div class="usage-fill" id="storageFill"></div></div>
     </div>
     <div class="overview-card">
+     <div class="overview-label">PERSONAL UPLOADS</div>
+     <div class="overview-value" id="personalSongCount">—</div>
+     <div class="overview-note" id="personalSongNote">Loading personal uploads...</div>
+    </div>
+    <div class="overview-card">
      <div class="overview-label">PUBLIC SONGS / GITHUB</div>
      <div class="overview-value" id="githubSongCount">—</div>
      <div class="overview-note" id="githubSongNote">Loading published song count...</div>
     </div>
    </div>
    <button class="secondary full" id="refreshOverviewBtn" type="button">↻ REFRESH OVERVIEW</button>
+  </div>
+
+  <!-- PERSONAL UPLOAD MANAGEMENT -->
+
+  <div class="section">
+   <div class="section-head">
+    <div>
+     <div class="eyebrow">01 / COMMUNITY LIBRARY</div>
+     <h2>Personal uploads.</h2>
+    </div>
+   </div>
+   <p class="section-description">View songs uploaded by ECHORA listeners. As the owner, you can remove an upload and its stored file to free Supabase storage.</p>
+   <div class="panel">
+    <div id="personalSongList" class="status">Loading personal uploads...</div>
+    <button class="secondary full" id="refreshPersonalSongsBtn" type="button">↻ REFRESH PERSONAL UPLOADS</button>
+    <div class="status" id="personalSongStatus" role="status"></div>
+   </div>
   </div>
 
   <!-- UPLOAD -->
@@ -768,6 +805,9 @@ const OWNER_EMAIL =
 const FUNCTION_URL =
 SUPABASE_URL + "/functions/v1/echora-github-upload";
 
+const PERSONAL_OWNER_FUNCTION_URL =
+SUPABASE_URL + "/functions/v1/echora-owner-delete-song";
+
 const db = window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY,
@@ -821,6 +861,7 @@ function showDashboard(user){
   loadSongs();
   loadProblemReports();
   loadStorageUsage();
+  loadPersonalUploads();
  }else if(user){
   message(loginStatus,"This account does not have owner access.",true);
  }
@@ -959,6 +1000,148 @@ async function ownerRequest(body){
 
  return result;
 }
+
+async function personalOwnerRequest(body){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!session)throw new Error("Please sign in again.");
+ const response=await fetch(PERSONAL_OWNER_FUNCTION_URL,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+session.access_token,
+   "apikey":SUPABASE_KEY
+  },
+  body:JSON.stringify(body)
+ });
+ const result=await response.json();
+ if(!response.ok){
+  throw new Error((result.error||"Request failed.")+(result.details?" "+result.details:""));
+ }
+ return result;
+}
+
+/* =========================================
+   PERSONAL UPLOADS / OWNER MANAGEMENT
+========================================= */
+
+let personalUploads=[];
+let personalDeleteId=null;
+
+function displayUploadDate(value){
+ if(!value)return "DATE UNAVAILABLE";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "DATE UNAVAILABLE";
+ return date.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+}
+
+async function loadPersonalUploads(){
+ const list=$("personalSongList");
+ const count=$("personalSongCount");
+ const note=$("personalSongNote");
+ if(!list||!currentUser||currentUser.email?.toLowerCase()!==OWNER_EMAIL.toLowerCase())return;
+ list.textContent="Loading personal uploads...";
+ count.textContent="...";
+ note.textContent="Fetching all listener uploads...";
+ try{
+  const result=await personalOwnerRequest({action:"list"});
+  personalUploads=Array.isArray(result.songs)?result.songs:[];
+  count.textContent=String(personalUploads.length);
+  note.textContent=personalUploads.length===1?"1 listener upload in Supabase":""+personalUploads.length+" listener uploads in Supabase";
+  renderPersonalUploads();
+ }catch(error){
+  console.error("ECHORA personal uploads:",error);
+  list.textContent="Could not load personal uploads: "+error.message;
+  count.textContent="—";
+  note.textContent="Personal upload count unavailable.";
+ }
+}
+
+function renderPersonalUploads(){
+ const list=$("personalSongList");
+ list.innerHTML="";
+ if(!personalUploads.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="NO PERSONAL UPLOADS FOUND.";
+  list.appendChild(empty);
+  return;
+ }
+ personalUploads.forEach(song=>{
+  const row=document.createElement("div");
+  row.className="personal-song";
+  const top=document.createElement("div");
+  top.className="personal-song-top";
+  const info=document.createElement("div");
+  info.className="personal-song-info";
+  const title=document.createElement("strong");
+  title.textContent=song.title||"Untitled song";
+  const artist=document.createElement("span");
+  artist.className="artist";
+  artist.textContent=song.artist||"Unknown artist";
+  const meta=document.createElement("span");
+  meta.className="personal-song-meta";
+  meta.textContent="UPLOADED BY  "+(song.uploader_email||"Unknown uploader")+"\nADDED  "+displayUploadDate(song.created_at);
+  info.append(title,artist,meta);
+  const actions=document.createElement("div");
+  actions.className="personal-song-actions";
+  const remove=document.createElement("button");
+  remove.type="button";
+  remove.className="danger";
+  remove.textContent=personalDeleteId===song.id?"CANCEL":"REMOVE UPLOAD";
+  remove.addEventListener("click",()=>togglePersonalDelete(song.id,row));
+  actions.appendChild(remove);
+  top.append(info,actions);
+  row.appendChild(top);
+  if(personalDeleteId===song.id){
+   const confirm=document.createElement("div");
+   confirm.className="personal-delete-confirm";
+   const warning=document.createElement("span");
+   warning.textContent="DELETE THIS USER'S FILE AND SONG RECORD?";
+   const yes=document.createElement("button");
+   yes.type="button";
+   yes.className="danger";
+   yes.textContent="YES, DELETE";
+   yes.addEventListener("click",()=>deletePersonalUpload(song.id,yes));
+   confirm.append(warning,yes);
+   row.appendChild(confirm);
+  }
+  list.appendChild(row);
+ });
+}
+
+function togglePersonalDelete(songId){
+ personalDeleteId=personalDeleteId===songId?null:songId;
+ renderPersonalUploads();
+}
+
+async function deletePersonalUpload(songId,button){
+ if(busy)return;
+ busy=true;
+ button.disabled=true;
+ button.textContent="DELETING...";
+ message($("personalSongStatus"),"Removing the uploaded file and its record...");
+ try{
+  await personalOwnerRequest({action:"delete",songId});
+  personalUploads=personalUploads.filter(song=>song.id!==songId);
+  personalDeleteId=null;
+  message($("personalSongStatus"),"Personal upload deleted successfully. Storage overview refreshed.");
+  renderPersonalUploads();
+  await Promise.all([loadStorageUsage(),loadPersonalUploads()]);
+ }catch(error){
+  console.error("ECHORA personal upload delete:",error);
+  message($("personalSongStatus"),"Could not delete upload: "+error.message,true);
+  button.disabled=false;
+  button.textContent="YES, DELETE";
+ }finally{
+  busy=false;
+ }
+}
+
+$("refreshPersonalSongsBtn").addEventListener("click",()=>{
+ loadPersonalUploads();
+ loadStorageUsage();
+});
 
 /* =========================================
    UPLOAD SONG
