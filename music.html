@@ -930,6 +930,10 @@ body.auth-locked .account-message{
 #requestsPageOverlay{position:fixed;inset:0;z-index:99999;background:#080808;display:none}
 #requestsPageOverlay.is-open{display:block}
 #requestsPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
+/* About & Help opens over the music page, keeping the original audio player alive. */
+#aboutPageOverlay{position:fixed;inset:0;z-index:99998;background:#080808;display:none}
+#aboutPageOverlay.is-open{display:block}
+#aboutPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1099,7 +1103,7 @@ Find your sound. Make every moment yours.
 
 <footer>
   <nav class="footer-links" aria-label="ECHORA information">
-    <a href="about.html">ABOUT / HELP ↗</a>
+    <a href="about.html" id="openAboutPage">ABOUT / HELP ↗</a>
     <a href="owner.html" id="ownerStudioFooterLink" hidden>OWNER STUDIO ↗</a>
   </nav>
   ECHORA © 2026 — CREATED BY SAMEER
@@ -1150,6 +1154,7 @@ Find your sound. Make every moment yours.
 
 <audio id="audio" preload="metadata"></audio>
 <div id="requestsPageOverlay" aria-hidden="true"><iframe id="requestsPageFrame" title="ECHORA Song Requests" src="about:blank"></iframe></div>
+<div id="aboutPageOverlay" aria-hidden="true"><iframe id="aboutPageFrame" title="ECHORA About and Help" src="about:blank"></iframe></div>
 
 <script>
 
@@ -2168,6 +2173,41 @@ loadOwnerPublishedSongs();
 refreshAccount();
 
 
+
+// Open About & Help inside the current page so music continues uninterrupted.
+(function setupSameTabAbout(){
+  const link=document.getElementById("openAboutPage");
+  const overlay=document.getElementById("aboutPageOverlay");
+  const frame=document.getElementById("aboutPageFrame");
+  if(!link||!overlay||!frame)return;
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+    if(frame.src==="about:blank" || !frame.src.endsWith("/about.html")){
+      frame.src="about.html";
+    }
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden","false");
+  });
+  window.closeEchoraAboutPage=function(){
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden","true");
+  };
+  // The About page's brand and Back to Music links close the overlay instead of
+  // loading another page inside the frame. The music player remains mounted.
+  frame.addEventListener("load",()=>{
+    try{
+      frame.contentDocument.addEventListener("click",event=>{
+        const anchor=event.target.closest("a[href]");
+        if(!anchor)return;
+        const destination=new URL(anchor.href,frame.contentWindow.location.href);
+        if(destination.pathname.endsWith("/music.html") || destination.pathname.endsWith("/index.html")){
+          event.preventDefault();
+          window.closeEchoraAboutPage();
+        }
+      });
+    }catch(error){console.warn("ECHORA About navigation could not be attached.",error);}
+  });
+})();
 
 // Open requests inside an overlay so the existing audio element never unloads.
 (function setupSameTabRequests(){
