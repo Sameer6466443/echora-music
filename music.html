@@ -358,32 +358,6 @@ footer{
   letter-spacing:2px;
 }
 
-.footer-links{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:22px;
-  margin-bottom:17px;
-}
-
-.footer-links a{
-  color:#aaa;
-  text-decoration:none;
-  font:10px var(--mono);
-  letter-spacing:1.7px;
-  transition:color .2s ease;
-}
-
-.footer-links a:hover,
-.footer-links a:focus-visible{
-  color:#fff;
-}
-
-.footer-links a[hidden]{
-  display:none !important;
-}
-
 /* MUSIC PLAYER */
 
 .player{
@@ -874,6 +848,28 @@ body.auth-locked .account-message{
 }
 
 
+
+/* ECHORA UPLOAD ALTERNATIVE — shown only when Supabase reports a storage-capacity error */
+.upload-unavailable-modal{
+  position:fixed;inset:0;z-index:4500;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.88);
+}
+.upload-unavailable-modal.open{display:flex}
+.upload-unavailable-dialog{
+  width:min(100%,440px);padding:27px;background:#111;border:1px solid #555;
+  box-shadow:0 20px 80px #000;text-align:left;
+}
+.upload-unavailable-mark{
+  width:42px;height:42px;display:grid;place-items:center;margin-bottom:18px;
+  border:1px solid #666;border-radius:50%;color:#eee;font-size:19px;
+}
+.upload-unavailable-dialog h3{margin:0 0 12px;color:var(--white);font:700 21px var(--sans);letter-spacing:.2px}
+.upload-unavailable-dialog p{margin:0;color:#bbb;font:13px/1.75 var(--sans)}
+.upload-unavailable-dialog .modal-actions{display:flex;gap:10px;margin-top:22px}
+.upload-unavailable-dialog .modal-actions button{flex:1;min-height:45px;padding:12px 10px;border:1px solid #777;background:#eee;color:#080808;font:700 10px var(--mono);letter-spacing:.8px;cursor:pointer}
+.upload-unavailable-dialog .modal-actions button.secondary{background:transparent;color:#ddd;border-color:var(--line)}
+@media(max-width:600px){.upload-unavailable-dialog{padding:22px}.upload-unavailable-dialog .modal-actions button{min-height:44px;padding:11px 7px}}
+
 /* ECHORA MOBILE FALLBACK: phones that request Chrome's desktop site.
    Touch devices keep the compact mobile layout even if the browser reports
    a wide desktop CSS viewport after Google sign-in. */
@@ -930,10 +926,6 @@ body.auth-locked .account-message{
 #requestsPageOverlay{position:fixed;inset:0;z-index:99999;background:#080808;display:none}
 #requestsPageOverlay.is-open{display:block}
 #requestsPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
-/* About & Help opens over the music page, keeping the original audio player alive. */
-#aboutPageOverlay{position:fixed;inset:0;z-index:99998;background:#080808;display:none}
-#aboutPageOverlay.is-open{display:block}
-#aboutPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1085,6 +1077,19 @@ Find your sound. Make every moment yours.
 </div>
 
 
+
+<div class="upload-unavailable-modal" id="uploadUnavailableModal" role="dialog" aria-modal="true" aria-labelledby="uploadUnavailableHeading" aria-describedby="uploadUnavailableMessage">
+  <div class="upload-unavailable-dialog">
+    <div class="upload-unavailable-mark" aria-hidden="true">↗</div>
+    <h3 id="uploadUnavailableHeading">Unable to upload your song</h3>
+    <p id="uploadUnavailableMessage">We're sorry! Your song couldn't be uploaded right now due to a temporary limitation.<br><br>You can submit your song through our <strong>Request a Song</strong> section instead. Our team will review your request.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="closeUploadUnavailableButton">MAYBE LATER</button>
+      <button type="button" id="goToSongRequestButton">GO TO REQUEST A SONG</button>
+    </div>
+  </div>
+</div>
+
 <div class="delete-modal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteHeading" aria-describedby="deleteMessage">
   <div class="delete-dialog">
     <h3 id="deleteHeading">DELETE SONG?</h3>
@@ -1102,11 +1107,7 @@ Find your sound. Make every moment yours.
 </div>
 
 <footer>
-  <nav class="footer-links" aria-label="ECHORA information">
-    <a href="about.html" id="openAboutPage">ABOUT / HELP ↗</a>
-    <a href="owner.html" id="ownerStudioFooterLink" hidden>OWNER STUDIO ↗</a>
-  </nav>
-  ECHORA © 2026 — CREATED BY SAMEER
+ECHORA © 2026 — CREATED BY SAMEER
 </footer>
 
 <div class="player">
@@ -1154,7 +1155,6 @@ Find your sound. Make every moment yours.
 
 <audio id="audio" preload="metadata"></audio>
 <div id="requestsPageOverlay" aria-hidden="true"><iframe id="requestsPageFrame" title="ECHORA Song Requests" src="about:blank"></iframe></div>
-<div id="aboutPageOverlay" aria-hidden="true"><iframe id="aboutPageFrame" title="ECHORA About and Help" src="about:blank"></iframe></div>
 
 <script>
 
@@ -1745,13 +1745,34 @@ function setUploadMessage(message){
   document.getElementById("uploadMessage").textContent=message;
 }
 
+function isStorageCapacityError(error){
+  const code=String(error?.code||"").toLowerCase();
+  const message=String(error?.message||error?.error||"").toLowerCase();
+  const combined=code+" "+message;
+  return combined.includes("quota") ||
+    combined.includes("storage limit") ||
+    combined.includes("storage capacity") ||
+    combined.includes("maximum allowed size") ||
+    combined.includes("exceeded the maximum") ||
+    combined.includes("not enough storage") ||
+    combined.includes("bucket is full");
+}
+
+function showUploadUnavailable(){
+  closeUploadModal();
+  document.getElementById("uploadUnavailableModal").classList.add("open");
+  document.getElementById("goToSongRequestButton").focus();
+}
+
+function closeUploadUnavailable(){
+  document.getElementById("uploadUnavailableModal").classList.remove("open");
+}
+
 function isOwnerAccount(user=currentUser){
   return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
 }
 
 function showSignedOut(){
-  const ownerFooterLink=document.getElementById("ownerStudioFooterLink");
-  if(ownerFooterLink)ownerFooterLink.hidden=true;
   guestMode=false;
   sessionStorage.removeItem("echora_guest_mode");
   currentUser=null;
@@ -1764,8 +1785,6 @@ function showSignedOut(){
 }
 
 function showGuestMode(){
-  const ownerFooterLink=document.getElementById("ownerStudioFooterLink");
-  if(ownerFooterLink)ownerFooterLink.hidden=true;
   guestMode=true;
   sessionStorage.setItem("echora_guest_mode","true");
   currentUser=null;
@@ -1783,8 +1802,6 @@ function showGuestMode(){
 }
 
 function showSignedIn(user){
-  const ownerFooterLink=document.getElementById("ownerStudioFooterLink");
-  if(ownerFooterLink)ownerFooterLink.hidden=!isOwnerAccount(user);
   currentUser=user;
   guestMode=false;
   document.body.classList.remove("auth-locked");
@@ -2002,7 +2019,9 @@ async function uploadCloudSong(event){
       await supabaseClient.storage.from("echora-music").remove([storagePath]);
     }
     const message=String(error.message||"");
-    if(message.includes("Upload limit reached")){
+    if(isStorageCapacityError(error)){
+      showUploadUnavailable();
+    }else if(message.includes("Upload limit reached")){
       setUploadMessage(message+" Delete one of your uploaded songs before adding another.");
     }else{
       setUploadMessage(message||"Upload failed. Please try again.");
@@ -2146,6 +2165,14 @@ document.getElementById("cloudSongFile").addEventListener("change",event=>{
   if(file&&!titleInput.value.trim())titleInput.value=file.name.replace(/\.[^/.]+$/,"");
 });
 document.getElementById("cancelUploadButton").addEventListener("click",closeUploadModal);
+document.getElementById("closeUploadUnavailableButton").addEventListener("click",closeUploadUnavailable);
+document.getElementById("goToSongRequestButton").addEventListener("click",()=>{
+  closeUploadUnavailable();
+  document.getElementById("openRequestsPage").click();
+});
+document.getElementById("uploadUnavailableModal").addEventListener("click",event=>{
+  if(event.target.id==="uploadUnavailableModal")closeUploadUnavailable();
+});
 document.getElementById("uploadForm").addEventListener("submit",uploadCloudSong);
 document.getElementById("uploadModal").addEventListener("click",event=>{
   if(event.target.id==="uploadModal")closeUploadModal();
@@ -2173,41 +2200,6 @@ loadOwnerPublishedSongs();
 refreshAccount();
 
 
-
-// Open About & Help inside the current page so music continues uninterrupted.
-(function setupSameTabAbout(){
-  const link=document.getElementById("openAboutPage");
-  const overlay=document.getElementById("aboutPageOverlay");
-  const frame=document.getElementById("aboutPageFrame");
-  if(!link||!overlay||!frame)return;
-  link.addEventListener("click",event=>{
-    event.preventDefault();
-    if(frame.src==="about:blank" || !frame.src.endsWith("/about.html")){
-      frame.src="about.html";
-    }
-    overlay.classList.add("is-open");
-    overlay.setAttribute("aria-hidden","false");
-  });
-  window.closeEchoraAboutPage=function(){
-    overlay.classList.remove("is-open");
-    overlay.setAttribute("aria-hidden","true");
-  };
-  // The About page's brand and Back to Music links close the overlay instead of
-  // loading another page inside the frame. The music player remains mounted.
-  frame.addEventListener("load",()=>{
-    try{
-      frame.contentDocument.addEventListener("click",event=>{
-        const anchor=event.target.closest("a[href]");
-        if(!anchor)return;
-        const destination=new URL(anchor.href,frame.contentWindow.location.href);
-        if(destination.pathname.endsWith("/music.html") || destination.pathname.endsWith("/index.html")){
-          event.preventDefault();
-          window.closeEchoraAboutPage();
-        }
-      });
-    }catch(error){console.warn("ECHORA About navigation could not be attached.",error);}
-  });
-})();
 
 // Open requests inside an overlay so the existing audio element never unloads.
 (function setupSameTabRequests(){
