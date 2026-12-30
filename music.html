@@ -1504,7 +1504,16 @@ if(song.type==="cloud"){
 }
 
 row.addEventListener("click",()=>{
-if(songIndex!==-1)playSong(songIndex);
+  if(songIndex===-1)return;
+
+  // If this song is already selected, toggle play/pause.
+  if(songIndex===currentIndex){
+    togglePlay();
+    return;
+  }
+
+  // Otherwise start the selected song.
+  playSong(songIndex);
 });
 
 return row;
