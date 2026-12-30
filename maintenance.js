@@ -1,37 +1,46 @@
-
 /* =========================================================
    ECHORA — MAINTENANCE MODE
-   Monochrome • Editorial • Vinyl-inspired
-   Does not hide the page while checking Supabase.
+   Premium monochrome, vinyl-inspired design.
+   Fix: removes the early checking screen correctly.
    ========================================================= */
+
 (function () {
   "use strict";
 
   var SUPABASE_URL =
     "https://caqhlbidqqlksetyhnnm.supabase.co";
+
   var SUPABASE_KEY =
     "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+
   var OWNER_EMAIL = "sameerking91220@gmail.com";
 
   var SETTINGS_URL =
     SUPABASE_URL +
     "/rest/v1/echora_site_settings?select=maintenance_enabled&id=eq.1";
 
-  var path = (location.pathname || "/").toLowerCase();
+  var path = (window.location.pathname || "/").toLowerCase();
   var originalTitle = document.title;
 
-  // Keep the homepage and Owner Studio accessible.
+  // Homepage and owner dashboard are exempt.
   if (
     path === "/" ||
     path.endsWith("/") ||
     path.endsWith("/index.html") ||
     path.endsWith("/owner.html")
   ) {
+    document.documentElement.classList.remove(
+      "echora-maintenance-checking"
+    );
     return;
   }
 
   var checking = false;
   var maintenanceConfirmed = false;
+  var requestController = null;
+  var timerId = null;
+
+  /* ---------- DESIGN ---------- */
 
   var style = document.createElement("style");
 
@@ -47,10 +56,10 @@
       padding: 26px;
       background: #080808;
       color: #f5f5f5;
-      font-family: "DM Sans", Arial, sans-serif;
+      font-family: "DM Sans", Arial, Helvetica, sans-serif;
       text-align: left;
       box-sizing: border-box;
-      animation: echoraFadeIn .4s ease both;
+      animation: echoraMaintenanceIn .35s ease both;
     }
 
     #echora-maintenance-overlay * {
@@ -60,10 +69,10 @@
     #echora-maintenance-overlay .em-wrap {
       width: 100%;
       max-width: 1000px;
-      min-height: 420px;
+      border: 1px solid rgba(255,255,255,.14);
       display: grid;
       grid-template-columns: 1fr 1fr;
-      border: 1px solid rgba(255,255,255,.14);
+      min-height: 420px;
       background: #0b0b0b;
     }
 
@@ -74,10 +83,12 @@
       position: relative;
       overflow: hidden;
       background:
-        radial-gradient(circle at center,
-          #292929 0,
-          #141414 40%,
-          #080808 76%);
+        radial-gradient(
+          circle at 50% 45%,
+          #282828 0,
+          #141414 38%,
+          #080808 75%
+        );
       border-right: 1px solid rgba(255,255,255,.12);
     }
 
@@ -91,7 +102,7 @@
         repeating-radial-gradient(
           circle,
           #111 0 4px,
-          #282828 5px 6px
+          #252525 5px 6px
         );
       border: 1px solid #555;
       box-shadow: 0 0 70px rgba(255,255,255,.08);
@@ -168,7 +179,6 @@
     #echora-maintenance-overlay .em-dot {
       width: 6px;
       height: 6px;
-      flex: 0 0 6px;
       border-radius: 50%;
       background: #bdbdbd;
       box-shadow: 0 0 12px rgba(255,255,255,.35);
@@ -178,7 +188,7 @@
       to { transform: rotate(360deg); }
     }
 
-    @keyframes echoraFadeIn {
+    @keyframes echoraMaintenanceIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
@@ -225,6 +235,8 @@
 
   (document.head || document.documentElement).appendChild(style);
 
+  /* ---------- OWNER DETECTION ---------- */
+
   function ownerEmailFound(value) {
     if (!value) return false;
 
@@ -258,10 +270,26 @@
 
   function isOwnerOnThisDevice() {
     try {
+      // Check localStorage.
       for (var i = 0; i < localStorage.length; i++) {
         var key = localStorage.key(i);
 
-        if (key && ownerEmailFound(localStorage.getItem(key))) {
+        if (
+          key &&
+          ownerEmailFound(localStorage.getItem(key))
+        ) {
+          return true;
+        }
+      }
+
+      // Also check sessionStorage.
+      for (var j = 0; j < sessionStorage.length; j++) {
+        var sessionKey = sessionStorage.key(j);
+
+        if (
+          sessionKey &&
+          ownerEmailFound(sessionStorage.getItem(sessionKey))
+        ) {
           return true;
         }
       }
@@ -270,7 +298,14 @@
     return false;
   }
 
+  /* ---------- MAINTENANCE SCREEN ---------- */
+
   function showMaintenance() {
+    // Always remove the temporary checking screen first.
+    document.documentElement.classList.remove(
+      "echora-maintenance-checking"
+    );
+
     if (
       !document.body ||
       document.getElementById("echora-maintenance-overlay")
@@ -279,6 +314,7 @@
     }
 
     var overlay = document.createElement("div");
+
     overlay.id = "echora-maintenance-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
@@ -324,52 +360,67 @@
   }
 
   function hideMaintenance() {
-    var overlay = document.getElementById(
+    // This fixes the permanently stuck checking screen.
+    document.documentElement.classList.remove(
+      "echora-maintenance-checking"
+    );
+
+    var existing = document.getElementById(
       "echora-maintenance-overlay"
     );
 
-    if (overlay) {
-      overlay.remove();
+    if (existing) {
+      existing.remove();
     }
 
-    if (document.title === "ECHORA — A Short Intermission") {
+    if (
+      document.title === "ECHORA — A Short Intermission"
+    ) {
       document.title = originalTitle;
     }
   }
 
+  /* ---------- CHECK SITE STATUS ---------- */
+
   async function checkMaintenance() {
     if (checking) return;
+
     checking = true;
 
     try {
+      // Owners can bypass the visitor maintenance screen
+      // when their email is detected in browser storage.
       if (isOwnerOnThisDevice()) {
         maintenanceConfirmed = false;
         hideMaintenance();
         return;
       }
 
-      var controller = new AbortController();
+      if (requestController) {
+        requestController.abort();
+      }
 
-      var timeout = window.setTimeout(function () {
-        controller.abort();
+      requestController = new AbortController();
+
+      var localController = requestController;
+
+      timerId = window.setTimeout(function () {
+        localController.abort();
       }, 6000);
 
-      var response;
+      var response = await fetch(SETTINGS_URL, {
+        method: "GET",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          Accept: "application/json"
+        },
+        cache: "no-store",
+        signal: localController.signal
+      });
 
-      try {
-        response = await fetch(SETTINGS_URL, {
-          method: "GET",
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: "Bearer " + SUPABASE_KEY,
-            Accept: "application/json"
-          },
-          cache: "no-store",
-          signal: controller.signal
-        });
-      } finally {
-        window.clearTimeout(timeout);
-      }
+      window.clearTimeout(timerId);
+      timerId = null;
 
       if (!response.ok) {
         throw new Error(
@@ -379,8 +430,10 @@
 
       var rows = await response.json();
 
-      if (!Array.isArray(rows) || rows.length === 0) {
-        throw new Error("Maintenance settings row was not found.");
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error(
+          "Settings row id=1 was not found."
+        );
       }
 
       maintenanceConfirmed =
@@ -392,12 +445,21 @@
         hideMaintenance();
       }
     } catch (error) {
+      if (timerId) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+
       console.warn(
-        "ECHORA maintenance check failed; keeping the page available.",
+        "ECHORA maintenance status could not be checked; page remains available.",
         error
       );
 
-      // Never blank the page when a check fails.
+      // Do not leave the temporary checking screen stuck.
+      document.documentElement.classList.remove(
+        "echora-maintenance-checking"
+      );
+
       if (!maintenanceConfirmed) {
         hideMaintenance();
       }
@@ -405,6 +467,8 @@
       checking = false;
     }
   }
+
+  /* ---------- START ---------- */
 
   if (document.readyState === "loading") {
     document.addEventListener(
@@ -416,5 +480,7 @@
     checkMaintenance();
   }
 
+  // Recheck the maintenance setting every 15 seconds.
   window.setInterval(checkMaintenance, 15000);
+
 })();
