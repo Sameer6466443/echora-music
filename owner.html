@@ -878,6 +878,7 @@ function showDashboard(user){
 
  if(isOwner){
   message(loginStatus,"");
+  startOwnerRealtime();
   loadSongs();
   loadProblemReports();
   loadStorageUsage();
@@ -973,6 +974,7 @@ db.auth.onAuthStateChange((event,session)=>{
 
  if(event === "SIGNED_OUT"){
 
+  stopOwnerRealtime();
   currentUser = null;
 
   dashboard.classList.add("hidden");
@@ -1949,6 +1951,64 @@ $("showAllReports").addEventListener("click",()=>setReportFilter("All"));
 $("refreshReportsBtn").addEventListener("click",loadProblemReports);
 
 /* =========================================
+   LIVE SYNC — SUPABASE REALTIME
+   Refresh Owner Studio panels when database rows change.
+========================================= */
+
+let ownerRealtimeChannel=null;
+let ownerRealtimeTimer=null;
+
+function startOwnerRealtime(){
+ if(ownerRealtimeChannel)return;
+
+ ownerRealtimeChannel=db
+  .channel("echora-owner-studio-live-sync")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"echora_public_songs"
+  },()=>{
+   clearTimeout(ownerRealtimeTimer);
+   ownerRealtimeTimer=setTimeout(()=>{
+    loadSongs();
+    loadStorageUsage();
+   },250);
+  })
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"echora_songs"
+  },()=>{
+   clearTimeout(ownerRealtimeTimer);
+   ownerRealtimeTimer=setTimeout(()=>{
+    loadPersonalUploads();
+    loadStorageUsage();
+   },250);
+  })
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"echora_problem_reports"
+  },()=>{
+   clearTimeout(ownerRealtimeTimer);
+   ownerRealtimeTimer=setTimeout(()=>loadProblemReports(),250);
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    console.warn("ECHORA Owner Studio live sync:",status);
+   }
+  });
+}
+
+function stopOwnerRealtime(){
+ if(ownerRealtimeChannel){
+  db.removeChannel(ownerRealtimeChannel);
+  ownerRealtimeChannel=null;
+ }
+ clearTimeout(ownerRealtimeTimer);
+}
+
+ /* =========================================
    BUTTONS
 ========================================= */
 
