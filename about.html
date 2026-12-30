@@ -9,40 +9,51 @@
 <title>ECHORA — About & Help</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ECHORA MAINTENANCE MODE -->
+<script src="./maintenance.js"></script>
+
 <style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
--webkit-tap-highlight-color:transparent;
-}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#080808;--white:#f5f5f5;--muted:#888;--line:rgba(255,255,255,.13);--mono:"DM Mono",monospace;--sans:"DM Sans",sans-serif}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--white);font-family:var(--sans);min-height:100vh}
 header{height:72px;padding:0 6%;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .brand{color:white;text-decoration:none;font-size:21px;font-weight:900;letter-spacing:4px}
-.back{color:#aaa;text-decoration:none;font:11px var(--mono);letter-spacing:1px;transition:color .2s}.back:hover{color:white}
+.back{color:#aaa;text-decoration:none;font:11px var(--mono);letter-spacing:1px;transition:color .2s}
+.back:hover{color:white}
 main{max-width:1200px;margin:auto;padding:55px 6% 100px}
 .eyebrow{color:#888;font:11px var(--mono);letter-spacing:3px;margin-bottom:20px}
 h1{font-size:clamp(48px,9vw,90px);font-weight:900;letter-spacing:-5px;line-height:1.02}
 .intro{margin-top:18px;color:#888;font-size:15px;line-height:1.9;max-width:650px}
 .section-title{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:70px 0 25px}
-.section-title h2{font-size:21px;font-weight:700}.section-title span{color:#777;font:10px var(--mono);letter-spacing:2px}
+.section-title h2{font-size:21px;font-weight:700}
+.section-title span{color:#777;font:10px var(--mono);letter-spacing:2px}
 .about-panel{border:1px solid var(--line);padding:38px;display:grid;grid-template-columns:1.1fr .9fr;gap:45px;align-items:center}
 .about-panel h3{font-size:clamp(25px,4vw,38px);letter-spacing:-1.5px;margin-bottom:16px}
 .about-panel p,.feature p,.faq-answer{color:#888;font-size:14px;line-height:1.9}
 .about-mark{min-height:210px;display:grid;place-items:center;background:radial-gradient(circle at center,#303030,#111 48%,#080808 76%);border:1px solid var(--line)}
 .about-mark span{font-size:90px;font-weight:900;letter-spacing:-8px;color:#eee;text-shadow:0 0 55px #ffffff25}
 .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
-.feature{border:1px solid var(--line);padding:25px;min-height:175px;transition:border-color .25s,background .25s}.feature:hover{border-color:#666;background:#101010}
-.feature small{font:10px var(--mono);letter-spacing:2px;color:#777}.feature h3{font-size:17px;margin:18px 0 9px}.feature p{font-size:13px}
+.feature{border:1px solid var(--line);padding:25px;min-height:175px;transition:border-color .25s,background .25s}
+.feature:hover{border-color:#666;background:#101010}
+.feature small{font:10px var(--mono);letter-spacing:2px;color:#777}
+.feature h3{font-size:17px;margin:18px 0 9px}
+.feature p{font-size:13px}
 .faq-list{border-top:1px solid var(--line)}
 .faq-item{border-bottom:1px solid var(--line)}
 .faq-question{width:100%;padding:22px 0;background:none;border:0;color:var(--white);display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;font:600 15px var(--sans);cursor:pointer}
-.faq-question span:last-child{font:16px var(--mono);color:#888;transition:transform .2s}.faq-answer{display:none;padding:0 35px 22px 0;max-width:850px}.faq-item.open .faq-answer{display:block}.faq-item.open .faq-question span:last-child{transform:rotate(45deg);color:white}
+.faq-question span:last-child{font:16px var(--mono);color:#888;transition:transform .2s}
+.faq-answer{display:none;padding:0 35px 22px 0;max-width:850px}
+.faq-item.open .faq-answer{display:block}
+.faq-item.open .faq-question span:last-child{transform:rotate(45deg);color:white}
 .report-wrap{border:1px solid var(--line);padding:35px;display:grid;grid-template-columns:.8fr 1.2fr;gap:45px}
-.report-copy h3{font-size:29px;letter-spacing:-1px;margin-bottom:14px}.report-copy p{font-size:14px;color:#888;line-height:1.9}.report-note{margin-top:25px;color:#666!important;font:10px var(--mono)!important;letter-spacing:1px}
-form{display:grid;gap:17px}.field{display:grid;gap:9px}.field label{font:10px var(--mono);letter-spacing:2px;color:#888}
+.report-copy h3{font-size:29px;letter-spacing:-1px;margin-bottom:14px}
+.report-copy p{font-size:14px;color:#888;line-height:1.9}
+.report-note{margin-top:25px;color:#666!important;font:10px var(--mono)!important;letter-spacing:1px}
+form{display:grid;gap:17px}
+.field{display:grid;gap:9px}
+.field label{font:10px var(--mono);letter-spacing:2px;color:#888}
 input,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);border-radius:0;padding:14px;color:#f5f5f5;font:13px var(--sans);outline:none;transition:border-color .2s}
 input:focus,textarea:focus{border-color:#888}
 .select-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
@@ -61,204 +72,229 @@ input:focus,textarea:focus{border-color:#888}
 .select-option:hover,.select-option:focus{background:#171717;color:#fff;outline:none}
 .select-option[aria-selected="true"]{color:#fff;background:#151515}
 .select-option[aria-selected="true"]:after{content:"  ✓";float:right;color:#aaa}
-textarea{min-height:135px;resize:vertical;line-height:1.7}input::placeholder,textarea::placeholder{color:#555}
-.submit{justify-self:start;background:#f5f5f5;color:#080808;border:1px solid #f5f5f5;padding:15px 21px;font:900 10px var(--sans);letter-spacing:2px;cursor:pointer;transition:background .2s,color .2s}.submit:hover{background:transparent;color:white}.submit:disabled{opacity:.5;cursor:wait}
-.form-status{min-height:20px;color:#aaa;font:11px var(--mono);letter-spacing:.5px;line-height:1.6}.form-status.success{color:#d5d5d5}.form-status.error{color:#e1a0a0}
+textarea{min-height:135px;resize:vertical;line-height:1.7}
+input::placeholder,textarea::placeholder{color:#555}
+.submit{justify-self:start;background:#f5f5f5;color:#080808;border:1px solid #f5f5f5;padding:15px 21px;font:900 10px var(--sans);letter-spacing:2px;cursor:pointer;transition:background .2s,color .2s}
+.submit:hover{background:transparent;color:white}
+.submit:disabled{opacity:.5;cursor:wait}
+.form-status{min-height:20px;color:#aaa;font:11px var(--mono);letter-spacing:.5px;line-height:1.6}
+.form-status.success{color:#d5d5d5}
+.form-status.error{color:#e1a0a0}
 footer{border-top:1px solid var(--line);padding:25px 6%;display:flex;justify-content:space-between;gap:15px;color:#666;font:10px var(--mono);letter-spacing:1px}
-footer a{color:#aaa;text-decoration:none}footer a:hover{color:white}
-@media(max-width:760px){header{height:65px;padding:0 5%}.brand{font-size:18px}main{padding:42px 5% 75px}h1{letter-spacing:-3px}.about-panel,.report-wrap{grid-template-columns:1fr;gap:25px;padding:25px}.about-mark{min-height:160px}.about-mark span{font-size:72px}.feature-grid{grid-template-columns:1fr}.feature{min-height:0}.section-title{margin-top:55px}.section-title h2{font-size:19px}footer{padding:22px 5%;flex-direction:column}}
+footer a{color:#aaa;text-decoration:none}
+footer a:hover{color:white}
+@media(max-width:760px){
+header{height:65px;padding:0 5%}
+.brand{font-size:18px}
+main{padding:42px 5% 75px}
+h1{letter-spacing:-3px}
+.about-panel,.report-wrap{grid-template-columns:1fr;gap:25px;padding:25px}
+.about-mark{min-height:160px}
+.about-mark span{font-size:72px}
+.feature-grid{grid-template-columns:1fr}
+.feature{min-height:0}
+.section-title{margin-top:55px}
+.section-title h2{font-size:19px}
+footer{padding:22px 5%;flex-direction:column}
+}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="music.html">ECHORA</a>
-  <a class="back" href="music.html">← BACK TO MUSIC</a>
+<a class="brand" href="music.html">ECHORA</a>
+<a class="back" href="music.html">← BACK TO MUSIC</a>
 </header>
 <main>
-  <div class="eyebrow">ECHORA / ABOUT &amp; SUPPORT</div>
-  <h1>MORE THAN<br>MUSIC.</h1>
-  <p class="intro">A little guide to your ECHORA experience — what you can discover, how your music space works, and where to turn when something doesn't sound right.</p>
+<div class="eyebrow">ECHORA / ABOUT &amp; SUPPORT</div>
+<h1>MORE THAN<br>MUSIC.</h1>
+<p class="intro">A little guide to your ECHORA experience — what you can discover, how your music space works, and where to turn when something doesn't sound right.</p>
 
-  <div class="section-title"><h2>About ECHORA</h2><span>01 / THE EXPERIENCE</span></div>
-  <section class="about-panel">
-    <div>
-      <h3>Echo your world.</h3>
-      <p>ECHORA is a personal space to discover music and make every moment yours. Explore tracks, find sounds for different moods, and keep the music that matters close. Whether you arrive as a guest or sign in to your account, ECHORA is designed to keep the experience simple, focused and all about the sound.</p>
-    </div>
-    <div class="about-mark" aria-label="ECHORA logo artwork"><span>E</span></div>
-  </section>
+<div class="section-title"><h2>About ECHORA</h2><span>01 / THE EXPERIENCE</span></div>
+<section class="about-panel">
+<div>
+<h3>Echo your world.</h3>
+<p>ECHORA is a personal space to discover music and make every moment yours. Explore tracks, find sounds for different moods, and keep the music that matters close. Whether you arrive as a guest or sign in to your account, ECHORA is designed to keep the experience simple, focused and all about the sound.</p>
+</div>
+<div class="about-mark" aria-label="ECHORA logo artwork"><span>E</span></div>
+</section>
 
-  <div class="section-title"><h2>Your ECHORA space</h2><span>02 / FEATURES</span></div>
-  <section class="feature-grid">
-    <article class="feature"><small>01 / DISCOVER</small><h3>Explore the sound</h3><p>Browse ECHORA Music and explore tracks across different moods and moments.</p></article>
-    <article class="feature"><small>02 / YOUR ACCOUNT</small><h3>Listen your way</h3><p>Continue as a guest to listen to public tracks, or sign in with Google for your personal music space.</p></article>
-    <article class="feature"><small>03 / MY LIBRARY</small><h3>Your own collection</h3><p>Signed-in listeners can upload and manage personal music in their private library.</p></article>
-    <article class="feature"><small>04 / FAVOURITES</small><h3>Keep what you love</h3><p>Save tracks to favourites so you can return to the sounds you enjoy.</p></article>
-    <article class="feature"><small>05 / RECENT</small><h3>Pick up where you left off</h3><p>Find your recently played tracks and get back to listening.</p></article>
-    <article class="feature"><small>06 / REQUESTS</small><h3>Request a song</h3><p>Send a song request for the ECHORA collection. Requests can be reviewed by the owner.</p></article>
-  </section>
+<div class="section-title"><h2>Your ECHORA space</h2><span>02 / FEATURES</span></div>
+<section class="feature-grid">
+<article class="feature"><small>01 / DISCOVER</small><h3>Explore the sound</h3><p>Browse ECHORA Music and explore tracks across different moods and moments.</p></article>
+<article class="feature"><small>02 / YOUR ACCOUNT</small><h3>Listen your way</h3><p>Continue as a guest to listen to public tracks, or sign in with Google for your personal music space.</p></article>
+<article class="feature"><small>03 / MY LIBRARY</small><h3>Your own collection</h3><p>Signed-in listeners can upload and manage personal music in their private library.</p></article>
+<article class="feature"><small>04 / FAVOURITES</small><h3>Keep what you love</h3><p>Save tracks to favourites so you can return to the sounds you enjoy.</p></article>
+<article class="feature"><small>05 / RECENT</small><h3>Pick up where you left off</h3><p>Find your recently played tracks and get back to listening.</p></article>
+<article class="feature"><small>06 / REQUESTS</small><h3>Request a song</h3><p>Send a song request for the ECHORA collection. Requests can be reviewed by the owner.</p></article>
+</section>
 
-  <div class="section-title"><h2>Need a hand?</h2><span>03 / QUICK HELP</span></div>
-  <section class="faq-list">
-    <article class="faq-item"><button class="faq-question" type="button"><span>A song is not playing. What should I do?</span><span>＋</span></button><div class="faq-answer">Check that your device volume is on and that the audio is not muted. Try another track, then refresh ECHORA and play the song again. If you are using Bluetooth or earphones, check that your device is connected to the correct audio output.</div></article>
-    <article class="faq-item"><button class="faq-question" type="button"><span>A song is stuck loading or keeps stopping.</span><span>＋</span></button><div class="faq-answer">Check your internet connection, wait a moment and try again. If it continues, refresh the page. You can also try opening ECHORA in an updated browser or switching between Wi-Fi and mobile data.</div></article>
-    <article class="faq-item"><button class="faq-question" type="button"><span>Google sign-in is not working.</span><span>＋</span></button><div class="faq-answer">Make sure your browser allows the Google sign-in window and that you have a working internet connection. Try again in your regular browser, allow pop-ups for the site if prompted, and check that you selected the intended Google account.</div></article>
-    <article class="faq-item"><button class="faq-question" type="button"><span>My uploaded song or library is not showing.</span><span>＋</span></button><div class="faq-answer">Confirm that you are signed in to the same Google account used for the upload. Refresh the page and check My Library. Personal uploads are available to your signed-in account; guest mode does not show your personal library.</div></article>
-    <article class="faq-item"><button class="faq-question" type="button"><span>My favourites or recently played list looks outdated.</span><span>＋</span></button><div class="faq-answer">Refresh ECHORA and check that you are signed in to the correct account. If the list still does not update, sign out and sign back in, then check again.</div></article>
-    <article class="faq-item"><button class="faq-question" type="button"><span>The website is not loading properly.</span><span>＋</span></button><div class="faq-answer">Check your connection, refresh the page, and make sure your browser is up to date. If the page still looks broken, try opening it in another browser. If the issue continues, send a report below and include what you were doing when it happened.</div></article>
-  </section>
+<div class="section-title"><h2>Need a hand?</h2><span>03 / QUICK HELP</span></div>
+<section class="faq-list">
+<article class="faq-item"><button class="faq-question" type="button"><span>A song is not playing. What should I do?</span><span>＋</span></button><div class="faq-answer">Check that your device volume is on and that the audio is not muted. Try another track, then refresh ECHORA and play the song again. If you are using Bluetooth or earphones, check that your device is connected to the correct audio output.</div></article>
+<article class="faq-item"><button class="faq-question" type="button"><span>A song is stuck loading or keeps stopping.</span><span>＋</span></button><div class="faq-answer">Check your internet connection, wait a moment and try again. If it continues, refresh the page. You can also try opening ECHORA in an updated browser or switching between Wi-Fi and mobile data.</div></article>
+<article class="faq-item"><button class="faq-question" type="button"><span>Google sign-in is not working.</span><span>＋</span></button><div class="faq-answer">Make sure your browser allows the Google sign-in window and that you have a working internet connection. Try again in your regular browser, allow pop-ups for the site if prompted, and check that you selected the intended Google account.</div></article>
+<article class="faq-item"><button class="faq-question" type="button"><span>My uploaded song or library is not showing.</span><span>＋</span></button><div class="faq-answer">Confirm that you are signed in to the same Google account used for the upload. Refresh the page and check My Library. Personal uploads are available to your signed-in account; guest mode does not show your personal library.</div></article>
+<article class="faq-item"><button class="faq-question" type="button"><span>My favourites or recently played list looks outdated.</span><span>＋</span></button><div class="faq-answer">Refresh ECHORA and check that you are signed in to the correct account. If the list still does not update, sign out and sign back in, then check again.</div></article>
+<article class="faq-item"><button class="faq-question" type="button"><span>The website is not loading properly.</span><span>＋</span></button><div class="faq-answer">Check your connection, refresh the page, and make sure your browser is up to date. If the page still looks broken, try opening it in another browser. If the issue continues, send a report below and include what you were doing when it happened.</div></article>
+</section>
 
-  <div class="section-title" id="report"><h2>Report a problem</h2><span>04 / LET US KNOW</span></div>
-  <section class="report-wrap">
-    <div class="report-copy">
-      <h3>Something not right?</h3>
-      <p>If you run into a bug or something doesn't work as expected, tell us about it. Describe what happened and where you noticed it. Your report will be sent privately to the ECHORA Owner Studio for review.</p>
-      <p class="report-note">PLEASE DON'T INCLUDE PASSWORDS OR PRIVATE ACCOUNT DETAILS.</p>
-    </div>
-    <form id="problemForm">
-      <div class="field"><label for="category">PROBLEM TYPE</label><select id="category" required><option value="" disabled selected>Choose a category</option><option>Music playback</option><option>Google login / account</option><option>My Library / uploads</option><option>Favourites / recently played</option><option>Song request</option><option>Website display / loading</option><option>Other</option></select></div>
-      <div class="field"><label for="page">WHERE DID IT HAPPEN?</label><select id="page"><option value="About & Help">About &amp; Help</option><option value="Music page">Music page</option><option value="My Library">My Library</option><option value="Owner Studio">Owner Studio</option><option value="Other / Not sure">Other / Not sure</option></select></div>
-      <div class="field"><label for="description">DESCRIBE THE PROBLEM</label><textarea id="description" minlength="10" maxlength="3000" placeholder="What happened? What did you expect to happen?" required></textarea></div>
-      <div class="field"><label for="contact">CONTACT EMAIL (OPTIONAL)</label><input id="contact" type="email" maxlength="254" placeholder="name@example.com" autocomplete="email"></div>
-      <button class="submit" id="submitButton" type="submit">SUBMIT REPORT ↗</button>
-      <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-    </form>
-  </section>
+<div class="section-title" id="report"><h2>Report a problem</h2><span>04 / LET US KNOW</span></div>
+<section class="report-wrap">
+<div class="report-copy">
+<h3>Something not right?</h3>
+<p>If you run into a bug or something doesn't work as expected, tell us about it. Describe what happened and where you noticed it. Your report will be sent privately to the ECHORA Owner Studio for review.</p>
+<p class="report-note">PLEASE DON'T INCLUDE PASSWORDS OR PRIVATE ACCOUNT DETAILS.</p>
+</div>
+<form id="problemForm">
+<div class="field"><label for="category">PROBLEM TYPE</label><select id="category" required><option value="" disabled selected>Choose a category</option><option>Music playback</option><option>Google login / account</option><option>My Library / uploads</option><option>Favourites / recently played</option><option>Song request</option><option>Website display / loading</option><option>Other</option></select></div>
+<div class="field"><label for="page">WHERE DID IT HAPPEN?</label><select id="page"><option value="About & Help">About &amp; Help</option><option value="Music page">Music page</option><option value="My Library">My Library</option><option value="Owner Studio">Owner Studio</option><option value="Other / Not sure">Other / Not sure</option></select></div>
+<div class="field"><label for="description">DESCRIBE THE PROBLEM</label><textarea id="description" minlength="10" maxlength="3000" placeholder="What happened? What did you expect to happen?" required></textarea></div>
+<div class="field"><label for="contact">CONTACT EMAIL (OPTIONAL)</label><input id="contact" type="email" maxlength="254" placeholder="name@example.com" autocomplete="email"></div>
+<button class="submit" id="submitButton" type="submit">SUBMIT REPORT ↗</button>
+<div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+</form>
+</section>
 </main>
 <footer><span>ECHORA © 2026 — CREATED BY SAMEER</span><a href="music.html">BACK TO ECHORA MUSIC ↗</a></footer>
+
 <script>
-const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://caqhlbidqqlksetyhnnm.supabase.co";
+const SUPABASE_KEY="sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-// ECHORA-styled dropdowns: avoid the browser/Android native white picker.
-document.querySelectorAll('select').forEach(select => {
-  select.classList.add('select-native');
-  const wrapper = document.createElement('div');
-  wrapper.className = 'custom-select';
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'select-trigger';
-  trigger.setAttribute('aria-haspopup', 'listbox');
-  trigger.setAttribute('aria-expanded', 'false');
-  const menu = document.createElement('div');
-  menu.className = 'select-menu';
-  menu.setAttribute('role', 'listbox');
+// ECHORA-styled dropdowns
+document.querySelectorAll('select').forEach(select=>{
+select.classList.add('select-native');
+const wrapper=document.createElement('div');
+wrapper.className='custom-select';
+const trigger=document.createElement('button');
+trigger.type='button';
+trigger.className='select-trigger';
+trigger.setAttribute('aria-haspopup','listbox');
+trigger.setAttribute('aria-expanded','false');
+const menu=document.createElement('div');
+menu.className='select-menu';
+menu.setAttribute('role','listbox');
 
-  const refresh = () => {
-    const selected = select.options[select.selectedIndex];
-    trigger.textContent = selected ? selected.textContent : 'Choose an option';
-    trigger.classList.toggle('placeholder', !select.value);
-    [...menu.children].forEach((item, index) => {
-      item.setAttribute('aria-selected', String(select.options[index].value === select.value));
-    });
-  };
+const refresh=()=>{
+const selected=select.options[select.selectedIndex];
+trigger.textContent=selected?selected.textContent:'Choose an option';
+trigger.classList.toggle('placeholder',!select.value);
+[...menu.children].forEach((item,index)=>{
+item.setAttribute('aria-selected',String(select.options[index].value===select.value));
+});
+};
 
-  [...select.options].forEach(option => {
-    if (option.disabled) return;
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'select-option';
-    item.textContent = option.textContent;
-    item.setAttribute('role', 'option');
-    item.addEventListener('click', () => {
-      select.value = option.value;
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      refresh();
-      wrapper.classList.remove('open');
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.focus();
-    });
-    menu.appendChild(item);
-  });
-
-  trigger.addEventListener('click', () => {
-    const willOpen = !wrapper.classList.contains('open');
-    document.querySelectorAll('.custom-select.open').forEach(open => {
-      open.classList.remove('open');
-      open.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
-    });
-    wrapper.classList.toggle('open', willOpen);
-    wrapper.classList.remove('opens-up');
-    if (willOpen) {
-      const rect = trigger.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const spaceAbove = rect.top;
-      if (spaceBelow < 285 && spaceAbove > spaceBelow) wrapper.classList.add('opens-up');
-    }
-    trigger.setAttribute('aria-expanded', String(willOpen));
-  });
-  select.addEventListener('change', refresh);
-  wrapper.append(trigger, menu);
-  select.insertAdjacentElement('afterend', wrapper);
-  refresh();
+[...select.options].forEach(option=>{
+if(option.disabled)return;
+const item=document.createElement('button');
+item.type='button';
+item.className='select-option';
+item.textContent=option.textContent;
+item.setAttribute('role','option');
+item.addEventListener('click',()=>{
+select.value=option.value;
+select.dispatchEvent(new Event('change',{bubbles:true}));
+refresh();
+wrapper.classList.remove('open');
+trigger.setAttribute('aria-expanded','false');
+trigger.focus();
+});
+menu.appendChild(item);
 });
 
-document.addEventListener('click', event => {
-  if (!event.target.closest('.custom-select')) {
-    document.querySelectorAll('.custom-select.open').forEach(wrapper => {
-      wrapper.classList.remove('open');
-      wrapper.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
-    });
-  }
+trigger.addEventListener('click',()=>{
+const willOpen=!wrapper.classList.contains('open');
+document.querySelectorAll('.custom-select.open').forEach(open=>{
+open.classList.remove('open');
+open.querySelector('.select-trigger').setAttribute('aria-expanded','false');
 });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    document.querySelectorAll('.custom-select.open').forEach(wrapper => {
-      wrapper.classList.remove('open');
-      wrapper.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
-      wrapper.querySelector('.select-trigger').focus();
-    });
-  }
+wrapper.classList.toggle('open',willOpen);
+wrapper.classList.remove('opens-up');
+if(willOpen){
+const rect=trigger.getBoundingClientRect();
+const spaceBelow=window.innerHeight-rect.bottom;
+const spaceAbove=rect.top;
+if(spaceBelow<285&&spaceAbove>spaceBelow)wrapper.classList.add('opens-up');
+}
+trigger.setAttribute('aria-expanded',String(willOpen));
 });
-
-document.querySelectorAll('.faq-question').forEach(button => {
-  button.addEventListener('click', () => {
-    const item = button.closest('.faq-item');
-    item.classList.toggle('open');
-  });
+select.addEventListener('change',refresh);
+wrapper.append(trigger,menu);
+select.insertAdjacentElement('afterend',wrapper);
+refresh();
 });
 
-const form = document.getElementById('problemForm');
-const submitButton = document.getElementById('submitButton');
-const statusBox = document.getElementById('formStatus');
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  const category = document.getElementById('category').value.trim();
-  const page = document.getElementById('page').value;
-  const description = document.getElementById('description').value.trim();
-  const contactEmail = document.getElementById('contact').value.trim();
-  if (!category || description.length < 10) {
-    statusBox.className = 'form-status error';
-    statusBox.textContent = 'Please choose a problem type and describe the issue in at least 10 characters.';
-    return;
-  }
-  submitButton.disabled = true;
-  submitButton.textContent = 'SENDING REPORT...';
-  statusBox.className = 'form-status';
-  statusBox.textContent = 'Sending your report to ECHORA...';
-  try {
-    const { data: { user } } = await db.auth.getUser();
-    const report = {
-      user_id: user ? user.id : null,
-      contact_email: contactEmail || null,
-      category,
-      page,
-      description
-    };
-    const { error } = await db.from('echora_problem_reports').insert(report);
-    if (error) throw error;
-    statusBox.className = 'form-status success';
-    statusBox.textContent = 'Your report has been submitted. Thank you for helping us improve ECHORA.';
-    form.reset();
-  } catch (error) {
-    console.error('ECHORA problem report error:', error);
-    statusBox.className = 'form-status error';
-    statusBox.textContent = 'We could not submit your report right now. Please check your connection and try again.';
-  } finally {
-    submitButton.disabled = false;
-    submitButton.textContent = 'SUBMIT REPORT ↗';
-  }
+document.addEventListener('click',event=>{
+if(!event.target.closest('.custom-select')){
+document.querySelectorAll('.custom-select.open').forEach(wrapper=>{
+wrapper.classList.remove('open');
+wrapper.querySelector('.select-trigger').setAttribute('aria-expanded','false');
+});
+}
+});
+
+document.addEventListener('keydown',event=>{
+if(event.key==='Escape'){
+document.querySelectorAll('.custom-select.open').forEach(wrapper=>{
+wrapper.classList.remove('open');
+wrapper.querySelector('.select-trigger').setAttribute('aria-expanded','false');
+wrapper.querySelector('.select-trigger').focus();
+});
+}
+});
+
+document.querySelectorAll('.faq-question').forEach(button=>{
+button.addEventListener('click',()=>{
+const item=button.closest('.faq-item');
+item.classList.toggle('open');
+});
+});
+
+const form=document.getElementById('problemForm');
+const submitButton=document.getElementById('submitButton');
+const statusBox=document.getElementById('formStatus');
+
+form.addEventListener('submit',async event=>{
+event.preventDefault();
+const category=document.getElementById('category').value.trim();
+const page=document.getElementById('page').value;
+const description=document.getElementById('description').value.trim();
+const contactEmail=document.getElementById('contact').value.trim();
+
+if(!category||description.length<10){
+statusBox.className='form-status error';
+statusBox.textContent='Please choose a problem type and describe the issue in at least 10 characters.';
+return;
+}
+
+submitButton.disabled=true;
+submitButton.textContent='SENDING REPORT...';
+statusBox.className='form-status';
+statusBox.textContent='Sending your report to ECHORA...';
+
+try{
+const {data:{user}}=await db.auth.getUser();
+const report={
+user_id:user?user.id:null,
+contact_email:contactEmail||null,
+category,
+page,
+description
+};
+const {error}=await db.from('echora_problem_reports').insert(report);
+if(error)throw error;
+statusBox.className='form-status success';
+statusBox.textContent='Your report has been submitted. Thank you for helping us improve ECHORA.';
+form.reset();
+}catch(error){
+console.error('ECHORA problem report error:',error);
+statusBox.className='form-status error';
+statusBox.textContent='We could not submit your report right now. Please check your connection and try again.';
+}finally{
+submitButton.disabled=false;
+submitButton.textContent='SUBMIT REPORT ↗';
+}
 });
 </script>
 </body>
