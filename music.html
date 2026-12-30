@@ -1612,54 +1612,63 @@ function renderSongs(){
   renderCollections();
 }
 
-/* PLAY SONG — resolve Supabase storage paths for both public and personal tracks */
+/* PLAY SONG — resolve Supabase paths and retry one temporary loading failure */
 async function playSong(index){
   if(index<0||index>=songs.length)return;
 
   const requestId=++playbackRequestId;
   currentIndex=index;
   const song=songs[currentIndex];
-
   document.getElementById("songTitle").textContent=song.title;
   document.getElementById("songArtist").textContent=song.artist;
   document.getElementById("playerStatus").textContent="LOADING...";
+  playbackPreparing=true;
+  audio.pause();
 
   try{
-    let playableURL=song.src||"";
+    let lastError=null;
+    for(let attempt=0;attempt<2;attempt++){
+      if(requestId!==playbackRequestId)return;
+      try{
+        let playableURL=song.src||"";
+        if(song.type==="cloud"||song.type==="hosted"){
+          const storagePath=song.storagePath||song.src;
+          if(!storagePath)throw new Error("This song has no audio storage path.");
+          if(/^https?:\/\//i.test(storagePath)){
+            playableURL=storagePath;
+          }else{
+            const {data,error}=await supabaseClient.storage
+              .from("echora-music")
+              .createSignedUrl(storagePath,3600);
+            if(error)throw error;
+            if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
+            playableURL=data.signedUrl;
+          }
+        }
+        if(requestId!==playbackRequestId)return;
+        if(!playableURL)throw new Error("No playable audio URL was found.");
 
-    if(song.type==="cloud"||song.type==="hosted"){
-      const storagePath=song.storagePath||song.src;
-      if(!storagePath)throw new Error("This song has no audio storage path.");
-
-      if(/^https?:\/\//i.test(storagePath)){
-        playableURL=storagePath;
-      }else{
-        const {data,error}=await supabaseClient.storage
-          .from("echora-music")
-          .createSignedUrl(storagePath,3600);
-        if(error)throw error;
-        if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
-        playableURL=data.signedUrl;
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        audio.src=playableURL;
+        audio.load();
+        await audio.play();
+        if(requestId!==playbackRequestId){audio.pause();return;}
+        lastError=null;
+        break;
+      }catch(error){
+        lastError=error;
+        if(requestId!==playbackRequestId)return;
+        audio.pause();
+        if(attempt===0){
+          document.getElementById("playerStatus").textContent="RETRYING AUDIO...";
+          await new Promise(resolve=>setTimeout(resolve,800));
+        }
       }
     }
-
+    if(lastError)throw lastError;
     if(requestId!==playbackRequestId)return;
-    if(!playableURL)throw new Error("No playable audio URL was found.");
-
-    playbackPreparing=true;
-    audio.pause();
-    audio.src=playableURL;
-    audio.load();
-
-    await waitForAudioReady(audio,20000);
-    if(requestId!==playbackRequestId)return;
-
-    await audio.play();
-    if(requestId!==playbackRequestId){
-      audio.pause();
-      return;
-    }
-
     playbackPreparing=false;
     setPlayIcon(true);
     document.getElementById("playerStatus").textContent="NOW PLAYING";
@@ -1676,7 +1685,6 @@ async function playSong(index){
     console.error("ECHORA playback error:",error);
     showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
   }
-
   renderSongs();
 }
 
@@ -2106,53 +2114,6 @@ function closeUploadModal(){
   document.getElementById("uploadModal").classList.remove("open");
 }
 
-function waitForAudioReady(mediaElement,timeoutMs=20000){
-  return new Promise((resolve,reject)=>{
-    if(mediaElement.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA){
-      resolve();
-      return;
-    }
-
-    let settled=false;
-    const cleanup=()=>{
-      clearTimeout(timer);
-      mediaElement.removeEventListener("canplay",onReady);
-      mediaElement.removeEventListener("error",onError);
-    };
-    const finish=(callback,value)=>{
-      if(settled)return;
-      settled=true;
-      cleanup();
-      callback(value);
-    };
-    const onReady=()=>finish(resolve);
-    const onError=()=>finish(reject,new Error("The audio file could not be loaded. Please try again."));
-    const timer=setTimeout(()=>finish(reject,new Error("The audio is taking too long to become ready. Please try again.")),timeoutMs);
-
-    mediaElement.addEventListener("canplay",onReady,{once:true});
-    mediaElement.addEventListener("error",onError,{once:true});
-    mediaElement.load();
-  });
-}
-
-async function verifyUploadedAudio(storagePath){
-  const {data,error}=await supabaseClient.storage
-    .from("echora-music")
-    .createSignedUrl(storagePath,3600);
-
-  if(error)throw error;
-  if(!data?.signedUrl)throw new Error("The uploaded audio URL could not be prepared.");
-
-  const testAudio=new Audio();
-  testAudio.preload="auto";
-  testAudio.src=data.signedUrl;
-  await waitForAudioReady(testAudio,30000);
-  testAudio.pause();
-  testAudio.removeAttribute("src");
-  testAudio.load();
-  return true;
-}
-
 async function uploadCloudSong(event){
   event.preventDefault();
   if(uploadInProgress)return;
@@ -2188,8 +2149,7 @@ async function uploadCloudSong(event){
     if(storageError)throw storageError;
     fileUploaded=true;
 
-    setUploadMessage("Upload complete. Checking that your song is ready to play...");
-    await verifyUploadedAudio(storagePath);
+    setUploadMessage("Upload complete. Saving your song to your library...");
 
     const {error:databaseError}=await supabaseClient
       .from("echora_songs")
