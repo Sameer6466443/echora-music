@@ -223,34 +223,44 @@ header{
 
 .description strong{color:white}
 
+/* CALL-TO-ACTION LAYOUT */
 .action-area{
   display:flex;
-  align-items:center;
-  gap:18px;
-  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:24px;
 }
 
-.enter-button{
+.cta-stack{
   width:255px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.enter-button,
+#echora-install-button{
+  width:100%;
   min-height:68px;
-  background:white;
-  color:#080808;
   padding:0 22px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   text-decoration:none;
-  font-size:14px;
-  font-weight:900;
+  background:#f5f5f5;
+  color:#080808;
+  border:1px solid #f5f5f5;
+  border-radius:0;
+  font:900 14px var(--sans);
   letter-spacing:1.5px;
-  transition:background .3s,color .3s,transform .3s,outline-color .3s;
+  cursor:pointer;
+  transition:background .25s,color .25s,transform .25s;
 }
 
-.enter-button:hover{
+.enter-button:hover,
+#echora-install-button:hover{
   background:transparent;
-  color:white;
-  outline:1px solid white;
-  transform:translateY(-3px);
+  color:#f5f5f5;
 }
 
 .enter-button .arrow{
@@ -262,36 +272,9 @@ header{
   transform:translate(5px,-5px);
 }
 
-.headphone-note{
-  color:#888;
-  font:10px/2 var(--mono);
-  letter-spacing:1px;
-}
-
-/* ECHORA INSTALL OPTION */
-#echora-install-button{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:44px;
-  padding:10px 0;
-  background:transparent;
-  color:#999;
-  border:0;
-  font:500 10px var(--mono);
-  letter-spacing:1px;
-  cursor:pointer;
-  transition:color .25s ease;
-}
-
-#echora-install-button:hover{
-  color:#fff;
-}
-
 #echora-install-button svg{
-  width:16px;
-  height:16px;
+  width:23px;
+  height:23px;
   flex-shrink:0;
 }
 
@@ -299,17 +282,26 @@ header{
   display:none!important;
 }
 
+.enter-button:focus-visible,
 #echora-install-button:focus-visible,
 #echora-message-close:focus-visible{
-  outline:2px solid #fff;
-  outline-offset:5px;
+  outline:2px solid #aaa;
+  outline-offset:4px;
 }
 
-/* SMALL INSTALL STATUS MESSAGE */
+.headphone-note{
+  color:#888;
+  font:10px/2 var(--mono);
+  letter-spacing:1px;
+  padding-bottom:5px;
+  flex-shrink:0;
+}
+
+/* INSTALL STATUS */
 #echora-install-message{
   display:none;
   width:min(340px,100%);
-  margin-top:12px;
+  margin-top:14px;
   padding:16px;
   background:#151515;
   color:#f5f5f5;
@@ -340,7 +332,7 @@ header{
 
 #echora-message-close{
   margin-top:12px;
-  padding:8px 12px;
+  padding:9px 13px;
   background:transparent;
   color:white;
   border:1px solid #555;
@@ -452,27 +444,37 @@ footer strong{
   }
 
   .action-area{
-    margin-top:24px;
-    gap:15px;
+    margin-top:28px;
+    align-items:flex-end;
+    gap:12px;
   }
 
-  .enter-button{
-    width:220px;
-    min-height:60px;
-    font-size:12px;
-    padding:0 17px;
+  .cta-stack{
+    width:min(255px,100%);
+    gap:10px;
   }
 
-  .enter-button .arrow{font-size:26px}
-
+  .enter-button,
   #echora-install-button{
-    min-height:42px;
-    font-size:10px;
+    min-height:62px;
+    padding:0 16px;
+    font-size:12px;
+  }
+
+  .enter-button .arrow{
+    font-size:26px;
+  }
+
+  #echora-install-button svg{
+    width:21px;
+    height:21px;
   }
 
   .headphone-note{
-    width:100%;
     font-size:8px;
+    line-height:2;
+    position:relative;
+    z-index:2;
   }
 
   .orbital-art{
@@ -500,11 +502,42 @@ footer strong{
   }
 }
 
-@media(max-width:370px){
-  .hero-title{font-size:68px}
-  .enter-button{width:195px}
-  .headphone-note{font-size:7px}
-  footer{font-size:7px}
+@media(max-width:400px){
+  .hero-title{
+    font-size:clamp(64px,17vw,90px);
+  }
+
+  .cta-stack{
+    width:min(225px,100%);
+  }
+
+  .enter-button,
+  #echora-install-button{
+    min-height:58px;
+    padding:0 13px;
+    font-size:11px;
+  }
+
+  .headphone-note{
+    font-size:7px;
+    letter-spacing:.5px;
+  }
+
+  footer{
+    font-size:7px;
+    letter-spacing:.6px;
+  }
+}
+
+@media(max-width:340px){
+  .action-area{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .headphone-note br{
+    display:none;
+  }
 }
 </style>
 </head>
@@ -556,23 +589,29 @@ footer strong{
       </p>
 
       <div>
+
         <div class="action-area">
 
-          <a href="music.html" class="enter-button">
-            <span>ENTER ECHORA</span>
-            <span class="arrow">↗</span>
-          </a>
+          <div class="cta-stack">
 
-          <button id="echora-install-button" type="button" hidden>
-            <svg viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.7"
-                 stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5"/>
-              <path d="M5 17v3h14v-3"/>
-            </svg>
-            INSTALL APP
-          </button>
+            <a href="music.html" class="enter-button">
+              <span>ENTER ECHORA</span>
+              <span class="arrow">↗</span>
+            </a>
+
+            <button id="echora-install-button" type="button" hidden>
+              <span>INSTALL ECHORA</span>
+              <svg viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M12 3v12"/>
+                <path d="m7 10 5 5 5-5"/>
+                <path d="M5 17v3h14v-3"/>
+              </svg>
+            </button>
+
+          </div>
 
           <div class="headphone-note">
             HEADPHONES ON.<br>
@@ -590,6 +629,7 @@ footer strong{
             CLOSE
           </button>
         </div>
+
       </div>
 
     </div>
@@ -676,17 +716,11 @@ if("serviceWorker" in navigator){
   }
 
   function updateButton(){
-    if(isInstalled()){
-      button.hidden = true;
-      return;
-    }
-
-    button.hidden = false;
+    button.hidden = isInstalled();
   }
 
   updateButton();
 
-  /* Capture the browser's native installation event. */
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     deferredPrompt = event;
@@ -709,9 +743,11 @@ if("serviceWorker" in navigator){
         const choice = await promptEvent.userChoice;
 
         if(choice.outcome === "accepted"){
+          hideMessage();
+        }else{
           showMessage(
-            "INSTALLING ECHORA",
-            "Follow the browser's confirmation to finish adding ECHORA to your home screen."
+            "ECHORA",
+            "No problem. You can install ECHORA whenever you're ready."
           );
         }
       }catch(error){
@@ -719,32 +755,16 @@ if("serviceWorker" in navigator){
 
         showMessage(
           "INSTALL UNAVAILABLE",
-          "ECHORA couldn't open the installation prompt. Please try again later."
+          "The installation prompt couldn't be opened right now. Please try again later."
         );
       }
 
       return;
     }
 
-    if("getInstalledRelatedApps" in navigator){
-      try{
-        const apps = await navigator.getInstalledRelatedApps();
-
-        if(apps.length > 0){
-          showMessage(
-            "ECHORA IS AVAILABLE",
-            "ECHORA may already be installed on this device."
-          );
-          return;
-        }
-      }catch(error){
-        console.log("Installed-app check unavailable.");
-      }
-    }
-
     showMessage(
       "INSTALL NOT AVAILABLE YET",
-      "Your browser hasn't made the automatic install option available yet. Make sure ECHORA is hosted over HTTPS and its manifest, icons, and service worker are working correctly."
+      "Your browser hasn't made the automatic installation prompt available yet. Make sure ECHORA's manifest, icons, and service worker are working correctly."
     );
   });
 
@@ -756,9 +776,14 @@ if("serviceWorker" in navigator){
     deferredPrompt = null;
   });
 
-  /* Update when the display mode changes. */
-  window.matchMedia("(display-mode: standalone)")
-    .addEventListener?.("change", updateButton);
+  const standaloneQuery =
+    window.matchMedia("(display-mode: standalone)");
+
+  if(standaloneQuery.addEventListener){
+    standaloneQuery.addEventListener("change", updateButton);
+  }else if(standaloneQuery.addListener){
+    standaloneQuery.addListener(updateButton);
+  }
 })();
 </script>
 
