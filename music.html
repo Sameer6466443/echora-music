@@ -1371,11 +1371,44 @@ return [];
 }
 }
 
-let favoriteIds=loadSavedData("echora_favorites");
+// Favourites are isolated by signed-in account. Guest favourites live only
+// in the current browser tab session and are cleared when guest mode is exited.
+let favoriteIds=[];
 let recentlyPlayedIds=loadSavedData("echora_recently_played");
 
+function getFavoritesStorageKey(){
+  return currentUser?.id ? "echora_favorites_user_"+currentUser.id : null;
+}
+
+function loadFavoritesForCurrentContext(){
+  if(currentUser?.id && !guestMode){
+    favoriteIds=loadSavedData(getFavoritesStorageKey());
+  }else if(guestMode){
+    favoriteIds=loadSessionSavedData("echora_guest_favorites");
+  }else{
+    favoriteIds=[];
+  }
+}
+
+function loadSessionSavedData(key){
+  try{
+    const data=JSON.parse(sessionStorage.getItem(key)||"[]");
+    return Array.isArray(data)?data:[];
+  }catch(error){
+    return [];
+  }
+}
+
 function saveFavorites(){
-localStorage.setItem("echora_favorites",JSON.stringify(favoriteIds));
+  try{
+    if(currentUser?.id && !guestMode){
+      localStorage.setItem(getFavoritesStorageKey(),JSON.stringify(favoriteIds));
+    }else if(guestMode){
+      sessionStorage.setItem("echora_guest_favorites",JSON.stringify(favoriteIds));
+    }
+  }catch(error){
+    console.warn("ECHORA favourites could not be saved.",error);
+  }
 }
 
 function saveRecentlyPlayed(){
@@ -1504,16 +1537,7 @@ if(song.type==="cloud"){
 }
 
 row.addEventListener("click",()=>{
-  if(songIndex===-1)return;
-
-  // If this song is already selected, toggle play/pause.
-  if(songIndex===currentIndex){
-    togglePlay();
-    return;
-  }
-
-  // Otherwise start the selected song.
-  playSong(songIndex);
+if(songIndex!==-1)playSong(songIndex);
 });
 
 return row;
@@ -1927,6 +1951,7 @@ function showSignedOut(){
   updateOwnerStudioVisibility();
   sessionStorage.removeItem("echora_guest_mode");
   currentUser=null;
+  loadFavoritesForCurrentContext();
   document.body.classList.add("auth-locked");
   document.getElementById("signedOutView").hidden=false;
   document.getElementById("signedInView").hidden=true;
@@ -1940,6 +1965,7 @@ function showGuestMode(){
   updateOwnerStudioVisibility();
   sessionStorage.setItem("echora_guest_mode","true");
   currentUser=null;
+  loadFavoritesForCurrentContext();
   document.body.classList.remove("auth-locked");
   document.getElementById("signedOutView").hidden=true;
   document.getElementById("signedInView").hidden=false;
@@ -1957,6 +1983,7 @@ function showSignedIn(user){
   currentUser=user;
   updateOwnerStudioVisibility();
   guestMode=false;
+  loadFavoritesForCurrentContext();
   document.body.classList.remove("auth-locked");
   document.getElementById("signedOutView").hidden=true;
   document.getElementById("signedInView").hidden=false;
@@ -2069,6 +2096,8 @@ function closeGuestConfirmation(){
 
 async function continueAsGuest(){
   closeGuestConfirmation();
+  sessionStorage.removeItem("echora_guest_favorites");
+  favoriteIds=[];
   if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
     audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
     document.getElementById("songTitle").textContent="Choose a song";
@@ -2077,14 +2106,18 @@ async function continueAsGuest(){
   const {error}=await supabaseClient.auth.signOut();
   if(error){setAccountMessage("Could not clear the previous account session. Please try again.");return;}
   showGuestMode();
+  renderSongs();
   await loadCloudSongs();
 }
 
 async function signOut(){
   if(guestMode){
+    sessionStorage.removeItem("echora_guest_favorites");
+    favoriteIds=[];
     guestMode=false;
     sessionStorage.removeItem("echora_guest_mode");
     showSignedOut();
+    renderSongs();
     await loadCloudSongs();
     setAccountMessage("Guest mode ended. Sign in with Google to access your personal library.");
     return;
