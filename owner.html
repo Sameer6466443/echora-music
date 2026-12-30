@@ -313,6 +313,54 @@ button.danger:hover{
  letter-spacing:.5px;
 }
 
+
+/* STORAGE OVERVIEW */
+.overview-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+ margin-top:22px;
+}
+.overview-card{
+ border:1px solid var(--line);
+ background:rgba(255,255,255,.015);
+ padding:22px;
+ min-width:0;
+}
+.overview-label{
+ color:#888;
+ font:10px var(--mono);
+ letter-spacing:1.3px;
+ line-height:1.6;
+}
+.overview-value{
+ color:#f5f5f5;
+ font-size:clamp(25px,5vw,38px);
+ font-weight:800;
+ letter-spacing:-1.5px;
+ margin-top:13px;
+ overflow-wrap:anywhere;
+}
+.overview-note{
+ color:#777;
+ font:10px var(--mono);
+ line-height:1.7;
+ margin-top:9px;
+}
+.usage-track{
+ height:4px;
+ background:#292929;
+ margin-top:18px;
+ overflow:hidden;
+}
+.usage-fill{
+ height:100%;
+ width:0;
+ background:#f5f5f5;
+ transition:width .3s ease;
+}
+@media(max-width:600px){.overview-grid{grid-template-columns:1fr}.overview-card{padding:19px}}
+
 /* EDIT MODAL */
 
 .modal-backdrop{
@@ -496,6 +544,29 @@ footer{
  <!-- DASHBOARD -->
 
  <section id="dashboard" class="hidden">
+
+  <!-- STORAGE OVERVIEW -->
+
+  <div class="section">
+   <div class="eyebrow">00 / ECHORA OVERVIEW</div>
+   <h2>Your storage &amp; public library.</h2>
+   <p class="section-description">Monitor personal-upload storage in Supabase and the number of public songs hosted on GitHub.</p>
+
+   <div class="overview-grid">
+    <div class="overview-card">
+     <div class="overview-label">PERSONAL MUSIC STORAGE / SUPABASE</div>
+     <div class="overview-value" id="storageUsed">CHECKING...</div>
+     <div class="overview-note" id="storageNote">Reading the echora-music bucket...</div>
+     <div class="usage-track"><div class="usage-fill" id="storageFill"></div></div>
+    </div>
+    <div class="overview-card">
+     <div class="overview-label">PUBLIC SONGS / GITHUB</div>
+     <div class="overview-value" id="githubSongCount">—</div>
+     <div class="overview-note" id="githubSongNote">Loading published song count...</div>
+    </div>
+   </div>
+   <button class="secondary full" id="refreshOverviewBtn" type="button">↻ REFRESH OVERVIEW</button>
+  </div>
 
   <!-- UPLOAD -->
 
@@ -749,6 +820,7 @@ function showDashboard(user){
   message(loginStatus,"");
   loadSongs();
   loadProblemReports();
+  loadStorageUsage();
  }else if(user){
   message(loginStatus,"This account does not have owner access.",true);
  }
@@ -1000,6 +1072,83 @@ $("uploadForm").addEventListener("submit",async function(event){
 });
 
 /* =========================================
+   STORAGE + PUBLIC SONG OVERVIEW
+========================================= */
+
+const PERSONAL_MUSIC_BUCKET = "echora-music";
+const STORAGE_PLAN_BYTES = 1024 * 1024 * 1024;
+
+function formatBytes(bytes){
+ if(!Number.isFinite(bytes) || bytes < 0)return "—";
+ if(bytes < 1024)return bytes + " B";
+ if(bytes < 1024*1024)return (bytes/1024).toFixed(1) + " KB";
+ if(bytes < 1024*1024*1024)return (bytes/(1024*1024)).toFixed(1) + " MB";
+ return (bytes/(1024*1024*1024)).toFixed(2) + " GB";
+}
+
+async function listAllBucketFiles(path=""){
+ const files=[];
+ let offset=0;
+ const pageSize=1000;
+ while(true){
+  const {data,error}=await db.storage.from(PERSONAL_MUSIC_BUCKET).list(path,{
+   limit:pageSize,
+   offset,
+   sortBy:{column:"name",order:"asc"}
+  });
+  if(error)throw error;
+  const entries=data || [];
+  for(const entry of entries){
+   // Storage folders have no id/metadata; actual uploaded objects have metadata.
+   if(entry.id || entry.metadata){
+    files.push(entry);
+   }else{
+    const childPath=path ? path + "/" + entry.name : entry.name;
+    const nested=await listAllBucketFiles(childPath);
+    files.push(...nested);
+   }
+  }
+  if(entries.length < pageSize)break;
+  offset += pageSize;
+ }
+ return files;
+}
+
+async function loadStorageUsage(){
+ const usedEl=$("storageUsed");
+ const noteEl=$("storageNote");
+ const fillEl=$("storageFill");
+ if(!usedEl)return;
+ usedEl.textContent="CHECKING...";
+ noteEl.textContent="Reading the echora-music bucket...";
+ fillEl.style.width="0%";
+ try{
+  const files=await listAllBucketFiles("");
+  const used=files.reduce((total,file)=>{
+   const size=Number(file.metadata?.size ?? file.metadata?.['size'] ?? 0);
+   return total + (Number.isFinite(size) ? size : 0);
+  },0);
+  const percent=Math.min(100,(used/STORAGE_PLAN_BYTES)*100);
+  usedEl.textContent=formatBytes(used);
+  noteEl.textContent=formatBytes(used) + " used · of 1 GB plan reference · " + files.length + " files";
+  fillEl.style.width=percent.toFixed(2)+"%";
+  fillEl.setAttribute("aria-label",percent.toFixed(1)+" percent of 1 GB");
+ }catch(error){
+  console.error("ECHORA storage overview:",error);
+  usedEl.textContent="UNAVAILABLE";
+  noteEl.textContent="Storage listing is blocked by current bucket permissions. Usage could not be verified.";
+ }
+}
+
+function updatePublicSongCount(count){
+ const countEl=$("githubSongCount");
+ const noteEl=$("githubSongNote");
+ if(!countEl)return;
+ countEl.textContent=String(count);
+ noteEl.textContent=count === 1 ? "1 song in the public ECHORA collection" : count + " songs in the public ECHORA collection";
+}
+
+/* =========================================
    LOAD PUBLISHED SONGS
 ========================================= */
 
@@ -1021,6 +1170,7 @@ async function loadSongs(){
 
   if(error)throw error;
 
+  updatePublicSongCount((data || []).length);
   songList.innerHTML = "";
 
   if(!data || data.length === 0){
@@ -1545,6 +1695,10 @@ $("refreshReportsBtn").addEventListener("click",loadProblemReports);
 ========================================= */
 
 $("refreshBtn").addEventListener("click",loadSongs);
+$("refreshOverviewBtn").addEventListener("click",()=>{
+ loadStorageUsage();
+ loadSongs();
+});
 
 $("logoutBtn").addEventListener("click",async()=>{
 
