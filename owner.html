@@ -536,6 +536,56 @@ footer{
 *::after {
   -webkit-tap-highlight-color: transparent;
 }
+
+
+/* ECHORA OWNER STUDIO — QUICK NAVIGATION */
+.owner-quick-nav{
+ position:sticky;top:0;z-index:900;display:flex;gap:8px;overflow-x:auto;
+ padding:12px max(5%,calc((100% - 1200px)/2));background:rgba(8,8,8,.94);
+ border-bottom:1px solid var(--line);backdrop-filter:blur(14px);scrollbar-width:thin;
+}
+.owner-quick-nav a{
+ flex:0 0 auto;padding:10px 12px;border:1px solid #333;color:#aaa;text-decoration:none;
+ font:10px var(--mono);letter-spacing:.8px;white-space:nowrap;transition:.2s;
+}
+.owner-quick-nav a:hover,.owner-quick-nav a:focus-visible{color:#080808;background:#f5f5f5;border-color:#f5f5f5;outline:none}
+.owner-quick-nav a:active{opacity:.75}
+#dashboard .section{scroll-margin-top:76px}
+#dashboard .section:first-child{margin-top:28px}
+
+/* ECHORA-THEMED CONFIRMATION / NOTICE DIALOG */
+.echora-dialog-backdrop{
+ position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+ padding:18px;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);
+}
+.echora-dialog-backdrop.hidden{display:none!important}
+.echora-dialog{
+ width:min(420px,100%);background:#0b0b0b;border:1px solid #454545;padding:25px;
+ box-shadow:0 20px 70px #000b;animation:echoraDialogIn .18s ease-out;
+}
+@keyframes echoraDialogIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.echora-dialog-kicker{font:10px var(--mono);letter-spacing:2px;color:#888;margin-bottom:13px}
+.echora-dialog h2{font-size:22px;line-height:1.2}
+.echora-dialog p{margin-top:12px;color:#aaa;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
+.echora-dialog-actions{display:flex;gap:10px;margin-top:24px}
+.echora-dialog-actions button{flex:1;min-height:44px}
+.echora-dialog-actions .dialog-cancel{background:transparent;color:#eee;border-color:#444}
+.echora-dialog-actions .dialog-danger{background:#f5f5f5;color:#080808}
+.echora-toast{
+ position:fixed;right:20px;bottom:20px;z-index:4000;width:min(390px,calc(100% - 40px));
+ padding:16px 18px;background:#101010;color:#f5f5f5;border:1px solid #444;
+ box-shadow:0 12px 40px #0009;font:12px/1.7 var(--mono);overflow-wrap:anywhere;
+}
+.echora-toast.error{border-color:#8d4444}
+.echora-toast[hidden]{display:none}
+@media(max-width:600px){
+ .owner-quick-nav{padding:10px 5%;gap:6px}
+ .owner-quick-nav a{padding:9px 10px;font-size:9px}
+ .echora-dialog{padding:21px}
+ .echora-dialog-actions{flex-direction:column}
+ .echora-toast{right:12px;bottom:12px;width:calc(100% - 24px)}
+}
+
 </style>
 </head>
 
@@ -549,6 +599,15 @@ footer{
   <button class="secondary hidden" id="logoutBtn" type="button">LOG OUT</button>
  </div>
 </header>
+
+<nav class="owner-quick-nav hidden" id="ownerQuickNav" aria-label="Owner Studio quick navigation">
+ <a href="#overviewSection">OVERVIEW</a>
+ <a href="#communitySection">COMMUNITY</a>
+ <a href="#publishSection">PUBLISH</a>
+ <a href="#collectionSection">COLLECTION</a>
+ <a href="#supportSection">REPORTS</a>
+ <a href="#maintenanceSection">MAINTENANCE</a>
+</nav>
 
 <main>
 
@@ -587,7 +646,7 @@ footer{
 
   <!-- STORAGE OVERVIEW -->
 
-  <div class="section">
+  <div class="section" id="overviewSection">
    <div class="eyebrow">00 / ECHORA OVERVIEW</div>
    <h2>Your storage &amp; public library.</h2>
    <p class="section-description">Monitor all users’ personal-upload storage in Supabase and the number of public songs hosted on GitHub.</p>
@@ -615,7 +674,7 @@ footer{
 
   <!-- PERSONAL UPLOAD MANAGEMENT -->
 
-  <div class="section">
+  <div class="section" id="communitySection">
    <div class="section-head">
     <div>
      <div class="eyebrow">01 / COMMUNITY LIBRARY</div>
@@ -632,7 +691,7 @@ footer{
 
   <!-- UPLOAD -->
 
-  <div class="section">
+  <div class="section" id="publishSection">
 
    <div class="eyebrow">01 / PUBLISH</div>
 
@@ -690,7 +749,7 @@ footer{
 
   <!-- SONG MANAGEMENT -->
 
-  <div class="section">
+  <div class="section" id="collectionSection">
 
    <div class="section-head">
     <div>
@@ -721,7 +780,7 @@ footer{
 
   <!-- PROBLEM REPORT INBOX -->
 
-  <div class="section">
+  <div class="section" id="supportSection">
 
    <div class="section-head">
     <div>
@@ -749,7 +808,7 @@ footer{
 
 
   <!-- SITE MAINTENANCE CONTROL -->
-  <div class="section">
+  <div class="section" id="maintenanceSection">
    <div class="eyebrow">04 / SITE CONTROL</div>
    <h2>Maintenance mode.</h2>
    <p class="section-description">Temporarily show a maintenance page to visitors while you update ECHORA. Your owner account will remain accessible.</p>
@@ -769,6 +828,20 @@ footer{
 <footer>
  ECHORA — ECHO YOUR WORLD.
 </footer>
+
+<!-- ECHORA THEMED CONFIRMATION DIALOG -->
+<div class="echora-dialog-backdrop hidden" id="echoraDialogBackdrop">
+ <section class="echora-dialog" role="alertdialog" aria-modal="true" aria-labelledby="echoraDialogTitle" aria-describedby="echoraDialogText">
+  <div class="echora-dialog-kicker">ECHORA / CONFIRM ACTION</div>
+  <h2 id="echoraDialogTitle">Are you sure?</h2>
+  <p id="echoraDialogText"></p>
+  <div class="echora-dialog-actions">
+   <button type="button" class="dialog-cancel" id="echoraDialogCancel">CANCEL</button>
+   <button type="button" class="dialog-danger" id="echoraDialogConfirm">CONFIRM</button>
+  </div>
+ </section>
+</div>
+<div class="echora-toast" id="echoraToast" role="status" aria-live="polite" hidden></div>
 
 <!-- EDIT MODAL -->
 
@@ -887,6 +960,41 @@ function message(element,text,error=false){
  element.style.color = error ? "#ff7777" : "#aaa";
 }
 
+/* ECHORA-THEMED DIALOGS: avoid browser-native confirm/alert popups. */
+let echoraDialogResolver = null;
+let echoraToastTimer = null;
+function echoraConfirm(title,text,confirmLabel="CONFIRM"){
+ const backdrop = $("echoraDialogBackdrop");
+ $("echoraDialogTitle").textContent = title;
+ $("echoraDialogText").textContent = text;
+ $("echoraDialogConfirm").textContent = confirmLabel;
+ backdrop.classList.remove("hidden");
+ $("echoraDialogCancel").focus();
+ return new Promise(resolve=>{echoraDialogResolver=resolve;});
+}
+function finishEchoraConfirm(result){
+ $("echoraDialogBackdrop").classList.add("hidden");
+ const resolver=echoraDialogResolver;
+ echoraDialogResolver=null;
+ if(resolver)resolver(result);
+}
+$("echoraDialogCancel").addEventListener("click",()=>finishEchoraConfirm(false));
+$("echoraDialogConfirm").addEventListener("click",()=>finishEchoraConfirm(true));
+$("echoraDialogBackdrop").addEventListener("click",event=>{
+ if(event.target === $("echoraDialogBackdrop"))finishEchoraConfirm(false);
+});
+document.addEventListener("keydown",event=>{
+ if(event.key === "Escape" && !$("echoraDialogBackdrop").classList.contains("hidden"))finishEchoraConfirm(false);
+});
+function showEchoraToast(text,error=false){
+ const toast=$("echoraToast");
+ toast.textContent=text;
+ toast.classList.toggle("error",!!error);
+ toast.hidden=false;
+ clearTimeout(echoraToastTimer);
+ echoraToastTimer=setTimeout(()=>{toast.hidden=true;},6000);
+}
+
 /* =========================================
    CENTRAL MAINTENANCE MODE
 ========================================= */
@@ -941,10 +1049,13 @@ async function toggleMaintenanceMode(){
  const nextValue = !maintenanceEnabled;
 
  // Always ask before taking the public website offline.
- if(nextValue && !window.confirm(
-  "Turn ON ECHORA maintenance mode? Visitors will see the maintenance page on connected public pages. Your Owner Studio will remain accessible."
- )){
-  return;
+ if(nextValue){
+  const confirmed = await echoraConfirm(
+   "Turn maintenance ON?",
+   "Visitors on connected public pages will see the ECHORA maintenance screen. Your Owner Studio will remain accessible.",
+   "TURN ON"
+  );
+  if(!confirmed)return;
  }
 
  busy = true;
@@ -988,6 +1099,7 @@ function showDashboard(user){
 
  loginPanel.classList.toggle("hidden",isOwner);
  dashboard.classList.toggle("hidden",!isOwner);
+ $("ownerQuickNav").classList.toggle("hidden",!isOwner);
  $("logoutBtn").classList.toggle("hidden",!isOwner);
 
  if(isOwner){
@@ -1093,6 +1205,7 @@ db.auth.onAuthStateChange((event,session)=>{
   currentUser = null;
 
   dashboard.classList.add("hidden");
+  $("ownerQuickNav").classList.add("hidden");
   loginPanel.classList.remove("hidden");
 
   $("logoutBtn").classList.add("hidden");
@@ -2039,7 +2152,7 @@ async function updateProblemReport(reportId,newStatus,button){
   console.error("ECHORA report update:",error);
   button.disabled = false;
   button.textContent = "TRY AGAIN";
-  alert("Could not update this report: " + error.message);
+  showEchoraToast("Could not update this report: " + error.message,true);
 
  }finally{
 
