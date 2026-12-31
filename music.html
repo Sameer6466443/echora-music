@@ -1308,6 +1308,68 @@ playButton.innerHTML=isPlaying
 playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
 }
 
+/* ANDROID / BROWSER MEDIA NOTIFICATION */
+const echoraMediaSession=("mediaSession" in navigator)?navigator.mediaSession:null;
+
+function updateMediaSessionMetadata(song){
+  if(!echoraMediaSession||!song)return;
+  try{
+    const artwork=song.coverUrl
+      ? [{src:song.coverUrl,sizes:"512x512"}]
+      : [];
+    echoraMediaSession.metadata=new MediaMetadata({
+      title:song.title||"ECHORA",
+      artist:song.artist||"Unknown Artist",
+      album:"ECHORA",
+      artwork
+    });
+  }catch(error){
+    console.warn("ECHORA media metadata could not be updated.",error);
+  }
+}
+
+function updateMediaSessionPosition(){
+  if(!echoraMediaSession||typeof echoraMediaSession.setPositionState!=="function")return;
+  if(!Number.isFinite(audio.duration)||audio.duration<=0||!Number.isFinite(audio.currentTime))return;
+  try{
+    echoraMediaSession.setPositionState({
+      duration:audio.duration,
+      playbackRate:audio.playbackRate||1,
+      position:Math.min(audio.currentTime,audio.duration)
+    });
+  }catch(error){
+    // Some browsers temporarily reject position updates while media is loading.
+  }
+}
+
+if(echoraMediaSession){
+  try{
+    echoraMediaSession.setActionHandler("play",()=>togglePlay());
+    echoraMediaSession.setActionHandler("pause",()=>audio.pause());
+    echoraMediaSession.setActionHandler("previoustrack",()=>previousSong());
+    echoraMediaSession.setActionHandler("nexttrack",()=>nextSong());
+    echoraMediaSession.setActionHandler("seekto",details=>{
+      if(!Number.isFinite(details.seekTime)||!Number.isFinite(audio.duration))return;
+      if(details.fastSeek&&typeof audio.fastSeek==="function")audio.fastSeek(details.seekTime);
+      else audio.currentTime=Math.max(0,Math.min(details.seekTime,audio.duration));
+      updateMediaSessionPosition();
+    });
+    echoraMediaSession.setActionHandler("seekbackward",details=>{
+      const offset=Number.isFinite(details.seekOffset)?details.seekOffset:10;
+      audio.currentTime=Math.max(0,audio.currentTime-offset);
+      updateMediaSessionPosition();
+    });
+    echoraMediaSession.setActionHandler("seekforward",details=>{
+      const offset=Number.isFinite(details.seekOffset)?details.seekOffset:10;
+      const end=Number.isFinite(audio.duration)?audio.duration:audio.currentTime+offset;
+      audio.currentTime=Math.min(end,audio.currentTime+offset);
+      updateMediaSessionPosition();
+    });
+  }catch(error){
+    console.warn("ECHORA media controls are not fully supported by this browser.",error);
+  }
+}
+
 
 
 let playbackRequestId=0;
@@ -1683,6 +1745,7 @@ async function playSong(index){
   const requestId=++playbackRequestId;
   currentIndex=index;
   const song=songs[currentIndex];
+  updateMediaSessionMetadata(song);
   document.getElementById("songTitle").textContent=song.title;
   document.getElementById("songArtist").textContent=song.artist;
   document.getElementById("playerStatus").textContent="LOADING...";
@@ -1832,12 +1895,16 @@ playSong((currentIndex-1+songs.length)%songs.length);
 
 audio.addEventListener("play",()=>{
 setPlayIcon(true);
+if(echoraMediaSession)echoraMediaSession.playbackState="playing";
+updateMediaSessionPosition();
 document.getElementById("featureDisc").classList.add("playing");
 renderSongs();
 });
 
 audio.addEventListener("pause",()=>{
 setPlayIcon(false);
+if(echoraMediaSession)echoraMediaSession.playbackState="paused";
+updateMediaSessionPosition();
 document.getElementById("featureDisc").classList.remove("playing");
 
 if(currentIndex!==-1){
@@ -1859,10 +1926,12 @@ nextSong();
 
 audio.addEventListener("loadedmetadata",()=>{
 document.getElementById("duration").textContent=formatTime(audio.duration);
+updateMediaSessionPosition();
 });
 
 audio.addEventListener("timeupdate",()=>{
 if(!Number.isFinite(audio.duration))return;
+updateMediaSessionPosition();
 
 progress.value=(audio.currentTime/audio.duration)*100;
 document.getElementById("currentTime").textContent=formatTime(audio.currentTime);
