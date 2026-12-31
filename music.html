@@ -2521,6 +2521,7 @@ let publicRealtimeChannel=null;
 let personalRealtimeChannel=null;
 let publicRealtimeTimer=null;
 let personalRealtimeTimer=null;
+let publicRealtimeFallbackTimer=null;
 
 function startPublicRealtime(){
   if(publicRealtimeChannel)return;
@@ -2539,6 +2540,14 @@ function startPublicRealtime(){
         console.warn("ECHORA public live sync:",status);
       }
     });
+
+  // Realtime is the fast path. This polling fallback keeps an already-open
+  // music page current if the Realtime websocket is blocked or disconnects.
+  if(!publicRealtimeFallbackTimer){
+    publicRealtimeFallbackTimer=setInterval(()=>{
+      if(document.visibilityState==="visible")loadOwnerPublishedSongs();
+    },30000);
+  }
 }
 
 function syncPersonalRealtime(){
