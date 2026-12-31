@@ -1609,14 +1609,10 @@ artwork.className="track-art";
 artwork.setAttribute("aria-hidden","true");
 if(song.coverUrl){
   const cover=document.createElement("img");
-  cover.alt="";
-  // Public cover art should load as soon as the library is rendered.
-  // Lazy loading could defer the request until a track was selected or played.
-  cover.loading=song.ownerPublished?"eager":"lazy";
-  cover.decoding="async";
-  cover.fetchPriority=song.ownerPublished?"high":"auto";
-  cover.onerror=()=>{artwork.textContent="E";};
   cover.src=song.coverUrl;
+  cover.alt="";
+  cover.loading="lazy";
+  cover.onerror=()=>{artwork.textContent="E";};
   artwork.appendChild(cover);
 }else{
   artwork.textContent="E";
@@ -2038,6 +2034,11 @@ audio.volume=Number(volume.value);
 document.getElementById("searchInput").addEventListener("input",event=>{
 searchText=event.target.value.toLowerCase().trim();
 renderSongs();
+});
+
+document.getElementById("publicSearchInput").addEventListener("input",event=>{
+publicSearchText=event.target.value.toLowerCase().trim();
+renderPublicSongs();
 });
 
 /* SECTION NAVIGATION */
@@ -2599,13 +2600,12 @@ function startPublicRealtime(){
       }
     });
 
-  // Realtime is the fast path. A short fallback also covers cases where the
-  // browser or network does not deliver the Supabase Realtime event.
-  // This refreshes public song metadata and cover URLs without waiting for playback.
+  // Realtime is the fast path. This polling fallback keeps an already-open
+  // music page current if the Realtime websocket is blocked or disconnects.
   if(!publicRealtimeFallbackTimer){
     publicRealtimeFallbackTimer=setInterval(()=>{
       if(document.visibilityState==="visible")loadOwnerPublishedSongs();
-    },5000);
+    },30000);
   }
 }
 
