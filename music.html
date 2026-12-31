@@ -1738,31 +1738,29 @@ function renderSongs(){
   renderCollections();
 }
 
-/* PLAY SONG — resolve Supabase paths and retry one temporary loading failure */
+/* PLAY SONG — resolve the next URL before interrupting the current audio */
 async function playSong(index){
   if(index<0||index>=songs.length)return;
 
   const requestId=++playbackRequestId;
+  const previousIndex=currentIndex;
   currentIndex=index;
   const song=songs[currentIndex];
-  updateMediaSessionMetadata(song);
-  // Keep Android's media notification active while the next track is loading.
-  // The old audio element must pause briefly, but the media session should not
-  // report that brief hand-off as a user-requested pause.
-  if(echoraMediaSession)echoraMediaSession.playbackState="playing";
   document.getElementById("songTitle").textContent=song.title;
   document.getElementById("songArtist").textContent=song.artist;
-  document.getElementById("playerStatus").textContent="LOADING...";
+  document.getElementById("playerStatus").textContent="PREPARING NEXT SONG...";
   playbackPreparing=true;
-  // Keep the current track playing while the next track's playable URL is
-  // being prepared. This avoids an unnecessary silent gap in Android Chrome.
 
+  let sourceSwitched=false;
   try{
     let lastError=null;
+    let playableURL="";
+
+    // Resolve cloud URLs while the currently playing track is still running.
     for(let attempt=0;attempt<2;attempt++){
       if(requestId!==playbackRequestId)return;
       try{
-        let playableURL=song.src||"";
+        playableURL=song.src||"";
         if(song.type==="cloud"||song.type==="hosted"){
           const storagePath=song.storagePath||song.src;
           if(!storagePath)throw new Error("This song has no audio storage path.");
@@ -1777,29 +1775,30 @@ async function playSong(index){
             playableURL=data.signedUrl;
           }
         }
-        if(requestId!==playbackRequestId)return;
         if(!playableURL)throw new Error("No playable audio URL was found.");
-
-        // Switch sources only after the next URL is ready. Setting src
-        // directly avoids clearing and loading the audio element twice.
-        audio.pause();
-        audio.src=playableURL;
-        audio.load();
-        await audio.play();
-        if(requestId!==playbackRequestId){audio.pause();return;}
         lastError=null;
         break;
       }catch(error){
         lastError=error;
         if(requestId!==playbackRequestId)return;
-        audio.pause();
         if(attempt===0){
-          document.getElementById("playerStatus").textContent="RETRYING AUDIO...";
+          document.getElementById("playerStatus").textContent="RETRYING AUDIO LINK...";
           await new Promise(resolve=>setTimeout(resolve,800));
         }
       }
     }
     if(lastError)throw lastError;
+    if(requestId!==playbackRequestId)return;
+
+    // Keep the existing Media Session alive. Change the source only after its
+    // URL is ready; assigning src starts the browser's resource selection, so
+    // removeAttribute() and a second load() are unnecessary here.
+    updateMediaSessionMetadata(song);
+    if(echoraMediaSession)echoraMediaSession.playbackState="playing";
+    sourceSwitched=true;
+    audio.src=playableURL;
+    await audio.play();
+
     if(requestId!==playbackRequestId)return;
     playbackPreparing=false;
     setPlayIcon(true);
@@ -1810,6 +1809,23 @@ async function playSong(index){
   }catch(error){
     if(requestId!==playbackRequestId)return;
     playbackPreparing=false;
+
+    // If preparing the next URL failed before switching sources, leave the
+    // previous track running and restore its player/notification metadata.
+    if(!sourceSwitched&&previousIndex>=0&&songs[previousIndex]){
+      currentIndex=previousIndex;
+      updateMediaSessionMetadata(songs[previousIndex]);
+      if(echoraMediaSession)echoraMediaSession.playbackState=audio.paused?"paused":"playing";
+      document.getElementById("songTitle").textContent=songs[previousIndex].title;
+      document.getElementById("songArtist").textContent=songs[previousIndex].artist;
+      document.getElementById("playerStatus").textContent=audio.paused?"PAUSED":"NOW PLAYING";
+      setPlayIcon(!audio.paused);
+      renderSongs();
+      console.error("ECHORA could not prepare the next audio URL:",error);
+      showPlaybackError("ECHORA couldn't prepare "+song.title+". Your current song has been kept playing. Please try again.");
+      return;
+    }
+
     if(echoraMediaSession)echoraMediaSession.playbackState="paused";
     setPlayIcon(false);
     document.getElementById("featureDisc").classList.remove("playing");
@@ -1818,7 +1834,6 @@ async function playSong(index){
     console.error("ECHORA playback error:",error);
     showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
   }
-  renderSongs();
 }
 
 /* PLAY / PAUSE */
