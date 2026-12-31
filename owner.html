@@ -5,530 +5,1008 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
-<title>ECHORA — Owner Studio</title>
+<title>ECHORA</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 
 :root{
- --bg:#080808;
- --white:#f5f5f5;
- --muted:#888;
- --line:rgba(255,255,255,.13);
- --mono:"DM Mono",monospace;
- --sans:"DM Sans",sans-serif;
+  --bg:#080808;
+  --white:#f5f5f5;
+  --muted:#888;
+  --line:rgba(255,255,255,.13);
+  --mono:"DM Mono",monospace;
+  --sans:"DM Sans",sans-serif;
 }
 
 body{
- background:var(--bg);
- color:var(--white);
- font-family:var(--sans);
- min-height:100vh;
- padding-bottom:80px;
+  background:var(--bg);
+  color:var(--white);
+  font-family:var(--sans);
+  padding-bottom:125px;
 }
 
 header{
- height:72px;
- padding:0 6%;
- border-bottom:1px solid var(--line);
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
+  height:72px;
+  padding:0 6%;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
 }
 
 .brand{
- color:white;
- text-decoration:none;
- font-size:21px;
- font-weight:900;
- letter-spacing:4px;
-}
-
-.header-actions{
- display:flex;
- align-items:center;
- gap:20px;
+  color:white;
+  text-decoration:none;
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:4px;
 }
 
 .back{
- color:#aaa;
- text-decoration:none;
- font:11px var(--mono);
- letter-spacing:1px;
- transition:.2s;
+  color:#aaa;
+  text-decoration:none;
+  font:11px var(--mono);
+  letter-spacing:1px;
 }
 
-.back:hover{color:#fff}
-
 main{
- max-width:1200px;
- margin:auto;
- padding:55px 6%;
+  max-width:1200px;
+  margin:auto;
+  padding:55px 6%;
 }
 
 .eyebrow{
- color:#888;
- font:11px var(--mono);
- letter-spacing:3px;
- margin-bottom:20px;
+  color:#888;
+  font:11px var(--mono);
+  letter-spacing:3px;
+  margin-bottom:20px;
 }
 
 h1{
- font-size:clamp(42px,8vw,76px);
- font-weight:900;
- letter-spacing:-4px;
- line-height:1;
-}
-
-h2{
- font-size:22px;
- font-weight:800;
- letter-spacing:-.5px;
+  font-size:clamp(48px,9vw,90px);
+  font-weight:900;
+  letter-spacing:-5px;
+  line-height:1;
 }
 
 .intro{
- margin-top:18px;
- color:#888;
- font-size:15px;
- line-height:1.7;
- max-width:570px;
+  margin-top:18px;
+  color:#888;
+  font-size:15px;
 }
 
-.section{
- margin-top:55px;
- padding-top:30px;
- border-top:1px solid var(--line);
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:65px 0 25px;
 }
 
-.section-head{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:15px;
- margin-bottom:12px;
+.section-title h2{
+  font-size:21px;
+  font-weight:700;
 }
 
-.section-description{
- color:var(--muted);
- font-size:13px;
- line-height:1.7;
- margin-top:9px;
+.section-title span{
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
 }
 
-.panel{
- border:1px solid var(--line);
- padding:28px;
- margin-top:24px;
- background:rgba(255,255,255,.015);
+.featured{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:290px;
+  border:1px solid var(--line);
+  overflow:hidden;
 }
 
-.field{margin-top:22px}
-
-label{
- display:block;
- color:#999;
- font:10px var(--mono);
- letter-spacing:1.7px;
- margin-bottom:10px;
+.feature-art{
+  min-height:290px;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at 50% 45%,#454545,#151515 45%,#080808 75%);
+  position:relative;
 }
 
-input,select{
- width:100%;
- min-height:49px;
- padding:13px 15px;
- background:#080808;
- color:#f5f5f5;
- border:1px solid #303030;
- border-radius:0;
- outline:none;
- font:14px var(--sans);
- transition:border .2s;
+.disc{
+  width:155px;
+  height:155px;
+  border-radius:50%;
+  background:repeating-radial-gradient(circle,#161616 0 4px,#292929 5px 6px);
+  border:1px solid #777;
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 65px #ffffff15;
+  animation:spin 8s linear infinite;
+  animation-play-state:paused;
 }
 
-input:focus,select:focus{
- border-color:#aaa;
+.disc.playing{animation-play-state:running}
+
+.disc::after{
+  content:"E";
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#ddd;
+  color:#080808;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  font-weight:900;
 }
 
-input::placeholder{color:#555}
+@keyframes spin{to{transform:rotate(360deg)}}
 
-input[type="file"]{
- font-size:12px;
- color:#999;
+.feature-info{
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
 }
 
-input[type="file"]::file-selector-button{
- background:#f5f5f5;
- color:#080808;
- border:0;
- padding:9px 12px;
- margin-right:12px;
- font:11px var(--mono);
- cursor:pointer;
+.feature-info small{
+  color:#888;
+  font:10px var(--mono);
+  letter-spacing:2px;
 }
 
-select option{
- background:#111;
- color:#fff;
+.feature-info h3{
+  font-size:34px;
+  margin:15px 0;
 }
 
-button{
- border:1px solid #f5f5f5;
- background:#f5f5f5;
- color:#080808;
- padding:14px 20px;
- border-radius:0;
- font:500 11px var(--mono);
- letter-spacing:1px;
- cursor:pointer;
- transition:.2s;
+.feature-info p{
+  color:#888;
+  font-size:14px;
+  line-height:1.8;
 }
 
-button:hover{
- background:#ccc;
- border-color:#ccc;
+.feature-button{
+  margin-top:25px;
+  padding:15px 20px;
+  width:max-content;
+  background:white;
+  color:black;
+  border:0;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
 }
 
-button:disabled{
- opacity:.45;
- cursor:not-allowed;
+/* EXPLORE MOODS */
+
+.categories{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
+  padding:12px 8px;
+  align-items:center;
 }
 
-button.secondary{
- background:transparent;
- color:#f5f5f5;
- border-color:#444;
+.category{
+  width:100%;
+  height:130px;
+  min-height:130px;
+  padding:22px;
+  border:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:transparent;
+  color:white;
+  cursor:pointer;
+  text-align:left;
+  font-family:var(--sans);
+  position:relative;
+  z-index:1;
+  transform:scale(1);
+  transition:
+    transform .35s cubic-bezier(.2,.8,.2,1),
+    background .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
 }
 
-button.secondary:hover{
- border-color:#fff;
- background:#171717;
+.category:hover{
+  background:#141414;
+  border-color:#777;
 }
 
-button.danger{
- background:transparent;
- color:#aaa;
- border-color:#444;
+.category.active{
+  background:#202020;
+  border-color:#ddd;
+  transform:scale(1.09);
+  z-index:3;
+  box-shadow:0 8px 25px rgba(255,255,255,.09);
 }
 
-button.danger:hover{
- color:#fff;
- border-color:#aaa;
- background:#191919;
+.category:active{transform:scale(1.09)}
+
+.category strong{font-size:18px}
+
+.category span{
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
 }
 
-.full{
- width:100%;
- margin-top:25px;
+/* LIBRARY TOOLS */
+
+.library-tools{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
 }
 
-.status{
- font-size:12px;
- color:#999;
- margin-top:16px;
- line-height:1.7;
- overflow-wrap:anywhere;
- font-family:var(--mono);
+.search{
+  flex:1;
+  min-width:180px;
+  background:#111;
+  border:1px solid var(--line);
+  padding:14px 16px;
+  color:white;
+  outline:none;
+  font:12px var(--mono);
 }
 
-.hidden{display:none!important}
+.search:focus{border-color:#888}
 
-#dashboard{padding-bottom:30px}
-
-/* Keep long Owner Studio lists compact with their own internal scrolling. */
-.song-list-scroll{
- max-height: min(520px, 65vh);
- overflow-y: auto;
- overflow-x: hidden;
- overscroll-behavior: contain;
- padding-right: 8px;
- scrollbar-width: thin;
- scrollbar-color: #555 #111;
+.upload-button{
+  background:white;
+  color:black;
+  border:0;
+  padding:14px 18px;
+  font:11px var(--mono);
+  font-weight:700;
+  letter-spacing:1px;
+  cursor:pointer;
 }
 
-.song-list-scroll::-webkit-scrollbar{width:6px}
-.song-list-scroll::-webkit-scrollbar-track{background:#111}
-.song-list-scroll::-webkit-scrollbar-thumb{background:#555}
-.song-list-scroll::-webkit-scrollbar-thumb:hover{background:#888}
+#fileInput{display:none}
 
-.song[hidden]{display:none!important}
+/* TRACK LISTS */
 
-.song{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:20px;
- padding:21px 0;
- border-bottom:1px solid var(--line);
+.track-list{
+  border-top:1px solid var(--line);
 }
 
-.song:first-child{margin-top:15px}
+/* Keep the public ECHORA collection compact; scroll songs inside this box. */
+.public-track-scroll{
+  max-height:340px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#555 #111;
+  -webkit-overflow-scrolling:touch;
+}
+.public-track-scroll::-webkit-scrollbar{width:6px}
+.public-track-scroll::-webkit-scrollbar-track{background:#111}
+.public-track-scroll::-webkit-scrollbar-thumb{background:#555}
+.public-track-scroll::-webkit-scrollbar-thumb:hover{background:#888}
 
-.song-info{
- min-width:0;
- flex:1;
+.track{
+  display:grid;
+  grid-template-columns:45px 1fr auto auto;
+  gap:15px;
+  align-items:center;
+  padding:15px 12px;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+  transition:background .2s;
 }
 
-.song-info strong{
- display:block;
- font-size:15px;
- font-weight:700;
- overflow-wrap:anywhere;
+.track:hover,
+.track.current{
+  background:#151515;
 }
 
-.song-info span{
- display:block;
- color:#888;
- font:10px var(--mono);
- letter-spacing:.5px;
- margin-top:8px;
+.track-number{
+  color:#777;
+  font:12px var(--mono);
 }
 
-.song-actions{
- display:flex;
- gap:8px;
- flex-shrink:0;
+.track-art{
+  width:48px;height:48px;flex-shrink:0;
+  display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle,#555,#171717 65%,#080808);
+  border:1px solid #444;color:#fff;font-size:16px;font-weight:900;
+}
+.track-art img{width:100%;height:100%;object-fit:cover;display:block}
+
+.track-info strong{
+  display:block;
+  font-size:14px;
+  font-weight:600;
 }
 
-.song-actions button{
- padding:10px 13px;
- font-size:10px;
+.track-info span{
+  display:block;
+  color:#777;
+  font-size:11px;
+  margin-top:5px;
 }
 
-.song-actions .edit-btn{
- background:transparent;
- color:#f5f5f5;
- border-color:#555;
+.track-action{
+  color:#aaa;
+  font-size:18px;
+  padding:8px;
+  min-width:36px;
+  min-height:36px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  font-family:inherit;
+  cursor:pointer;
+  flex-shrink:0;
 }
 
-.song-actions .edit-btn:hover{
- background:#1b1b1b;
- border-color:#fff;
+.track-action:hover{
+  color:#fff;
 }
 
-.delete-confirm{
- display:flex;
- gap:8px;
- align-items:center;
- margin-top:12px;
+.favorite-button{
+  width:36px;
+  height:36px;
+  border:0;
+  background:transparent;
+  color:#777;
+  font-size:23px;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+  transition:transform .2s,color .2s;
 }
 
-.delete-confirm span{
- color:#999;
- font:10px var(--mono);
+.favorite-button:hover{
+  transform:scale(1.2);
+  color:white;
+}
+
+.favorite-button.is-favorite{
+  color:white;
 }
 
 .empty{
- padding:25px 0;
- color:#777;
- font:11px var(--mono);
- letter-spacing:.5px;
-}
-
-
-/* STORAGE OVERVIEW */
-.overview-grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:14px;
- margin-top:22px;
-}
-.overview-card{
- border:1px solid var(--line);
- background:rgba(255,255,255,.015);
- padding:22px;
- min-width:0;
-}
-.overview-label{
- color:#888;
- font:10px var(--mono);
- letter-spacing:1.3px;
- line-height:1.6;
-}
-.overview-value{
- color:#f5f5f5;
- font-size:clamp(25px,5vw,38px);
- font-weight:800;
- letter-spacing:-1.5px;
- margin-top:13px;
- overflow-wrap:anywhere;
-}
-.overview-note{
- color:#777;
- font:10px var(--mono);
- line-height:1.7;
- margin-top:9px;
-}
-.usage-track{
- height:4px;
- background:#292929;
- margin-top:18px;
- overflow:hidden;
-}
-.usage-fill{
- height:100%;
- width:0;
- background:#f5f5f5;
- transition:width .3s ease;
-}
-@media(max-width:850px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.overview-grid{grid-template-columns:1fr}.overview-card{padding:19px}}
-
-/* PERSONAL UPLOAD MANAGEMENT */
-.personal-song{padding:20px 0;border-bottom:1px solid var(--line)}
-.personal-song:last-child{border-bottom:0}
-.personal-song-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.personal-song-info{min-width:0;flex:1}
-.personal-song-info strong{display:block;font-size:15px;overflow-wrap:anywhere}
-.personal-song-info .artist{display:block;color:#999;font-size:12px;margin-top:5px}
-.personal-song-meta{display:block;color:#777;font:10px/1.8 var(--mono);margin-top:10px;overflow-wrap:anywhere}
-.personal-song-actions{flex-shrink:0}
-.personal-song-actions button{padding:10px 12px;font-size:10px}
-.personal-delete-confirm{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
-.personal-delete-confirm span{color:#999;font:10px var(--mono)}
-@media(max-width:480px){.personal-song-top{flex-direction:column}.personal-song-actions{width:100%}.personal-song-actions button{width:100%}}
-
-/* EDIT MODAL */
-
-.modal-backdrop{
- position:fixed;
- inset:0;
- z-index:1000;
- background:rgba(0,0,0,.82);
- display:flex;
- align-items:center;
- justify-content:center;
- padding:18px;
- overflow-y:auto;
-}
-
-.modal{
- width:100%;
- max-width:540px;
- background:#0c0c0c;
- border:1px solid #444;
- padding:30px;
- margin:auto;
-}
-
-.modal-top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- padding-bottom:20px;
- border-bottom:1px solid var(--line);
-}
-
-.modal-top h2{
- font-size:20px;
-}
-
-.close-btn{
- padding:8px 12px;
- font-size:16px;
- background:transparent;
- color:#fff;
- border-color:#444;
-}
-
-.modal-actions{
- display:flex;
- gap:10px;
- margin-top:25px;
-}
-
-.modal-actions button{flex:1}
-
-
-/* PROBLEM REPORTS */
-.report{
- padding:22px 0;
- border-bottom:1px solid var(--line);
-}
-.report:last-child{border-bottom:0}
-.report-top{
- display:flex;
- justify-content:space-between;
- align-items:flex-start;
- gap:15px;
-}
-.report-title{font-size:14px;font-weight:700}
-.report-meta{
- color:#888;
- font:10px var(--mono);
- line-height:1.8;
- margin-top:8px;
- overflow-wrap:anywhere;
-}
-.report-description{
- color:#bbb;
- font-size:13px;
- line-height:1.7;
- margin-top:13px;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
-.report-status{
- display:inline-block;
- color:#ddd;
- border:1px solid #444;
- padding:6px 9px;
- font:10px var(--mono);
- letter-spacing:.5px;
- margin-top:12px;
-}
-.report-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.report-actions button{padding:9px 12px;font-size:10px}
-.report-actions button.active{border-color:#fff;background:#fff;color:#080808}
-.report-count{color:#888;font:10px var(--mono);letter-spacing:1px}
-@media(max-width:600px){
- .report-top{flex-direction:column}
+  padding:35px 20px;
+  border:1px solid var(--line);
+  text-align:center;
+  color:#777;
+  font-size:13px;
+  line-height:2;
 }
 
 footer{
- max-width:1200px;
- margin:auto;
- padding:25px 6%;
- border-top:1px solid var(--line);
- color:#555;
- font:10px var(--mono);
- letter-spacing:1px;
+  padding:20px 15px 68px;
+  text-align:center;
+  color:#777;
+  font:10px var(--mono);
+  letter-spacing:2px;
 }
 
-@media(max-width:600px){
+.footer-links{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px 24px;
+  margin-bottom:12px;
+}
+.footer-links a{
+  color:#bdbdbd;
+  text-decoration:none;
+  cursor:pointer;
+  font:10px var(--mono);
+  letter-spacing:1.4px;
+  transition:color .2s;
+}
+.footer-links a:hover{color:#fff}
+.footer-credit{color:#777;font:10px var(--mono);letter-spacing:2px}
 
- header{padding:0 5%}
- main{padding:42px 5%}
+/* MUSIC PLAYER */
 
- h1{letter-spacing:-2.5px}
+.player{
+  position:fixed;
+  z-index:20;
+  bottom:0;
+  left:0;
+  width:100%;
+  min-height:88px;
+  background:#111;
+  border-top:1px solid rgba(255,255,255,.18);
+  padding:12px 5%;
+  display:grid;
+  grid-template-columns:1fr 1.3fr 1fr;
+  align-items:center;
+  gap:20px;
+}
 
- .panel{padding:20px}
+.now-playing{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
 
- .section{margin-top:42px}
+.mini-art{
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  background:radial-gradient(circle,#555,#171717 65%,#080808);
+  border:1px solid #555;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  font-size:19px;
+}
 
- .song{
-  align-items:flex-start;
+.mini-art img{width:100%;height:100%;object-fit:cover;display:none}
+.mini-art.has-image img{display:block}
+.mini-art.has-image .mini-art-fallback{display:none}
+
+.now-text{min-width:0}
+
+.now-text strong{
+  display:block;
+  font-size:13px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.now-text span{
+  display:block;
+  color:#888;
+  font-size:11px;
+  margin-top:4px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.controls{
+  display:flex;
   flex-direction:column;
-  gap:15px;
- }
-
- .song-actions{width:100%}
- .song-actions button{flex:1}
-
- .header-actions{gap:12px}
- .back{font-size:9px}
-
- .modal{padding:21px}
-
- .modal-actions{flex-direction:column}
+  align-items:center;
+  gap:8px;
+  min-width:0;
 }
+
+.control-buttons{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+}
+
+.control-buttons button{
+  background:none;
+  border:0;
+  color:#aaa;
+  cursor:pointer;
+  font-size:17px;
+  min-width:25px;
+  min-height:30px;
+  padding:3px;
+  transition:color .2s, transform .2s;
+}
+
+.control-buttons button:hover{
+  color:white;
+  transform:scale(1.08);
+}
+
+.control-buttons button svg{
+  display:block;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.control-buttons .play-button svg{
+  width:17px;
+  height:17px;
+  fill:currentColor;
+  stroke:none;
+}
+
+.control-buttons button.active{
+  color:white;
+  text-shadow:0 0 10px rgba(255,255,255,.65);
+}
+
+.control-buttons .play-button{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:white;
+  color:black;
+  font-size:15px;
+}
+
+.progress-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#777;
+  font:9px var(--mono);
+}
+
+input[type="range"]{
+  accent-color:white;
+  cursor:pointer;
+}
+
+#progress{flex:1;height:3px}
+
+.volume-area{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+  color:#aaa;
+}
+
+#volume{width:85px}
+
+.player-status{
+  color:#777;
+  font:9px var(--mono);
+  text-align:right;
+  margin-top:5px;
+}
+
+@media(max-width:650px){
+
+  header{height:65px;padding:0 5%}
+  main{padding:42px 5%}
+  h1{letter-spacing:-3px}
+
+  .featured{grid-template-columns:1fr}
+  .feature-art{min-height:220px}
+  .feature-info{padding:27px}
+
+  .categories{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    padding:10px 6px;
+  }
+
+  .category{
+    height:115px;
+    min-height:115px;
+    padding:16px;
+  }
+
+  .category strong{font-size:15px}
+  .category.active{transform:scale(1.07)}
+  .section-title{margin-top:45px}
+
+  .track{
+    grid-template-columns:28px 40px minmax(0,1fr) auto auto;
+    gap:8px;
+    padding:14px 5px;
+  }
+
+  .track-art{width:40px;height:40px}
+  .track-info strong{font-size:13px}
+  .track-info span{font-size:10px}
+  .favorite-button{
+    width:30px;
+    font-size:21px;
+  }
+
+  .player{
+    min-height:112px;
+    padding:10px 12px;
+    grid-template-columns:1fr auto;
+    gap:8px 12px;
+  }
+
+  .now-playing{grid-column:1;grid-row:1}
+  .controls{grid-column:1 / -1;grid-row:2}
+  .volume-area{grid-column:2;grid-row:1}
+  #volume{width:55px}
+  .control-buttons{gap:18px}
+  .control-buttons button{font-size:16px}
+  .progress-row{max-width:100%}
+  .mini-art{width:40px;height:40px}
+  .player-status{display:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .category{transition:none}
+}
+
+
+/* ECHORA SECTION NAVIGATION */
+.section-nav{
+  position:sticky;
+  top:0;
+  z-index:15;
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px 0;
+  margin:26px 0 8px;
+  background:rgba(8,8,8,.96);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  scrollbar-width:none;
+}
+.section-nav::-webkit-scrollbar{display:none}
+.section-tab{
+  flex:0 0 auto;
+  border:1px solid var(--line);
+  background:transparent;
+  color:#999;
+  padding:11px 15px;
+  font:10px var(--mono);
+  letter-spacing:1px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.request-song-tab{display:inline-flex;align-items:center;text-decoration:none}
+.section-tab.active{
+  color:#080808;
+  background:#f5f5f5;
+  border-color:#f5f5f5;
+}
+.dashboard-view{display:none;animation:sectionIn .22s ease}
+.discover-note{margin:22px 0 8px;padding:15px;border:1px solid var(--line);color:#888;font:11px/1.7 var(--mono)}
+.discover-note strong{color:#eee;font-weight:500}
+.dashboard-view.active{display:block}
+@keyframes sectionIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.view-heading{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  margin:30px 0 22px;
+}
+.view-heading h2{font-size:clamp(25px,5vw,36px);letter-spacing:-1px}
+.view-heading span{color:#777;font:10px var(--mono);letter-spacing:2px;text-align:right}
+.account-panel{margin:28px 0 8px;padding:17px 19px}
+.account-top{margin-bottom:10px;flex-direction:row;align-items:center}
+.account-top strong{font-size:13px}
+.account-fields{grid-template-columns:1fr 1fr}
+.account-message{margin-top:8px}
+.account-user{font-size:11px}
+.account-actions{margin-top:9px}
+.account-actions button{padding:10px 14px}
+
+@media(max-width:650px){
+  main{padding:30px 5% 42px}
+  .eyebrow{margin-bottom:15px}
+  h1{font-size:clamp(42px,11vw,64px);letter-spacing:-2.8px;line-height:1.02}
+  .intro{margin-top:13px;font-size:13px;line-height:1.6}
+  .account-panel{margin:22px 0 6px;padding:15px}
+  .account-top{flex-direction:row;align-items:center;gap:8px}
+  .account-status{font-size:9px;text-align:right}
+  .section-nav{margin-top:20px;gap:7px;padding:10px 0}
+  .section-tab{padding:10px 12px;font-size:9px}
+  .view-heading{margin:26px 0 18px}
+  .section-title{margin:30px 0 18px}
+  .featured{min-height:0}
+  .feature-art{min-height:190px}
+  .feature-info{padding:23px}
+  .feature-info h3{font-size:29px}
+  .categories{padding:6px 2px;gap:10px}
+  .category{height:100px;min-height:100px;padding:14px}
+  .category.active{transform:scale(1.025)}
+}
+
+/* ACCOUNT + CLOUD UPLOAD */
+.account-panel{
+  margin:42px 0 10px;
+  border:1px solid var(--line);
+  background:#101010;
+  padding:22px;
+}
+.account-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.account-top strong{font-size:14px;letter-spacing:.5px}
+.account-status{font:10px var(--mono);letter-spacing:1px;color:#999}
+.account-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.account-fields input,.upload-form input,.upload-form select{
+  width:100%;background:#080808;border:1px solid var(--line);padding:13px;color:#fff;outline:none;font:12px var(--mono);min-width:0
+}
+.account-fields input:focus,.upload-form input:focus,.upload-form select:focus{border-color:#aaa}
+.account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.account-entry-actions{flex-direction:column}
+.account-entry-actions button{width:100%;min-height:46px}
+.guest-modal{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px}
+.guest-modal.open{display:flex}
+.guest-dialog{width:min(100%,440px);background:#111;border:1px solid #555;padding:26px;box-shadow:0 20px 80px #000}
+.guest-dialog h3{font-size:21px;letter-spacing:.5px;margin-bottom:13px}
+.guest-dialog p{font-size:13px;color:#bbb;line-height:1.75}
+.guest-dialog .modal-actions{flex-direction:column}
+.guest-dialog .modal-actions button{min-height:45px}
+.account-actions button,.modal-actions button{
+  border:1px solid #777;background:#eee;color:#080808;padding:12px 16px;font:11px var(--mono);font-weight:700;letter-spacing:1px;cursor:pointer
+}
+.account-actions .secondary,.modal-actions .secondary{background:transparent;color:#ddd;border-color:var(--line)}
+.account-message{font:11px var(--mono);color:#aaa;line-height:1.6;margin-top:12px;min-height:16px;overflow-wrap:anywhere}
+.account-user{font-size:12px;color:#aaa;line-height:1.7;overflow-wrap:anywhere}
+.account-user strong{color:#fff}
+.upload-limit{font:10px var(--mono);letter-spacing:1px;color:#888;margin-top:10px}
+.track.has-delete{grid-template-columns:45px minmax(0,1fr) auto auto 38px}
+.cloud-delete{
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.13);border-radius:50%;
+  background:#191919;color:#aaa;font:22px/1 var(--sans);cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s,transform .2s;
+}
+.cloud-delete:hover{background:#292929;border-color:#888;color:#fff;transform:scale(1.05)}
+.cloud-delete:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.upload-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.file-dropzone{
+  display:flex;align-items:center;gap:14px;width:100%;min-height:92px;padding:16px;
+  border:1px dashed #666;background:linear-gradient(135deg,#171717,#0b0b0b);
+  color:#eee;text-align:left;cursor:pointer;transition:border-color .2s,background .2s;
+}
+.file-dropzone:hover,.file-dropzone:focus-visible{border-color:#ddd;background:#191919}
+.file-drop-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #555;border-radius:50%;font-size:21px}
+.file-drop-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.file-drop-copy strong{font-size:12px;letter-spacing:.5px}
+.file-drop-copy span{overflow:hidden;color:#888;font:10px/1.5 var(--mono);text-overflow:ellipsis;white-space:nowrap}
+
+/* ECHORA PLAYBACK ERROR — custom recovery dialog */
+.playback-error-modal{position:fixed;inset:0;z-index:6000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.88)}
+.playback-error-modal.open{display:flex}
+.playback-error-dialog{width:min(100%,430px);padding:27px;background:#111;border:1px solid #555;box-shadow:0 20px 80px #000}
+.playback-error-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:17px;border:1px solid #777;border-radius:50%;color:#eee;font:20px var(--mono)}
+.playback-error-dialog h3{margin:0 0 11px;color:var(--white);font:700 21px var(--sans)}
+.playback-error-dialog p{margin:0;color:#aaa;font:13px/1.7 var(--sans)}
+.playback-error-dialog .modal-actions{display:flex;gap:10px;margin-top:22px}
+.playback-error-dialog .modal-actions button{flex:1;min-height:45px;padding:11px 12px;border:1px solid #777;background:#eee;color:#080808;font:700 10px var(--mono);letter-spacing:.8px;cursor:pointer}
+.playback-error-dialog .modal-actions button.secondary{background:transparent;color:#ddd;border-color:var(--line)}
+@media(max-width:600px){.playback-error-dialog{padding:22px}.playback-error-dialog .modal-actions button{padding:10px 7px}}
+
+.upload-toast{
+  position:fixed;left:50%;bottom:110px;z-index:5000;display:flex;align-items:center;gap:12px;
+  width:min(420px,calc(100vw - 28px));padding:15px 17px;
+  border:1px solid #555;background:rgba(20,20,20,.97);color:#f5f5f5;
+  box-shadow:0 16px 55px #000b;opacity:0;pointer-events:none;
+  transform:translate(-50%,14px);transition:opacity .22s,transform .22s;
+}
+.upload-toast.show{opacity:1;transform:translate(-50%,0)}
+.upload-toast-mark{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid #777;border-radius:50%;font-size:16px}
+.upload-toast-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.upload-toast-copy strong{font-size:12px;letter-spacing:.5px}
+.upload-toast-copy span{color:#aaa;font-size:11px;line-height:1.5}
+@media(max-width:650px){
+  .track.has-delete{grid-template-columns:28px 40px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
+  .cloud-delete{width:31px;height:31px;font-size:20px}
+  .upload-toast{bottom:128px}
+}
+.upload-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px}
+.upload-modal.open{display:flex}
+.upload-form{width:min(100%,440px);background:#111;border:1px solid #444;padding:25px;box-shadow:0 20px 80px #000}
+.upload-form h3{font-size:22px;margin-bottom:8px}
+.upload-form p{font-size:12px;color:#888;line-height:1.6;margin-bottom:18px}
+.upload-form label{display:block;font:10px var(--mono);letter-spacing:1px;color:#999;margin:14px 0 7px}
+.upload-form input[type=file]{padding:10px}
+.upload-form select{appearance:auto}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1}
+@media(max-width:600px){
+ .account-panel{padding:17px;margin-top:30px}
+ .account-fields{grid-template-columns:1fr}
+ .account-top{align-items:flex-start;flex-direction:column}
+ .upload-form{padding:20px}
+}
+
+/* LOGIN GATE: keep the music experience hidden until authentication succeeds. */
+body.auth-locked{
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body.auth-locked main > :not(.account-panel){
+  display:none !important;
+}
+body.auth-locked footer,
+body.auth-locked .player,
+body.auth-locked .upload-modal{
+  display:none !important;
+}
+body.auth-locked .account-panel{
+  position:fixed;
+  z-index:2000;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:min(440px,calc(100vw - 32px));
+  margin:0;
+  padding:28px;
+  background:#111;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 24px 90px rgba(0,0,0,.75);
+}
+body.auth-locked .account-top{
+  display:block;
+  margin-bottom:22px;
+}
+body.auth-locked .account-top strong{
+  display:block;
+  font-size:19px;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+body.auth-locked .account-status{
+  display:inline-block;
+  font-size:9px;
+}
+body.auth-locked .account-message{
+  margin-top:16px;
+}
+@media(max-width:600px){
+  body.auth-locked .account-panel{padding:23px}
+}
+
+
+/* ECHORA DELETE CONFIRMATION — matched to the site's monochrome design */
+.delete-modal{
+  position:fixed;
+  inset:0;
+  z-index:4000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.86);
+}
+.delete-modal.open{display:flex}
+.delete-dialog{
+  width:min(100%,440px);
+  padding:26px;
+  background:#111;
+  border:1px solid #555;
+  border-radius:0;
+  box-shadow:0 20px 80px #000;
+}
+.delete-dialog h3{
+  margin:0 0 13px;
+  color:var(--white);
+  font:700 21px var(--sans);
+  letter-spacing:.5px;
+}
+.delete-dialog p{
+  margin:0;
+  color:#bbb;
+  font:13px/1.75 var(--sans);
+  overflow-wrap:anywhere;
+}
+.delete-dialog .modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.delete-dialog .modal-actions button{
+  flex:1;
+  min-height:45px;
+  border:1px solid #777;
+  border-radius:0;
+  background:#eee;
+  color:#080808;
+  padding:12px 16px;
+  font:700 11px var(--mono);
+  letter-spacing:1px;
+  cursor:pointer;
+}
+.delete-dialog .modal-actions button.secondary{
+  background:transparent;
+  color:#ddd;
+  border-color:var(--line);
+}
+.delete-dialog .modal-actions button:disabled{
+  opacity:.55;
+  cursor:wait;
+}
+@media(max-width:600px){
+  .delete-dialog{padding:22px;width:min(100%,400px)}
+  .delete-dialog .modal-actions{flex-direction:row}
+  .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
+}
+
+
+
+/* ECHORA UPLOAD ALTERNATIVE — shown only when Supabase reports a storage-capacity error */
+.upload-unavailable-modal{
+  position:fixed;inset:0;z-index:4500;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(0,0,0,.88);
+}
+.upload-unavailable-modal.open{display:flex}
+.upload-unavailable-dialog{
+  width:min(100%,440px);padding:27px;background:#111;border:1px solid #555;
+  box-shadow:0 20px 80px #000;text-align:left;
+}
+.upload-unavailable-mark{
+  width:42px;height:42px;display:grid;place-items:center;margin-bottom:18px;
+  border:1px solid #666;border-radius:50%;color:#eee;font-size:19px;
+}
+.upload-unavailable-dialog h3{margin:0 0 12px;color:var(--white);font:700 21px var(--sans);letter-spacing:.2px}
+.upload-unavailable-dialog p{margin:0;color:#bbb;font:13px/1.75 var(--sans)}
+.upload-unavailable-dialog .modal-actions{display:flex;gap:10px;margin-top:22px}
+.upload-unavailable-dialog .modal-actions button{flex:1;min-height:45px;padding:12px 10px;border:1px solid #777;background:#eee;color:#080808;font:700 10px var(--mono);letter-spacing:.8px;cursor:pointer}
+.upload-unavailable-dialog .modal-actions button.secondary{background:transparent;color:#ddd;border-color:var(--line)}
+@media(max-width:600px){.upload-unavailable-dialog{padding:22px}.upload-unavailable-dialog .modal-actions button{min-height:44px;padding:11px 7px}}
+
+/* ECHORA MOBILE FALLBACK: phones that request Chrome's desktop site.
+   Touch devices keep the compact mobile layout even if the browser reports
+   a wide desktop CSS viewport after Google sign-in. */
+@media (pointer:coarse){
+  html,body{max-width:100%;overflow-x:hidden}
+  header{height:65px;padding:0 5%}
+  main{width:100%;max-width:100%;padding:30px 5% 42px}
+  h1{font-size:clamp(42px,11vw,64px);letter-spacing:-2.8px;line-height:1.02}
+  .eyebrow{margin-bottom:15px}
+  .intro{margin-top:13px;font-size:13px;line-height:1.6}
+  .account-panel{margin:22px 0 6px;padding:15px}
+  .account-top{flex-direction:row;align-items:center;gap:8px}
+  .account-status{font-size:9px;text-align:right}
+  .account-fields{grid-template-columns:1fr}
+  .section-nav{margin-top:20px;gap:7px;padding:10px 0}
+  .section-tab{padding:10px 12px;font-size:9px}
+  .view-heading{margin:26px 0 18px}
+  .section-title{margin:30px 0 18px}
+  .featured{grid-template-columns:1fr;min-height:0}
+  .feature-art{min-height:190px}
+  .feature-info{padding:23px}
+  .feature-info h3{font-size:29px}
+  .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 2px}
+  .category{height:100px;min-height:100px;padding:14px}
+  .category.active{transform:scale(1.025)}
+  .track{grid-template-columns:28px 40px minmax(0,1fr) auto auto;gap:8px;padding:14px 5px}
+  .track.has-delete{grid-template-columns:28px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
+  .track-info strong{font-size:13px}
+  .track-info span{font-size:10px}
+  .favorite-button{width:30px;font-size:21px}
+  .cloud-delete{width:31px;height:31px;font-size:20px}
+  .player{min-height:112px;padding:10px 12px;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .now-playing{grid-column:1;grid-row:1;gap:8px}
+  .mini-art{width:40px;height:40px}
+  .now-text strong{font-size:12px}
+  .now-text span{font-size:10px}
+  .controls{grid-column:1/-1;grid-row:2;min-width:0}
+  .volume-area{grid-column:2;grid-row:1;gap:7px}
+  #volume{width:55px}
+  .control-buttons{gap:18px}
+  .control-buttons button{font-size:16px}
+  .progress-row{max-width:100%}
+  .player-status{display:none}
+
+  /* ECHORA MOBILE FOOTER: compact spacing like the Music page */
+  main{padding-bottom:16px}
+  footer{padding:18px 12px 28px}
+  .footer-links{justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-bottom:10px}
+  .footer-links a{font-size:10px;letter-spacing:1.2px;white-space:nowrap}
+  .footer-credit{font-size:9px;letter-spacing:1.5px;line-height:1.6}
+
+  .upload-toast{bottom:128px}
+  body.auth-locked .account-panel{width:min(440px,calc(100vw - 32px));padding:23px}
+  .upload-form{width:min(100%,440px);padding:20px}
+  .delete-dialog{width:min(100%,400px);padding:22px}
+  .delete-dialog .modal-actions{flex-direction:row}
+  .delete-dialog .modal-actions button{min-height:44px;padding:11px 8px}
+}
+
+
+/* ECHORA same-tab request page: keep the music player mounted underneath. */
+#requestsPageOverlay{position:fixed;inset:0;z-index:99999;background:#080808;display:none}
+#requestsPageOverlay.is-open{display:block}
+#requestsPageFrame{display:block;width:100%;height:100%;border:0;background:#080808}
 
 /* Remove the default blue mobile tap flash without changing ECHORA interactions. */
 *,
@@ -536,1848 +1014,1701 @@ footer{
 *::after {
   -webkit-tap-highlight-color: transparent;
 }
-
-
-/* ECHORA OWNER STUDIO — QUICK NAVIGATION */
-.owner-quick-nav{
- position:sticky;top:0;z-index:900;display:flex;gap:8px;overflow-x:auto;
- padding:12px max(5%,calc((100% - 1200px)/2));background:rgba(8,8,8,.94);
- border-bottom:1px solid var(--line);backdrop-filter:blur(14px);scrollbar-width:thin;
-}
-.owner-quick-nav a{
- flex:0 0 auto;padding:10px 12px;border:1px solid #333;color:#aaa;text-decoration:none;
- font:10px var(--mono);letter-spacing:.8px;white-space:nowrap;transition:.2s;
-}
-.owner-quick-nav a:hover,.owner-quick-nav a:focus-visible{color:#080808;background:#f5f5f5;border-color:#f5f5f5;outline:none}
-.owner-quick-nav a:active{opacity:.75}
-#dashboard .section{scroll-margin-top:76px}
-#dashboard .section:first-child{margin-top:28px}
-
-/* ECHORA-THEMED CONFIRMATION / NOTICE DIALOG */
-.echora-dialog-backdrop{
- position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
- padding:18px;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);
-}
-.echora-dialog-backdrop.hidden{display:none!important}
-.echora-dialog{
- width:min(420px,100%);background:#0b0b0b;border:1px solid #454545;padding:25px;
- box-shadow:0 20px 70px #000b;animation:echoraDialogIn .18s ease-out;
-}
-@keyframes echoraDialogIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.echora-dialog-kicker{font:10px var(--mono);letter-spacing:2px;color:#888;margin-bottom:13px}
-.echora-dialog h2{font-size:22px;line-height:1.2}
-.echora-dialog p{margin-top:12px;color:#aaa;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
-.echora-dialog-actions{display:flex;gap:10px;margin-top:24px}
-.echora-dialog-actions button{flex:1;min-height:44px}
-.echora-dialog-actions .dialog-cancel{background:transparent;color:#eee;border-color:#444}
-.echora-dialog-actions .dialog-danger{background:#f5f5f5;color:#080808}
-.echora-toast{
- position:fixed;right:20px;bottom:20px;z-index:4000;width:min(390px,calc(100% - 40px));
- padding:16px 18px;background:#101010;color:#f5f5f5;border:1px solid #444;
- box-shadow:0 12px 40px #0009;font:12px/1.7 var(--mono);overflow-wrap:anywhere;
-}
-.echora-toast.error{border-color:#8d4444}
-.echora-toast[hidden]{display:none}
-@media(max-width:600px){
- .owner-quick-nav{padding:10px 5%;gap:6px}
- .owner-quick-nav a{padding:9px 10px;font-size:9px}
- .echora-dialog{padding:21px}
- .echora-dialog-actions{flex-direction:column}
- .echora-toast{right:12px;bottom:12px;width:calc(100% - 24px)}
-}
-
- 
-.field-hint{display:block;margin-top:9px;color:var(--muted,#888);font-size:12px;line-height:1.5}
-.cover-preview{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px;border:1px solid var(--line,#333)}
-.cover-preview img{width:58px;height:58px;object-fit:cover;background:#111}
-.cover-preview span{min-width:0;overflow-wrap:anywhere;color:var(--muted,#aaa);font-size:13px}
-
-.edit-cover-preview-wrap{margin:10px 0 12px;width:112px;height:112px;border:1px solid rgba(255,255,255,.18);background:#111;overflow:hidden}
-.edit-cover-preview-wrap[hidden]{display:none!important}
-.edit-cover-preview{display:block;width:100%;height:100%;object-fit:cover}
-.edit-cover-help{display:block;margin-top:8px;color:#999;font-size:11px;line-height:1.6}
-#editCoverFile{width:100%;color:#bbb}
-
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- ECHORA MAINTENANCE MODE -->
+<script src="./maintenance.js?v=2"></script>
+
 </head>
 
-<body>
+<body class="auth-locked">
 
 <header>
- <a class="brand" href="music.html">ECHORA</a>
-
- <div class="header-actions">
-  <a class="back" href="music.html">BACK TO MUSIC ↗</a>
-  <button class="secondary hidden" id="logoutBtn" type="button">LOG OUT</button>
- </div>
+  <a href="index.html" class="brand">ECHORA</a>
+  <a href="index.html" class="back">← BACK HOME</a>
 </header>
-
-<nav class="owner-quick-nav hidden" id="ownerQuickNav" aria-label="Owner Studio quick navigation">
- <a href="#overviewSection">OVERVIEW</a>
- <a href="#communitySection">COMMUNITY</a>
- <a href="#publishSection">PUBLISH</a>
- <a href="#collectionSection">COLLECTION</a>
- <a href="#supportSection">REPORTS</a>
- <a href="#maintenanceSection">MAINTENANCE</a>
-</nav>
 
 <main>
 
- <div class="eyebrow">ECHORA / PRIVATE ACCESS</div>
+<div class="eyebrow">ECHORA / MUSIC EXPERIENCE</div>
 
- <h1>Owner<br>Studio.</h1>
+<h1>YOUR WORLD.<br>YOUR SOUND.</h1>
 
- <p class="intro">
-  Your music. Your collection. Your control.
-  Manage the songs published on ECHORA.
- </p>
+<p class="intro">
+Find your sound. Make every moment yours.
+</p>
 
- <!-- LOGIN -->
-
- <section class="panel" id="loginPanel">
-
-  <div class="eyebrow">OWNER AUTHENTICATION</div>
-
-  <h2>Welcome back.</h2>
-
-  <p class="section-description">
-   Sign in with your authorized Google account to access Owner Studio.
-  </p>
-
-  <button class="full" id="googleLoginBtn" type="button">
-   CONTINUE WITH GOOGLE
-  </button>
-
-  <div class="status" id="loginStatus" role="status"></div>
-
- </section>
-
- <!-- DASHBOARD -->
-
- <section id="dashboard" class="hidden">
-
-  <!-- STORAGE OVERVIEW -->
-
-  <div class="section" id="overviewSection">
-   <div class="eyebrow">00 / ECHORA OVERVIEW</div>
-   <h2>Your storage &amp; public library.</h2>
-   <p class="section-description">Monitor all users’ personal-upload storage in Supabase and the number of public songs hosted on GitHub.</p>
-
-   <div class="overview-grid">
-    <div class="overview-card">
-     <div class="overview-label">TOTAL PERSONAL UPLOAD STORAGE / SUPABASE</div>
-     <div class="overview-value" id="storageUsed">CHECKING...</div>
-     <div class="overview-note" id="storageNote">Calculating all personal uploads in Supabase...</div>
-     <div class="usage-track"><div class="usage-fill" id="storageFill"></div></div>
-    </div>
-    <div class="overview-card">
-     <div class="overview-label">PERSONAL UPLOADS</div>
-     <div class="overview-value" id="personalSongCount">—</div>
-     <div class="overview-note" id="personalSongNote">Loading personal uploads...</div>
-    </div>
-    <div class="overview-card">
-     <div class="overview-label">PUBLIC SONGS / GITHUB</div>
-     <div class="overview-value" id="githubSongCount">—</div>
-     <div class="overview-note" id="githubSongNote">Loading published song count...</div>
-    </div>
-   </div>
-   <button class="secondary full" id="refreshOverviewBtn" type="button">↻ REFRESH OVERVIEW</button>
+<section class="account-panel" aria-label="ECHORA account">
+  <div class="account-top">
+    <strong>YOUR ECHORA ACCOUNT</strong>
+    <span class="account-status" id="accountStatus">NOT SIGNED IN</span>
   </div>
-
-  <!-- PERSONAL UPLOAD MANAGEMENT -->
-
-  <div class="section" id="communitySection">
-   <div class="section-head">
-    <div>
-     <div class="eyebrow">01 / COMMUNITY LIBRARY</div>
-     <h2>Personal uploads.</h2>
+  <div id="signedOutView">
+    <div class="account-actions account-entry-actions">
+      <button type="button" id="googleSignInButton">CONTINUE WITH GOOGLE</button>
+      <button type="button" class="secondary" id="continueGuestButton">CONTINUE AS GUEST</button>
     </div>
-   </div>
-   <p class="section-description">View songs uploaded by ECHORA listeners. As the owner, you can remove an upload and its stored file to free Supabase storage.</p>
-   <div class="panel">
-    <div id="personalSongList" class="status song-list-scroll" role="region" aria-label="Personal songs list" tabindex="0">Loading personal uploads...</div>
-    <button class="secondary full" id="refreshPersonalSongsBtn" type="button">↻ REFRESH PERSONAL UPLOADS</button>
-    <div class="status" id="personalSongStatus" role="status"></div>
-   </div>
   </div>
-
-  <!-- UPLOAD -->
-
-  <div class="section" id="publishSection">
-
-   <div class="eyebrow">01 / PUBLISH</div>
-
-   <h2>Publish new music.</h2>
-
-   <p class="section-description">
-    Add a new song to the public ECHORA Music collection.
-   </p>
-
-   <div class="panel">
-
-    <form id="uploadForm">
-
-     <div class="field">
-      <label for="songTitle">SONG TITLE</label>
-      <input id="songTitle" required maxlength="120" placeholder="Enter song title">
-     </div>
-
-     <div class="field">
-      <label for="songArtist">ARTIST</label>
-      <input id="songArtist" required maxlength="120" placeholder="Enter artist name">
-     </div>
-
-     <div class="field">
-      <label for="songMood">MOOD</label>
-      <select id="songMood">
-       <option>Chill</option>
-       <option>Romantic</option>
-       <option>Energetic</option>
-       <option>Sad</option>
-       <option>Focus</option>
-      </select>
-     </div>
-
-     <div class="field">
-      <label for="coverImageFile">COVER IMAGE / OPTIONAL</label>
-      <input id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
-      <small class="field-hint">Choose JPG, PNG or WebP · Maximum 2 MB</small>
-      <div id="coverImagePreview" class="cover-preview hidden">
-       <img id="coverPreviewImage" alt="Selected song cover preview">
-       <span id="coverImageName"></span>
-      </div>
-     </div>
-
-     <div class="field">
-      <label for="songFile">MP3 FILE / MAXIMUM 8 MB</label>
-      <input id="songFile" type="file" accept=".mp3,audio/mpeg" required>
-     </div>
-
-     <button class="full" id="publishBtn" type="submit">
-      PUBLISH SONG ↗
-     </button>
-
-     <div class="status" id="uploadStatus" role="status"></div>
-
-    </form>
-
-   </div>
-  </div>
-
-  <!-- SONG MANAGEMENT -->
-
-  <div class="section" id="collectionSection">
-
-   <div class="section-head">
-    <div>
-     <div class="eyebrow">02 / YOUR COLLECTION</div>
-     <h2>Published songs.</h2>
+  <div id="signedInView" hidden>
+    <div class="account-user" id="accountUserLabel">SIGNED IN AS <strong id="accountUserEmail"></strong></div>
+    <div class="upload-limit" id="accountLimit">YOUR PERSONAL MUSIC LIBRARY</div>
+    <div class="account-actions">
+      <button type="button" class="secondary" id="signOutButton">LOG OUT</button>
     </div>
-   </div>
-
-   <p class="section-description">
-    Edit song information or remove a song from public ECHORA Music.
-   </p>
-
-   <div class="panel">
-
-    <input id="publishedSongSearch" type="search" placeholder="Search published songs by title, artist or mood..." aria-label="Search published songs" autocomplete="off">
-
-    <div id="songList" class="status song-list-scroll" role="region" aria-label="Published songs list" tabindex="0">
-     Loading songs...
-    </div>
-
-    <button class="secondary full" id="refreshBtn" type="button">
-     ↻ REFRESH COLLECTION
-    </button>
-
-   </div>
-
   </div>
+  <div class="account-message" id="accountMessage" aria-live="polite">Sign in with Google to access your personal music uploads across devices, or continue as a guest.</div>
+</section>
 
-  <!-- PROBLEM REPORT INBOX -->
+<nav class="section-nav" aria-label="Music sections">
+  <button class="section-tab active" type="button" data-section="discover">01&nbsp; DISCOVER</button>
+  <button class="section-tab" type="button" data-section="echoraMusic">02&nbsp; ECHORA MUSIC</button>
+  <button class="section-tab" type="button" data-section="favorites">03&nbsp; FAVOURITES</button>
+  <button class="section-tab" type="button" data-section="recent">04&nbsp; RECENT</button>
+  <button class="section-tab" type="button" data-section="library">05&nbsp; MY LIBRARY</button>
+  <a class="section-tab request-song-tab" href="requests.html" id="openRequestsPage">06&nbsp; REQUEST A SONG ↗</a>
+</nav>
 
-  <div class="section" id="supportSection">
-
-   <div class="section-head">
-    <div>
-     <div class="eyebrow">03 / USER SUPPORT</div>
-     <h2>Problem reports.</h2>
+<section class="dashboard-view active" id="discoverView" data-view="discover" aria-label="Discover music">
+  <div class="section-title"><h2>Featured</h2><span>01 / EXPLORE</span></div>
+  <section class="featured">
+    <div class="feature-art"><div class="disc" id="featureDisc"></div></div>
+    <div class="feature-info">
+      <small>WELCOME TO ECHORA</small>
+      <h3>Feel every sound.</h3>
+      <p>A place where music meets moments. Discover your next favourite sound.</p>
+      <button class="feature-button" type="button" id="browseLibraryButton">EXPLORE MUSIC ↗</button>
     </div>
-    <div class="report-count" id="reportCount">LOADING...</div>
-   </div>
+  </section>
 
-   <p class="section-description">
-    Read problems reported by ECHORA listeners and update their review status.
-   </p>
+  <div class="section-title"><h2>Explore moods</h2><span>02 / DISCOVER</span></div>
+  <section class="categories">
+    <button class="category" data-mood="Chill"><strong>Chill</strong><span>01 / RELAX</span></button>
+    <button class="category" data-mood="Romantic"><strong>Romantic</strong><span>02 / FEEL</span></button>
+    <button class="category" data-mood="Energetic"><strong>Energetic</strong><span>03 / MOVE</span></button>
+    <button class="category" data-mood="Sad"><strong>Sad</strong><span>04 / EMOTIONS</span></button>
+    <button class="category" data-mood="Focus"><strong>Focus</strong><span>05 / CONCENTRATE</span></button>
+    <button class="category active" data-mood="All"><strong>All time</strong><span>06 / CLASSICS</span></button>
+  </section>
+  <div class="discover-note">Choose a mood, then explore <strong>ECHORA MUSIC</strong> for public tracks or <strong>MY LIBRARY</strong> for your own uploads.</div>
+</section>
 
-   <div class="panel">
-    <div class="report-actions" style="margin-top:0;margin-bottom:18px">
-     <button type="button" class="secondary active" id="showPendingReports">PENDING</button>
-     <button type="button" class="secondary" id="showReviewedReports">REVIEWED</button>
-     <button type="button" class="secondary" id="showAllReports">ALL</button>
-    </div>
-    <div id="reportList" class="status song-list-scroll" role="region" aria-label="Problem reports list" tabindex="0">Loading problem reports...</div>
-    <button class="secondary full" id="refreshReportsBtn" type="button">↻ REFRESH REPORTS</button>
-   </div>
-
+<section class="dashboard-view" id="echoraMusicView" data-view="echoraMusic" aria-label="Public ECHORA music">
+  <div class="view-heading"><h2>ECHORA Music</h2><span id="publicTrackCount">03 / TRACKS</span></div>
+  <div class="library-tools">
+    <input class="search" type="search" id="publicSearchInput" placeholder="SEARCH ECHORA SONGS..." aria-label="Search ECHORA songs">
   </div>
+  <div class="track-list public-track-scroll" id="publicTrackList" role="region" aria-label="ECHORA public song list" tabindex="0"></div>
+</section>
 
+<section class="dashboard-view" id="favoritesView" data-view="favorites" aria-label="Favourite songs">
+  <div class="view-heading"><h2>Favourites ♡</h2><span id="favoriteCount">00 / SAVED</span></div>
+  <div class="track-list" id="favoriteList"></div>
+</section>
 
-  <!-- SITE MAINTENANCE CONTROL -->
-  <div class="section" id="maintenanceSection">
-   <div class="eyebrow">04 / SITE CONTROL</div>
-   <h2>Maintenance mode.</h2>
-   <p class="section-description">Temporarily show a maintenance page to visitors while you update ECHORA. Your owner account will remain accessible.</p>
-   <div class="panel">
-    <div class="overview-label">CURRENT WEBSITE STATUS</div>
-    <div class="overview-value" id="maintenanceStatus">CHECKING...</div>
-    <div class="overview-note" id="maintenanceNote">Loading the central maintenance setting...</div>
-    <button class="full" id="maintenanceToggleBtn" type="button" disabled>LOADING...</button>
-    <div class="status" id="maintenanceMessage" role="status" aria-live="polite"></div>
-   </div>
+<section class="dashboard-view" id="recentView" data-view="recent" aria-label="Recently played songs">
+  <div class="view-heading"><h2>Recently played</h2><span id="recentCount">00 / TRACKS</span></div>
+  <div class="track-list" id="recentList"></div>
+</section>
+
+<section class="dashboard-view" id="libraryView" data-view="library" aria-label="Music library">
+  <div class="view-heading"><h2>Your library</h2><span id="trackCount">03 / TRACKS</span></div>
+  <div class="library-tools">
+    <input class="search" type="search" id="searchInput" placeholder="SEARCH SONGS OR ARTISTS..." aria-label="Search songs or artists">
+    <button class="upload-button" id="openUploadButton" type="button">+ ADD YOUR MUSIC</button>
   </div>
-
- </section>
+  <div class="track-list" id="trackList"></div>
+</section>
 
 </main>
 
+
+<div class="guest-modal" id="guestModal" role="dialog" aria-modal="true" aria-labelledby="guestHeading">
+  <div class="guest-dialog">
+    <h3 id="guestHeading">CONTINUE AS GUEST?</h3>
+    <p>Explore the music. Enjoy the sound. Guest access lets you listen to songs available in ECHORA, while your personal music library awaits when you sign in. ♡</p>
+    <div class="account-message">Guests can listen to public ECHORA songs, but cannot upload or delete songs, access personal music libraries, or sync a personal collection across devices.</div>
+    <div class="modal-actions">
+      <button type="button" id="confirmGuestButton">OKAY, CONTINUE AS GUEST</button>
+      <button type="button" class="secondary" id="cancelGuestButton">GO BACK</button>
+    </div>
+  </div>
+</div>
+
+<div class="upload-modal" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadHeading">
+  <form class="upload-form" id="uploadForm">
+    <h3 id="uploadHeading">Add your music</h3>
+    <p>Your song will be saved privately to your ECHORA account and available when you log in on another device.</p>
+    <label for="cloudSongFile">SONG FILE</label>
+    <input class="upload-file-input" id="cloudSongFile" type="file" accept="audio/*" required aria-describedby="selectedSongFileName">
+    <button class="file-dropzone" type="button" id="chooseCloudFileButton" aria-label="Choose an audio file">
+      <span class="file-drop-icon" aria-hidden="true">↥</span>
+      <span class="file-drop-copy">
+        <strong>CHOOSE YOUR AUDIO</strong>
+        <span id="selectedSongFileName">MP3, WAV, M4A and other supported audio files</span>
+      </span>
+    </button>
+    <label for="cloudSongTitle">SONG NAME</label>
+    <input id="cloudSongTitle" type="text" maxlength="120" placeholder="Enter song name" required>
+    <label for="cloudSongArtist">ARTIST</label>
+    <input id="cloudSongArtist" type="text" maxlength="120" placeholder="Artist name" value="Unknown Artist">
+    <label for="cloudSongMood">MOOD / CATEGORY</label>
+    <select id="cloudSongMood" required>
+      <option value="Chill">Chill</option>
+      <option value="Romantic">Romantic</option>
+      <option value="Energetic">Energetic</option>
+      <option value="Sad">Sad</option>
+      <option value="Focus">Focus</option>
+    </select>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="cancelUploadButton">CANCEL</button>
+      <button type="submit" id="saveUploadButton">UPLOAD SONG</button>
+    </div>
+    <div class="account-message" id="uploadMessage" aria-live="polite"></div>
+  </form>
+</div>
+
+
+
+<div class="upload-unavailable-modal" id="uploadUnavailableModal" role="dialog" aria-modal="true" aria-labelledby="uploadUnavailableHeading" aria-describedby="uploadUnavailableMessage">
+  <div class="upload-unavailable-dialog">
+    <div class="upload-unavailable-mark" aria-hidden="true">↗</div>
+    <h3 id="uploadUnavailableHeading">Unable to upload your song</h3>
+    <p id="uploadUnavailableMessage">We're sorry! Your song couldn't be uploaded right now due to a temporary limitation.<br><br>You can submit your song through our <strong>Request a Song</strong> section instead. Our team will review your request.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="closeUploadUnavailableButton">MAYBE LATER</button>
+      <button type="button" id="goToSongRequestButton">GO TO REQUEST A SONG</button>
+    </div>
+  </div>
+</div>
+
+<div class="delete-modal" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteHeading" aria-describedby="deleteMessage">
+  <div class="delete-dialog">
+    <h3 id="deleteHeading">DELETE SONG?</h3>
+    <p id="deleteMessage">Are you sure you want to delete this song from your ECHORA account?</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="cancelDeleteButton">CANCEL</button>
+      <button type="button" id="confirmDeleteButton">DELETE SONG</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="playback-error-modal" id="playbackErrorModal" role="dialog" aria-modal="true" aria-labelledby="playbackErrorHeading" aria-describedby="playbackErrorMessage">
+  <div class="playback-error-dialog">
+    <div class="playback-error-mark" aria-hidden="true">!</div>
+    <h3 id="playbackErrorHeading">Unable to play this song</h3>
+    <p id="playbackErrorMessage">ECHORA couldn't load this audio right now. Please check your connection and try again.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" id="closePlaybackErrorButton">CLOSE</button>
+      <button type="button" id="retryPlaybackButton">TRY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<div class="upload-toast" id="echoraToast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="upload-toast-mark" id="echoraToastMark" aria-hidden="true">✓</span>
+  <span class="upload-toast-copy"><strong id="echoraToastTitle">ECHORA</strong><span id="echoraToastMessage">Your song is ready.</span></span>
+</div>
+
 <footer>
- ECHORA — ECHO YOUR WORLD.
+  <nav class="footer-links" aria-label="Website information">
+    <a href="about.html" id="aboutHelpLink">ABOUT &amp; HELP</a>
+    <a href="owner.html" id="ownerStudioLink" hidden>OWNER STUDIO ↗</a>
+  </nav>
+  <div class="footer-credit">ECHORA © 2026 — CREATED BY SAMEER</div>
 </footer>
 
-<!-- ECHORA THEMED CONFIRMATION DIALOG -->
-<div class="echora-dialog-backdrop hidden" id="echoraDialogBackdrop">
- <section class="echora-dialog" role="alertdialog" aria-modal="true" aria-labelledby="echoraDialogTitle" aria-describedby="echoraDialogText">
-  <div class="echora-dialog-kicker">ECHORA / CONFIRM ACTION</div>
-  <h2 id="echoraDialogTitle">Are you sure?</h2>
-  <p id="echoraDialogText"></p>
-  <div class="echora-dialog-actions">
-   <button type="button" class="dialog-cancel" id="echoraDialogCancel">CANCEL</button>
-   <button type="button" class="dialog-danger" id="echoraDialogConfirm">CONFIRM</button>
-  </div>
- </section>
+<div class="player">
+
+<div class="now-playing">
+<div class="mini-art" id="miniArt"><span class="mini-art-fallback">E</span><img id="miniArtImage" alt="Current song cover" loading="eager"></div>
+<div class="now-text">
+<strong id="songTitle">Choose a song</strong>
+<span id="songArtist">ECHORA MUSIC</span>
 </div>
-<div class="echora-toast" id="echoraToast" role="status" aria-live="polite" hidden></div>
+</div>
 
-<!-- EDIT MODAL -->
+<div class="controls">
 
-<div class="modal-backdrop hidden" id="editModal">
+<div class="control-buttons">
+<button id="shuffleButton" onclick="toggleShuffle()" aria-label="Turn shuffle on" title="Shuffle">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 7h2.5c4.5 0 6 10 10 10H21M16 16l5 1-5 4M4 17h2.5c1.8 0 3.1-1.5 4.2-3.2M14 8.2c.8-.7 1.6-1.2 2.5-1.2H21M16 3l5 1-5 4" /></svg>
+</button>
+<button onclick="previousSong()" aria-label="Previous song" title="Previous">⏮</button>
+<button class="play-button" id="playButton" onclick="togglePlay()" aria-label="Play">
+<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+</button>
+<button onclick="nextSong()" aria-label="Next song" title="Next">⏭</button>
+<button id="repeatButton" onclick="toggleRepeat()" aria-label="Turn repeat on" title="Repeat current song">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" /></svg>
+</button>
+</div>
 
- <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editHeading">
-
-  <div class="modal-top">
-   <div>
-    <div class="eyebrow">SONG MANAGEMENT</div>
-    <h2 id="editHeading">Edit song.</h2>
-   </div>
-
-   <button class="close-btn" id="closeEditBtn" type="button" aria-label="Close">
-    ×
-   </button>
-  </div>
-
-  <form id="editForm">
-
-   <div class="field">
-    <label for="editTitle">SONG TITLE</label>
-    <input id="editTitle" required maxlength="120">
-   </div>
-
-   <div class="field">
-    <label for="editArtist">ARTIST</label>
-    <input id="editArtist" required maxlength="120">
-   </div>
-
-   <div class="field">
-    <label for="editMood">MOOD</label>
-    <select id="editMood">
-     <option>Chill</option>
-     <option>Romantic</option>
-     <option>Energetic</option>
-     <option>Sad</option>
-     <option>Focus</option>
-    </select>
-   </div>
-
-   <div class="field">
-    <label for="editCoverFile">COVER IMAGE / OPTIONAL</label>
-    <div id="editCoverPreviewWrap" class="edit-cover-preview-wrap" hidden>
-     <img id="editCoverPreview" class="edit-cover-preview" alt="Current song cover preview">
-    </div>
-    <input id="editCoverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
-    <small class="edit-cover-help">Choose JPG, PNG or WebP · Maximum 2 MB. Leave empty to keep the current cover.</small>
-   </div>
-
-   <div class="status" id="editStatus" role="status"></div>
-
-   <div class="modal-actions">
-    <button type="submit" id="saveEditBtn">SAVE CHANGES</button>
-    <button type="button" class="secondary" id="cancelEditBtn">CANCEL</button>
-   </div>
-
-  </form>
-
- </div>
+<div class="progress-row">
+<span id="currentTime">0:00</span>
+<input type="range" id="progress" min="0" max="100" value="0">
+<span id="duration">0:00</span>
+</div>
 
 </div>
+
+<div class="volume-area">
+<span>VOL</span>
+<input type="range" id="volume" min="0" max="1" step="0.01" value="0.7">
+</div>
+
+<div class="player-status" id="playerStatus">READY TO PLAY</div>
+
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+<div id="requestsPageOverlay" aria-hidden="true"><iframe id="requestsPageFrame" title="ECHORA Song Requests" src="about:blank"></iframe></div>
 
 <script>
-"use strict";
 
-/* =========================================
-   ECHORA OWNER STUDIO
-========================================= */
+/* ECHORA SUPABASE CONNECTION */
+const SUPABASE_URL = "https://caqhlbidqqlksetyhnnm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const ECHORA_OWNER_EMAIL = "sameerking91220@gmail.com";
+let currentUser = null;
+let guestMode = sessionStorage.getItem("echora_guest_mode")==="true";
+let cloudSongIds = new Set();
+let cloudLoadRequest = 0;
+let publicSongsLoadRequest = 0;
+let uploadInProgress = false;
+let toastTimer = null;
 
-const SUPABASE_URL =
-"https://caqhlbidqqlksetyhnnm.supabase.co";
+function showEchoraToast(message,title="ECHORA",mark="✓"){
+  const toast=document.getElementById("echoraToast");
+  document.getElementById("echoraToastTitle").textContent=title;
+  document.getElementById("echoraToastMessage").textContent=message;
+  document.getElementById("echoraToastMark").textContent=mark;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),3600);
+}
 
-const SUPABASE_KEY =
-"sb_publishable_06AKPI3zLCpQL-8rseGJ_A_ntwHbS4H";
+const audio=document.getElementById("audio");
+const playButton=document.getElementById("playButton");
+const progress=document.getElementById("progress");
+const volume=document.getElementById("volume");
+const trackList=document.getElementById("trackList");
+const favoriteList=document.getElementById("favoriteList");
+const recentList=document.getElementById("recentList");
 
-const OWNER_EMAIL =
-"sameerking91220@gmail.com";
+document.getElementById("closePlaybackErrorButton").addEventListener("click",closePlaybackError);
+document.getElementById("retryPlaybackButton").addEventListener("click",retryCurrentSong);
+document.getElementById("playbackErrorModal").addEventListener("click",event=>{
+  if(event.target.id==="playbackErrorModal")closePlaybackError();
+});
 
-const FUNCTION_URL =
-SUPABASE_URL + "/functions/v1/echora-github-upload";
+// Catch media errors that occur after audio.play() initially resolves.
+audio.addEventListener("error",()=>{
+  if(playbackPreparing||currentIndex<0||!audio.src)return;
+  setPlayIcon(false);
+  document.getElementById("featureDisc").classList.remove("playing");
+  document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+  const failedSong=songs[currentIndex];
+  showPlaybackError("ECHORA couldn't load "+(failedSong?.title||"this song")+". Please check your connection or try again.");
+});
 
-const PERSONAL_OWNER_FUNCTION_URL =
-SUPABASE_URL + "/functions/v1/echora-owner-delete-song";
+function setPlayIcon(isPlaying){
+playButton.innerHTML=isPlaying
+? '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>'
+: '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
+}
 
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY,
- {
-  auth:{
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true,
-   flowType:"pkce"
+function updatePlayerArtwork(song){
+  const art=document.getElementById("miniArt");
+  const image=document.getElementById("miniArtImage");
+  if(!art||!image)return;
+  const cover=String(song?.coverUrl||"").trim();
+  if(cover){
+    image.onload=()=>art.classList.add("has-image");
+    image.onerror=()=>{art.classList.remove("has-image");image.removeAttribute("src");};
+    image.src=cover;
+  }else{
+    art.classList.remove("has-image");
+    image.removeAttribute("src");
   }
- }
+}
+
+/* ANDROID / BROWSER MEDIA NOTIFICATION */
+const echoraMediaSession=("mediaSession" in navigator)?navigator.mediaSession:null;
+
+function updateMediaSessionMetadata(song){
+  if(!echoraMediaSession||!song)return;
+  try{
+    const artwork=song.coverUrl
+      ? [{src:song.coverUrl,sizes:"512x512"}]
+      : [];
+    echoraMediaSession.metadata=new MediaMetadata({
+      title:song.title||"ECHORA",
+      artist:song.artist||"Unknown Artist",
+      album:"ECHORA",
+      artwork
+    });
+  }catch(error){
+    console.warn("ECHORA media metadata could not be updated.",error);
+  }
+}
+
+function updateMediaSessionPosition(){
+  if(!echoraMediaSession||typeof echoraMediaSession.setPositionState!=="function")return;
+  if(!Number.isFinite(audio.duration)||audio.duration<=0||!Number.isFinite(audio.currentTime))return;
+  try{
+    echoraMediaSession.setPositionState({
+      duration:audio.duration,
+      playbackRate:audio.playbackRate||1,
+      position:Math.min(audio.currentTime,audio.duration)
+    });
+  }catch(error){
+    // Some browsers temporarily reject position updates while media is loading.
+  }
+}
+
+if(echoraMediaSession){
+  try{
+    echoraMediaSession.setActionHandler("play",()=>togglePlay());
+    echoraMediaSession.setActionHandler("pause",()=>audio.pause());
+    echoraMediaSession.setActionHandler("previoustrack",()=>previousSong());
+    echoraMediaSession.setActionHandler("nexttrack",()=>nextSong());
+    echoraMediaSession.setActionHandler("seekto",details=>{
+      if(!Number.isFinite(details.seekTime)||!Number.isFinite(audio.duration))return;
+      if(details.fastSeek&&typeof audio.fastSeek==="function")audio.fastSeek(details.seekTime);
+      else audio.currentTime=Math.max(0,Math.min(details.seekTime,audio.duration));
+      updateMediaSessionPosition();
+    });
+    echoraMediaSession.setActionHandler("seekbackward",details=>{
+      const offset=Number.isFinite(details.seekOffset)?details.seekOffset:10;
+      audio.currentTime=Math.max(0,audio.currentTime-offset);
+      updateMediaSessionPosition();
+    });
+    echoraMediaSession.setActionHandler("seekforward",details=>{
+      const offset=Number.isFinite(details.seekOffset)?details.seekOffset:10;
+      const end=Number.isFinite(audio.duration)?audio.duration:audio.currentTime+offset;
+      audio.currentTime=Math.min(end,audio.currentTime+offset);
+      updateMediaSessionPosition();
+    });
+  }catch(error){
+    console.warn("ECHORA media controls are not fully supported by this browser.",error);
+  }
+}
+
+
+
+let playbackRequestId=0;
+let playbackPreparing=false;
+
+let currentIndex=-1;
+let currentMood="All";
+let searchText="";
+let publicSearchText="";
+let uploadedURLs=[];
+let shuffleEnabled=false;
+let repeatEnabled=false;
+
+/* SONG LIBRARY
+   Public tracks are loaded from the ECHORA database.
+   Personal uploads are loaded from the signed-in user's library.
+   No built-in demo songs are included here.
+*/
+const songs=[];
+
+/* OWNER STUDIO PUBLIC SONGS — LOAD AUTOMATICALLY */
+async function loadOwnerPublishedSongs(){
+  const activeSongId=currentIndex>=0?songs[currentIndex]?.id:null;
+  const requestId=++publicSongsLoadRequest;
+  const {data,error}=await supabaseClient
+    .from("echora_public_songs")
+    .select("id,title,artist,mood,storage_path,cover_url,created_at")
+    .order("created_at",{ascending:false});
+
+  if(requestId!==publicSongsLoadRequest)return;
+  if(error){
+    console.error("Could not load Owner Studio songs:",error);
+    return;
+  }
+
+  const published=[];
+  const seenIds=new Set();
+  (data||[]).forEach(item=>{
+    if(!item?.id||!item.storage_path||seenIds.has(item.id))return;
+    seenIds.add(item.id);
+    published.push({
+      id:"owner-public-"+item.id,
+      databaseId:item.id,
+      title:item.title||"Untitled",
+      artist:item.artist||"Unknown Artist",
+      mood:item.mood||"Chill",
+      src:"",
+      storagePath:item.storage_path,
+      coverUrl:item.cover_url||"",
+      type:"hosted",
+      ownerPublished:true
+    });
+  });
+
+  songs.splice(0,songs.length,
+    ...songs.filter(song=>!song.ownerPublished),
+    ...published
+  );
+  if(activeSongId){
+    const restoredIndex=songs.findIndex(song=>song.id===activeSongId);
+    if(restoredIndex>=0)currentIndex=restoredIndex;
+  }
+  if(currentIndex>=0&&songs[currentIndex]){
+    const activeSong=songs[currentIndex];
+    document.getElementById("songTitle").textContent=activeSong.title;
+    document.getElementById("songArtist").textContent=activeSong.artist;
+    updatePlayerArtwork(activeSong);
+    if(activeSong.type==="hosted")updateMediaSessionMetadata(activeSong);
+  }
+  renderSongs();
+}
+
+/* SAVED DATA */
+
+function loadSavedData(key){
+try{
+const data=JSON.parse(localStorage.getItem(key)||"[]");
+return Array.isArray(data)?data:[];
+}catch(error){
+return [];
+}
+}
+
+// Favourites are isolated by signed-in account. Guest favourites live only
+// in the current browser tab session and are cleared when guest mode is exited.
+let favoriteIds=[];
+let recentlyPlayedIds=loadSavedData("echora_recently_played");
+
+function getFavoritesStorageKey(){
+  return currentUser?.id ? "echora_favorites_user_"+currentUser.id : null;
+}
+
+function loadFavoritesForCurrentContext(){
+  if(currentUser?.id && !guestMode){
+    favoriteIds=loadSavedData(getFavoritesStorageKey());
+  }else if(guestMode){
+    favoriteIds=loadSessionSavedData("echora_guest_favorites");
+  }else{
+    favoriteIds=[];
+  }
+}
+
+function loadSessionSavedData(key){
+  try{
+    const data=JSON.parse(sessionStorage.getItem(key)||"[]");
+    return Array.isArray(data)?data:[];
+  }catch(error){
+    return [];
+  }
+}
+
+function saveFavorites(){
+  try{
+    if(currentUser?.id && !guestMode){
+      localStorage.setItem(getFavoritesStorageKey(),JSON.stringify(favoriteIds));
+    }else if(guestMode){
+      sessionStorage.setItem("echora_guest_favorites",JSON.stringify(favoriteIds));
+    }
+  }catch(error){
+    console.warn("ECHORA favourites could not be saved.",error);
+  }
+}
+
+function saveRecentlyPlayed(){
+localStorage.setItem("echora_recently_played",JSON.stringify(recentlyPlayedIds));
+}
+
+/* HELPERS */
+
+function formatTime(seconds){
+if(!Number.isFinite(seconds))return "0:00";
+const minutes=Math.floor(seconds/60);
+const remaining=Math.floor(seconds%60);
+return minutes+":"+String(remaining).padStart(2,"0");
+}
+
+function isFavorite(song){
+return favoriteIds.includes(song.id);
+}
+
+function getSongById(id){
+return songs.find(song=>song.id===id);
+}
+
+function showPlaybackError(message){
+  const modal=document.getElementById("playbackErrorModal");
+  const messageNode=document.getElementById("playbackErrorMessage");
+  if(messageNode)messageNode.textContent=message||"ECHORA couldn't load this audio right now. Please check your connection and try again.";
+  if(modal)modal.classList.add("open");
+}
+
+function closePlaybackError(){
+  document.getElementById("playbackErrorModal")?.classList.remove("open");
+}
+
+async function retryCurrentSong(){
+  closePlaybackError();
+  if(currentIndex>=0)await playSong(currentIndex);
+}
+
+/* FAVOURITES */
+
+function toggleFavorite(id){
+
+if(favoriteIds.includes(id)){
+favoriteIds=favoriteIds.filter(item=>item!==id);
+}else{
+favoriteIds.unshift(id);
+}
+
+saveFavorites();
+renderSongs();
+
+}
+
+/* RECENTLY PLAYED */
+
+function addToRecentlyPlayed(index){
+
+if(index<0||index>=songs.length)return;
+
+const id=songs[index].id;
+
+recentlyPlayedIds=recentlyPlayedIds.filter(item=>item!==id);
+recentlyPlayedIds.unshift(id);
+
+recentlyPlayedIds=recentlyPlayedIds.slice(0,20);
+
+saveRecentlyPlayed();
+renderCollections();
+
+}
+
+/* CREATE TRACK ROWS */
+
+function createTrackRow(song,position){
+
+const songIndex=songs.findIndex(item=>item.id===song.id);
+
+const row=document.createElement("div");
+row.className="track"+(songIndex===currentIndex?" current":"")+(song.type==="cloud"?" has-delete":"");
+
+const number=document.createElement("span");
+number.className="track-number";
+number.textContent=String(position+1).padStart(2,"0");
+
+const artwork=document.createElement("div");
+artwork.className="track-art";
+artwork.setAttribute("aria-hidden","true");
+if(song.coverUrl){
+  const cover=document.createElement("img");
+  cover.src=song.coverUrl;
+  cover.alt="";
+  cover.loading="lazy";
+  cover.onerror=()=>{artwork.textContent="E";};
+  artwork.appendChild(cover);
+}else{
+  artwork.textContent="E";
+}
+
+const info=document.createElement("div");
+info.className="track-info";
+
+const title=document.createElement("strong");
+title.textContent=song.title;
+
+const artist=document.createElement("span");
+artist.textContent=song.artist+" · "+song.mood;
+
+info.append(title,artist);
+
+const action=document.createElement("button");
+action.className="track-action";
+action.type="button";
+const isCurrent=songIndex===currentIndex;
+const isPlaying=isCurrent&&!audio.paused;
+action.textContent=isPlaying?"Ⅱ":"▶";
+action.title=isCurrent?(isPlaying?"Pause this song":"Resume this song"):"Play "+song.title;
+action.setAttribute("aria-label",action.title);
+action.addEventListener("click",event=>{
+  event.stopPropagation();
+  if(songIndex===-1)return;
+  if(songIndex===currentIndex){
+    togglePlay();
+  }else{
+    playSong(songIndex);
+  }
+});
+
+const heart=document.createElement("button");
+heart.className="favorite-button"+(isFavorite(song)?" is-favorite":"");
+heart.type="button";
+heart.innerHTML=isFavorite(song)?"♥":"♡";
+heart.setAttribute("aria-label",isFavorite(song)?"Remove from favourites":"Add to favourites");
+
+heart.addEventListener("click",event=>{
+event.stopPropagation();
+toggleFavorite(song.id);
+});
+
+row.append(number,artwork,info,action,heart);
+
+if(song.type==="cloud"){
+  const removeButton=document.createElement("button");
+  removeButton.className="cloud-delete";
+  removeButton.type="button";
+  removeButton.textContent="×";
+  removeButton.title="Delete your uploaded song";
+  removeButton.setAttribute("aria-label","Delete "+song.title);
+  removeButton.addEventListener("click",event=>{
+    event.stopPropagation();
+    openDeleteConfirmation(song);
+  });
+  row.appendChild(removeButton);
+}
+
+row.addEventListener("click",()=>{
+if(songIndex!==-1)playSong(songIndex);
+});
+
+return row;
+
+}
+
+/* RENDER A TRACK COLLECTION */
+
+function renderTrackCollection(container,list,message){
+
+container.innerHTML="";
+
+if(list.length===0){
+container.innerHTML='<div class="empty">'+message+'</div>';
+return;
+}
+
+list.forEach((song,position)=>{
+container.appendChild(createTrackRow(song,position));
+});
+
+}
+
+/* RENDER FAVOURITES AND RECENTLY PLAYED */
+
+function renderCollections(){
+
+const favorites=favoriteIds
+.map(getSongById)
+.filter(Boolean);
+
+const recent=recentlyPlayedIds
+.map(getSongById)
+.filter(Boolean);
+
+document.getElementById("favoriteCount").textContent=
+String(favorites.length).padStart(2,"0")+" / SAVED";
+
+document.getElementById("recentCount").textContent=
+String(recent.length).padStart(2,"0")+" / TRACKS";
+
+renderTrackCollection(
+favoriteList,
+favorites,
+"NO FAVOURITES YET.<br>TAP THE ♡ BESIDE A SONG TO SAVE IT."
 );
 
-const $ = id => document.getElementById(id);
-
-const loginPanel = $("loginPanel");
-const dashboard = $("dashboard");
-const loginStatus = $("loginStatus");
-const uploadStatus = $("uploadStatus");
-const songList = $("songList");
-
-let currentUser = null;
-let busy = false;
-let editingSongId = null;
-let deleteConfirmationId = null;
-let problemReports = [];
-let reportFilter = "Pending";
-
-/* =========================================
-   STATUS
-========================================= */
-
-function message(element,text,error=false){
- element.textContent = text;
- element.style.color = error ? "#ff7777" : "#aaa";
-}
-
-/* ECHORA-THEMED DIALOGS: avoid browser-native confirm/alert popups. */
-let echoraDialogResolver = null;
-let echoraToastTimer = null;
-function echoraConfirm(title,text,confirmLabel="CONFIRM"){
- const backdrop = $("echoraDialogBackdrop");
- $("echoraDialogTitle").textContent = title;
- $("echoraDialogText").textContent = text;
- $("echoraDialogConfirm").textContent = confirmLabel;
- backdrop.classList.remove("hidden");
- $("echoraDialogCancel").focus();
- return new Promise(resolve=>{echoraDialogResolver=resolve;});
-}
-function finishEchoraConfirm(result){
- $("echoraDialogBackdrop").classList.add("hidden");
- const resolver=echoraDialogResolver;
- echoraDialogResolver=null;
- if(resolver)resolver(result);
-}
-$("echoraDialogCancel").addEventListener("click",()=>finishEchoraConfirm(false));
-$("echoraDialogConfirm").addEventListener("click",()=>finishEchoraConfirm(true));
-$("echoraDialogBackdrop").addEventListener("click",event=>{
- if(event.target === $("echoraDialogBackdrop"))finishEchoraConfirm(false);
-});
-document.addEventListener("keydown",event=>{
- if(event.key === "Escape" && !$("echoraDialogBackdrop").classList.contains("hidden"))finishEchoraConfirm(false);
-});
-function showEchoraToast(text,error=false){
- const toast=$("echoraToast");
- toast.textContent=text;
- toast.classList.toggle("error",!!error);
- toast.hidden=false;
- clearTimeout(echoraToastTimer);
- echoraToastTimer=setTimeout(()=>{toast.hidden=true;},6000);
-}
-
-/* =========================================
-   CENTRAL MAINTENANCE MODE
-========================================= */
-
-let maintenanceEnabled = false;
-
-function renderMaintenanceStatus(enabled){
- maintenanceEnabled = !!enabled;
- $("maintenanceStatus").textContent = maintenanceEnabled ? "MAINTENANCE ON" : "SITE LIVE";
- $("maintenanceNote").textContent = maintenanceEnabled
-  ? "Visitors will see the maintenance screen on pages where the maintenance check has been installed."
-  : "ECHORA is available to visitors.";
- const button = $("maintenanceToggleBtn");
- button.textContent = maintenanceEnabled ? "TURN MAINTENANCE OFF" : "TURN MAINTENANCE ON";
- button.classList.toggle("secondary", maintenanceEnabled);
- button.disabled = false;
-}
-
-async function loadMaintenanceStatus(){
- const button = $("maintenanceToggleBtn");
- button.disabled = true;
- button.textContent = "LOADING...";
- message($("maintenanceMessage"), "Loading maintenance setting...");
- try{
-  const {data,error} = await db
-   .from("echora_site_settings")
-   .select("maintenance_enabled")
-   .eq("id",1)
-   .single();
-  if(error)throw error;
-  renderMaintenanceStatus(data.maintenance_enabled);
-  message($("maintenanceMessage"), "Maintenance setting connected.");
- }catch(error){
-  console.error("ECHORA maintenance status:", error);
-  $("maintenanceStatus").textContent = "UNAVAILABLE";
-  $("maintenanceNote").textContent = "The maintenance setting could not be loaded.";
-  button.disabled = true;
-  button.textContent = "SETUP REQUIRED";
-  message($("maintenanceMessage"), "Create the Supabase maintenance settings table using the SQL instructions before using this control. " + (error.message || ""), true);
- }
-}
-
-async function toggleMaintenanceMode(){
- if(busy)return;
-
- // Only the authenticated owner may change the central website setting.
- if(!currentUser || currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()){
-  message($("maintenanceMessage"), "Owner access is required to change maintenance mode.", true);
-  return;
- }
-
- const nextValue = !maintenanceEnabled;
-
- // Always ask before taking the public website offline.
- if(nextValue){
-  const confirmed = await echoraConfirm(
-   "Turn maintenance ON?",
-   "Visitors on connected public pages will see the ECHORA maintenance screen. Your Owner Studio will remain accessible.",
-   "TURN ON"
-  );
-  if(!confirmed)return;
- }
-
- busy = true;
- const button = $("maintenanceToggleBtn");
- button.disabled = true;
- button.textContent = "SAVING...";
- message($("maintenanceMessage"), "Updating the website status...");
- try{
-  const {data,error} = await db
-   .from("echora_site_settings")
-   .update({
-    maintenance_enabled: nextValue,
-    updated_at: new Date().toISOString()
-   })
-   .eq("id",1)
-   .select("maintenance_enabled")
-   .single();
-  if(error)throw error;
-  renderMaintenanceStatus(data.maintenance_enabled);
-  message($("maintenanceMessage"), data.maintenance_enabled
-   ? "Maintenance mode is ON. Visitors will see the maintenance screen on updated public pages."
-   : "Maintenance mode is OFF. ECHORA is live again.");
- }catch(error){
-  console.error("ECHORA maintenance update:", error);
-  button.disabled = false;
-  button.textContent = maintenanceEnabled ? "TURN MAINTENANCE OFF" : "TURN MAINTENANCE ON";
-  message($("maintenanceMessage"), "Could not update maintenance mode: " + (error.message || "Unknown error"), true);
- }finally{
-  busy = false;
- }
-}
-
-$("maintenanceToggleBtn").addEventListener("click",toggleMaintenanceMode);
-
-function showDashboard(user){
-
- currentUser = user;
-
- const isOwner =
- user?.email?.toLowerCase() === OWNER_EMAIL.toLowerCase();
-
- loginPanel.classList.toggle("hidden",isOwner);
- dashboard.classList.toggle("hidden",!isOwner);
- $("ownerQuickNav").classList.toggle("hidden",!isOwner);
- $("logoutBtn").classList.toggle("hidden",!isOwner);
-
- if(isOwner){
-  message(loginStatus,"");
-  startOwnerRealtime();
-  loadSongs();
-  loadProblemReports();
-  loadStorageUsage();
-  loadPersonalUploads();
-  loadMaintenanceStatus();
- }else if(user){
-  message(loginStatus,"This account does not have owner access.",true);
- }
-}
-
-/* =========================================
-   GOOGLE LOGIN
-========================================= */
-
-$("googleLoginBtn").addEventListener("click",async function(){
-
- if(busy)return;
-
- busy = true;
-
- const btn = $("googleLoginBtn");
-
- btn.disabled = true;
- btn.textContent = "OPENING GOOGLE...";
-
- message(loginStatus,"Connecting to Google...");
-
- try{
-
-  const redirectUrl =
-   window.location.origin + window.location.pathname;
-
-  const {data,error} = await db.auth.signInWithOAuth({
-   provider:"google",
-   options:{
-    redirectTo:redirectUrl,
-    queryParams:{
-     access_type:"offline",
-     prompt:"select_account"
-    }
-   }
-  });
-
-  if(error)throw error;
-
-  if(!data?.url){
-   throw new Error("Google login URL was not created.");
-  }
-
-  window.location.assign(data.url);
-
- }catch(error){
-
-  console.error("ECHORA Google login:",error);
-
-  message(loginStatus,error.message || "Google login failed.",true);
-
-  btn.disabled = false;
-  btn.textContent = "CONTINUE WITH GOOGLE";
-  busy = false;
- }
-});
-
-/* =========================================
-   AUTH SESSION
-========================================= */
-
-async function checkSession(){
-
- try{
-
-  const {data,error} = await db.auth.getSession();
-
-  if(error)throw error;
-
-  if(data.session?.user){
-   showDashboard(data.session.user);
-  }else{
-   showDashboard(null);
-  }
-
- }catch(error){
-
-  message(loginStatus,error.message,true);
-
- }
-}
-
-db.auth.onAuthStateChange((event,session)=>{
-
- if(event === "SIGNED_IN" || event === "INITIAL_SESSION"){
-  showDashboard(session?.user || null);
- }
-
- if(event === "SIGNED_OUT"){
-
-  stopOwnerRealtime();
-  currentUser = null;
-
-  dashboard.classList.add("hidden");
-  $("ownerQuickNav").classList.add("hidden");
-  loginPanel.classList.remove("hidden");
-
-  $("logoutBtn").classList.add("hidden");
-  $("googleLoginBtn").disabled = false;
-  $("googleLoginBtn").textContent = "CONTINUE WITH GOOGLE";
-
- }
-});
-
-checkSession();
-
-/* =========================================
-   AUTHORIZED FUNCTION REQUEST
-========================================= */
-
-async function ownerRequest(body){
-
- const {data:{session},error} = await db.auth.getSession();
-
- if(error)throw error;
-
- if(!session)throw new Error("Please sign in again.");
-
- const response = await fetch(FUNCTION_URL,{
-  method:"POST",
-  headers:{
-   "Content-Type":"application/json",
-   "Authorization":"Bearer " + session.access_token,
-   "apikey":SUPABASE_KEY
-  },
-  body:JSON.stringify(body)
- });
-
- const result = await response.json();
-
- if(!response.ok){
-  throw new Error(
-   (result.error || "Request failed.") +
-   (result.details ? " " + result.details : "")
-  );
- }
-
- return result;
-}
-
-async function personalOwnerRequest(body){
- const {data:{session},error}=await db.auth.getSession();
- if(error)throw error;
- if(!session)throw new Error("Please sign in again.");
- const response=await fetch(PERSONAL_OWNER_FUNCTION_URL,{
-  method:"POST",
-  headers:{
-   "Content-Type":"application/json",
-   "Authorization":"Bearer "+session.access_token,
-   "apikey":SUPABASE_KEY
-  },
-  body:JSON.stringify(body)
- });
- const result=await response.json();
- if(!response.ok){
-  throw new Error((result.error||"Request failed.")+(result.details?" "+result.details:""));
- }
- return result;
-}
-
-/* =========================================
-   PERSONAL UPLOADS / OWNER MANAGEMENT
-========================================= */
-
-let personalUploads=[];
-let personalDeleteId=null;
-
-function displayUploadDate(value){
- if(!value)return "DATE UNAVAILABLE";
- const date=new Date(value);
- if(Number.isNaN(date.getTime()))return "DATE UNAVAILABLE";
- return date.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-}
-
-async function loadPersonalUploads(){
- const list=$("personalSongList");
- const count=$("personalSongCount");
- const note=$("personalSongNote");
- if(!list||!currentUser||currentUser.email?.toLowerCase()!==OWNER_EMAIL.toLowerCase())return;
- list.textContent="Loading personal uploads...";
- count.textContent="...";
- note.textContent="Fetching all listener uploads...";
- try{
-  const result=await personalOwnerRequest({action:"list"});
-  personalUploads=Array.isArray(result.songs)?result.songs:[];
-  count.textContent=String(personalUploads.length);
-  note.textContent=personalUploads.length===1?"1 listener upload in Supabase":""+personalUploads.length+" listener uploads in Supabase";
-  renderPersonalUploads();
- }catch(error){
-  console.error("ECHORA personal uploads:",error);
-  list.textContent="Could not load personal uploads: "+error.message;
-  count.textContent="—";
-  note.textContent="Personal upload count unavailable.";
- }
-}
-
-function renderPersonalUploads(){
- const list=$("personalSongList");
- list.innerHTML="";
- if(!personalUploads.length){
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent="NO PERSONAL UPLOADS FOUND.";
-  list.appendChild(empty);
-  return;
- }
- personalUploads.forEach(song=>{
-  const row=document.createElement("div");
-  row.className="personal-song";
-  const top=document.createElement("div");
-  top.className="personal-song-top";
-  const info=document.createElement("div");
-  info.className="personal-song-info";
-  const title=document.createElement("strong");
-  title.textContent=song.title||"Untitled song";
-  const artist=document.createElement("span");
-  artist.className="artist";
-  artist.textContent=song.artist||"Unknown artist";
-  const meta=document.createElement("span");
-  meta.className="personal-song-meta";
-  meta.textContent="UPLOADED BY  "+(song.uploader_email||"Unknown uploader")+"\nADDED  "+displayUploadDate(song.created_at);
-  info.append(title,artist,meta);
-  const actions=document.createElement("div");
-  actions.className="personal-song-actions";
-  const remove=document.createElement("button");
-  remove.type="button";
-  remove.className="danger";
-  remove.textContent=personalDeleteId===song.id?"CANCEL":"REMOVE UPLOAD";
-  remove.addEventListener("click",()=>togglePersonalDelete(song.id,row));
-  actions.appendChild(remove);
-  top.append(info,actions);
-  row.appendChild(top);
-  if(personalDeleteId===song.id){
-   const confirm=document.createElement("div");
-   confirm.className="personal-delete-confirm";
-   const warning=document.createElement("span");
-   warning.textContent="DELETE THIS USER'S FILE AND SONG RECORD?";
-   const yes=document.createElement("button");
-   yes.type="button";
-   yes.className="danger";
-   yes.textContent="YES, DELETE";
-   yes.addEventListener("click",()=>deletePersonalUpload(song.id,yes));
-   confirm.append(warning,yes);
-   row.appendChild(confirm);
-  }
-  list.appendChild(row);
- });
-}
-
-function togglePersonalDelete(songId){
- personalDeleteId=personalDeleteId===songId?null:songId;
- renderPersonalUploads();
-}
-
-async function deletePersonalUpload(songId,button){
- if(busy)return;
- busy=true;
- button.disabled=true;
- button.textContent="DELETING...";
- message($("personalSongStatus"),"Removing the uploaded file and its record...");
- try{
-  await personalOwnerRequest({action:"delete",songId});
-  personalUploads=personalUploads.filter(song=>song.id!==songId);
-  personalDeleteId=null;
-  message($("personalSongStatus"),"Personal upload deleted successfully. Storage overview refreshed.");
-  renderPersonalUploads();
-  await Promise.all([loadStorageUsage(),loadPersonalUploads()]);
- }catch(error){
-  console.error("ECHORA personal upload delete:",error);
-  message($("personalSongStatus"),"Could not delete upload: "+error.message,true);
-  button.disabled=false;
-  button.textContent="YES, DELETE";
- }finally{
-  busy=false;
- }
-}
-
-$("refreshPersonalSongsBtn").addEventListener("click",()=>{
- loadPersonalUploads();
- loadStorageUsage();
-});
-
-$("coverImageFile").addEventListener("change",()=>{
- const file = $("coverImageFile").files[0];
- const preview = $("coverImagePreview");
- const image = $("coverPreviewImage");
- const name = $("coverImageName");
- if(!file){
-  preview.classList.add("hidden");
-  image.removeAttribute("src");
-  name.textContent="";
-  return;
- }
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-  message(uploadStatus,"Please choose a JPG, PNG or WebP cover image.",true);
-  $("coverImageFile").value="";
-  preview.classList.add("hidden");
-  return;
- }
- if(file.size > 2 * 1024 * 1024){
-  message(uploadStatus,"The cover image must be 2 MB or smaller.",true);
-  $("coverImageFile").value="";
-  preview.classList.add("hidden");
-  return;
- }
- image.src=URL.createObjectURL(file);
- name.textContent=file.name;
- preview.classList.remove("hidden");
-});
-
-/* =========================================
-   UPLOAD SONG
-========================================= */
-
-$("uploadForm").addEventListener("submit",async function(event){
-
- event.preventDefault();
-
- if(busy)return;
-
- const title = $("songTitle").value.trim();
- const artist = $("songArtist").value.trim();
- const mood = $("songMood").value;
- const coverImage = $("coverImageFile").files[0] || null;
- const file = $("songFile").files[0];
-
- if(!title || !artist || !file){
-  message(uploadStatus,"Please complete all required fields.",true);
-  return;
- }
-
- if(!file.name.toLowerCase().endsWith(".mp3")){
-  message(uploadStatus,"Please select an MP3 file.",true);
-  return;
- }
-
- if(file.size > 8 * 1024 * 1024){
-  message(uploadStatus,"The MP3 must be 8 MB or smaller for GitHub upload.",true);
-  return;
- }
-
- if(coverImage){
-  const allowedCoverTypes = ["image/jpeg","image/png","image/webp"];
-  if(!allowedCoverTypes.includes(coverImage.type)){
-   message(uploadStatus,"Please choose a JPG, PNG or WebP cover image.",true);
-   return;
-  }
-  if(coverImage.size > 2 * 1024 * 1024){
-   message(uploadStatus,"The cover image must be 2 MB or smaller.",true);
-   return;
-  }
- }
-
- busy = true;
-
- const btn = $("publishBtn");
-
- btn.disabled = true;
- btn.textContent = "UPLOADING...";
-
- try{
-
-  message(uploadStatus,"Preparing your song for GitHub...");
-
-  const base64 = await new Promise((resolve,reject)=>{
-   const reader = new FileReader();
-   reader.onload = ()=>{
-    const result = String(reader.result);
-    resolve(result.split(",")[1]);
-   };
-   reader.onerror = ()=>reject(new Error("Could not read the MP3 file."));
-   reader.readAsDataURL(file);
-  });
-
-  let coverBase64 = "";
-  let coverFileName = "";
-
-  if(coverImage){
-   coverBase64 = await new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=>{
-     const result = String(reader.result);
-     resolve(result.split(",")[1]);
-    };
-    reader.onerror = ()=>reject(new Error("Could not read the cover image."));
-    reader.readAsDataURL(coverImage);
-   });
-
-   const coverExtension = coverImage.type === "image/png" ? "png" :
-    coverImage.type === "image/webp" ? "webp" : "jpg";
-   const coverBase = (title || "echora-cover")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g,"-")
-    .replace(/^-+|-+$/g,"")
-    .slice(0,70) || "echora-cover";
-   coverFileName = coverBase + "-" + Date.now() + "." + coverExtension;
-  }
-
-  const safeName =
-   file.name
-    .replace(/[^a-zA-Z0-9._-]/g,"-")
-    .replace(/-+/g,"-")
-    .replace(/\.mp3$/i,"")
-    .slice(0,100) +
-   "-" + Date.now() + ".mp3";
-
-  message(uploadStatus,"Publishing your song to GitHub...");
-
-  const result = await ownerRequest({
-   action:"upload",
-   title,
-   artist,
-   mood,
-   fileName:safeName,
-   fileBase64:base64,
-   coverFileName,
-   coverFileBase64:coverBase64
-  });
-
-  message(uploadStatus,"Song published successfully!");
-
-  $("uploadForm").reset();
-
-  await loadSongs();
-
- }catch(error){
-
-  console.error("ECHORA upload:",error);
-
-  message(uploadStatus,error.message || "Upload failed.",true);
-
- }finally{
-
-  busy = false;
-  btn.disabled = false;
-  btn.textContent = "PUBLISH SONG ↗";
-
- }
-});
-
-/* =========================================
-   STORAGE + PUBLIC SONG OVERVIEW
-========================================= */
-
-const PERSONAL_MUSIC_BUCKET = "echora-music";
-const STORAGE_PLAN_BYTES = 1024 * 1024 * 1024;
-
-function formatBytes(bytes){
- if(!Number.isFinite(bytes) || bytes < 0)return "—";
- if(bytes < 1024)return bytes + " B";
- if(bytes < 1024*1024)return (bytes/1024).toFixed(1) + " KB";
- if(bytes < 1024*1024*1024)return (bytes/(1024*1024)).toFixed(1) + " MB";
- return (bytes/(1024*1024*1024)).toFixed(2) + " GB";
-}
-
-async function listAllBucketFiles(path=""){
- const files=[];
- let offset=0;
- const pageSize=1000;
- while(true){
-  const {data,error}=await db.storage.from(PERSONAL_MUSIC_BUCKET).list(path,{
-   limit:pageSize,
-   offset,
-   sortBy:{column:"name",order:"asc"}
-  });
-  if(error)throw error;
-  const entries=data || [];
-  for(const entry of entries){
-   // Storage folders have no id/metadata; actual uploaded objects have metadata.
-   if(entry.id || entry.metadata){
-    files.push(entry);
-   }else{
-    const childPath=path ? path + "/" + entry.name : entry.name;
-    const nested=await listAllBucketFiles(childPath);
-    files.push(...nested);
-   }
-  }
-  if(entries.length < pageSize)break;
-  offset += pageSize;
- }
- return files;
-}
-
-async function loadStorageUsage(){
- const usedEl=$("storageUsed");
- const noteEl=$("storageNote");
- const fillEl=$("storageFill");
- if(!usedEl)return;
- usedEl.textContent="CHECKING...";
- noteEl.textContent="Calculating all personal uploads stored in Supabase...";
- fillEl.style.width="0%";
- try{
-  // Use the owner-only Edge Function so the count includes every user's
-  // objects in echora-music, not just files visible to the browser session.
-  // GitHub-hosted public songs are stored elsewhere and are not included.
-  const result=await personalOwnerRequest({action:"storage_usage"});
-  const used=Number(result.total_bytes);
-  const files=Number(result.file_count);
-  if(!Number.isFinite(used)||used<0||!Number.isFinite(files)||files<0){
-   throw new Error("The storage usage response was incomplete.");
-  }
-  const percent=Math.min(100,(used/STORAGE_PLAN_BYTES)*100);
-  usedEl.textContent=formatBytes(used);
-  noteEl.textContent=formatBytes(used)+" used · all users' personal uploads · "+files+" files · 1 GB plan reference";
-  fillEl.style.width=percent.toFixed(2)+"%";
-  fillEl.setAttribute("aria-label",percent.toFixed(1)+" percent of 1 GB");
- }catch(error){
-  console.error("ECHORA storage overview:",error);
-  usedEl.textContent="UNAVAILABLE";
-  noteEl.textContent="Could not calculate total Supabase storage: "+(error.message||"Unknown error");
- }
-}
-
-function updatePublicSongCount(count){
- const countEl=$("githubSongCount");
- const noteEl=$("githubSongNote");
- if(!countEl)return;
- countEl.textContent=String(count);
- noteEl.textContent=count === 1 ? "1 song in the public ECHORA collection" : count + " songs in the public ECHORA collection";
-}
-
-/* =========================================
-   LOAD PUBLISHED SONGS
-========================================= */
-
-async function loadSongs(){
-
- if(
-  !currentUser ||
-  currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()
- )return;
-
- songList.textContent = "Loading songs...";
-
- try{
-
-  const {data,error} = await db
-   .from("echora_public_songs")
-   .select("*")
-   .order("created_at",{ascending:false});
-
-  if(error)throw error;
-
-  updatePublicSongCount((data || []).length);
-  songList.innerHTML = "";
-
-  if(!data || data.length === 0){
-
-   const empty = document.createElement("div");
-   empty.className = "empty";
-   empty.textContent = "NO PUBLIC SONGS PUBLISHED YET.";
-
-   songList.appendChild(empty);
-   return;
-
-  }
-
-  data.forEach(song=>{
-
-   const row = document.createElement("div");
-   row.className = "song";
-
-   row.dataset.search = [song.title || "", song.artist || "", song.mood || ""]
-    .join(" ").toLocaleLowerCase();
-
-   const info = document.createElement("div");
-   info.className = "song-info";
-
-   const title = document.createElement("strong");
-   title.textContent = song.title || "Untitled";
-
-   const artist = document.createElement("span");
-   artist.textContent =
-    (song.artist || "Unknown artist") +
-    " · " +
-    (song.mood || "Chill");
-
-   info.append(title,artist);
-
-   const actions = document.createElement("div");
-   actions.className = "song-actions";
-
-   const edit = document.createElement("button");
-   edit.type = "button";
-   edit.className = "edit-btn";
-   edit.textContent = "EDIT";
-
-   edit.addEventListener("click",()=>{
-    openEditModal(song);
-   });
-
-   const del = document.createElement("button");
-   del.type = "button";
-   del.className = "danger";
-   del.textContent = "DELETE";
-
-   del.addEventListener("click",()=>{
-    showDeleteConfirmation(song.id,row,del);
-   });
-
-   actions.append(edit,del);
-   row.append(info,actions);
-
-   songList.appendChild(row);
-
-  });
-
-  const noMatches = document.createElement("div");
-  noMatches.className = "empty hidden";
-  noMatches.id = "publishedSongNoMatches";
-  noMatches.textContent = "NO PUBLISHED SONGS MATCH YOUR SEARCH.";
-  songList.appendChild(noMatches);
-  filterPublishedSongs();
-
- }catch(error){
-
-  console.error("ECHORA song list:",error);
-
-  songList.textContent =
-   "Could not load songs: " + error.message;
-
- }
-}
-
-function filterPublishedSongs(){
- const search = $("publishedSongSearch");
- if(!search)return;
- const query = search.value.trim().toLocaleLowerCase();
- const rows = [...songList.querySelectorAll(".song")];
- let visible = 0;
- rows.forEach(row=>{
-  const match = !query || (row.dataset.search || "").includes(query);
-  row.hidden = !match;
-  if(match)visible++;
- });
- const noMatches = $("publishedSongNoMatches");
- if(noMatches){
-  noMatches.classList.toggle("hidden", rows.length === 0 || visible > 0);
- }
-}
-
-$("publishedSongSearch").addEventListener("input",filterPublishedSongs);
-
-/* =========================================
-   EDIT SONG
-========================================= */
-
-function openEditModal(song){
-
- editingSongId = song.id;
-
- $("editTitle").value = song.title || "";
- $("editArtist").value = song.artist || "";
- $("editMood").value = song.mood || "Chill";
- $("editCoverFile").value = "";
- const previewWrap = $("editCoverPreviewWrap");
- const preview = $("editCoverPreview");
- if(song.cover_url){
-  preview.src = song.cover_url;
-  previewWrap.hidden = false;
- }else{
-  preview.removeAttribute("src");
-  previewWrap.hidden = true;
- }
-
- message($("editStatus"),"");
-
- $("editModal").classList.remove("hidden");
-
- document.body.style.overflow = "hidden";
-
- setTimeout(()=>{
-  $("editTitle").focus();
- },100);
+renderTrackCollection(
+recentList,
+recent,
+"NOTHING PLAYED YET.<br>YOUR RECENT SONGS WILL APPEAR HERE."
+);
 
 }
 
-function closeEditModal(){
-
- if(busy)return;
-
- editingSongId = null;
-
- $("editModal").classList.add("hidden");
-
- document.body.style.overflow = "";
-
- $("editForm").reset();
-
- message($("editStatus"),"");
-
-}
-
-$("closeEditBtn").addEventListener("click",closeEditModal);
-$("cancelEditBtn").addEventListener("click",closeEditModal);
-
-$("editModal").addEventListener("click",event=>{
-
- if(event.target === $("editModal")){
-  closeEditModal();
- }
-
-});
-
-document.addEventListener("keydown",event=>{
-
- if(event.key === "Escape" && !$("editModal").classList.contains("hidden")){
-  closeEditModal();
- }
-
-});
-
-$("editCoverFile").addEventListener("change",function(){
- const file=this.files?.[0];
- const wrap=$("editCoverPreviewWrap");
- const preview=$("editCoverPreview");
- if(!file)return;
- const allowedTypes=["image/jpeg","image/png","image/webp"];
- if(!allowedTypes.includes(file.type)){
-  this.value="";
-  message($("editStatus"),"Choose a JPG, PNG or WebP image.",true);
-  return;
- }
- if(file.size>2*1024*1024){
-  this.value="";
-  message($("editStatus"),"Cover images must be 2 MB or smaller.",true);
-  return;
- }
- preview.src=URL.createObjectURL(file);
- wrap.hidden=false;
- message($("editStatus"),"New cover selected. Save Changes to upload it.");
-});
-
-$("editForm").addEventListener("submit",async function(event){
-
- event.preventDefault();
-
- if(busy || !editingSongId)return;
-
- const title = $("editTitle").value.trim();
- const artist = $("editArtist").value.trim();
- const mood = $("editMood").value;
- const coverFile = $("editCoverFile").files?.[0] || null;
-
- if(!title || !artist){
-
-  message($("editStatus"),"Title and artist are required.",true);
-  return;
-
- }
-
- if(coverFile){
-  if(!["image/jpeg","image/png","image/webp"].includes(coverFile.type)){
-   message($("editStatus"),"Choose a JPG, PNG or WebP image.",true);
-   return;
-  }
-  if(coverFile.size>2*1024*1024){
-   message($("editStatus"),"Cover images must be 2 MB or smaller.",true);
-   return;
-  }
- }
-
- busy = true;
-
- const btn = $("saveEditBtn");
-
- btn.disabled = true;
- btn.textContent = "SAVING...";
-
- message($("editStatus"),"Updating song details...");
-
- try{
-
-  let coverFileName;
-  let coverFileBase64;
-  if(coverFile){
-   coverFileBase64=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
-    reader.onerror=()=>reject(new Error("Could not read the cover image."));
-    reader.readAsDataURL(coverFile);
-   });
-   const extension=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
-   const safeBase=(title||"echora-cover").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)||"echora-cover";
-   coverFileName=safeBase+"-"+Date.now()+"."+extension;
-  }
-
-  const result = await ownerRequest({
-   action:"edit",
-   songId:editingSongId,
-   title,
-   artist,
-   mood,
-   coverFileName,
-   coverFileBase64
-  });
-
-  message(uploadStatus,result.message || "Song updated successfully!");
-
-  editingSongId = null;
-
-  $("editModal").classList.add("hidden");
-  document.body.style.overflow = "";
-
-  $("editForm").reset();
-
-  await loadSongs();
-
- }catch(error){
-
-  console.error("ECHORA edit:",error);
-
-  message($("editStatus"),error.message || "Could not update song.",true);
-
- }finally{
-
-  busy = false;
-  btn.disabled = false;
-  btn.textContent = "SAVE CHANGES";
-
- }
-
-});
-
-/* =========================================
-   DELETE SONG
-========================================= */
-
-function showDeleteConfirmation(songId,row,button){
-
- if(deleteConfirmationId === songId){
-
-  const old = row.querySelector(".delete-confirm");
-
-  if(old)old.remove();
-
-  deleteConfirmationId = null;
-  button.textContent = "DELETE";
-
-  return;
- }
-
- document.querySelectorAll(".delete-confirm").forEach(el=>el.remove());
-
- document.querySelectorAll(".song-actions .danger").forEach(el=>{
-  el.textContent = "DELETE";
- });
-
- deleteConfirmationId = songId;
- button.textContent = "CANCEL";
-
- const confirmBox = document.createElement("div");
- confirmBox.className = "delete-confirm";
-
- const text = document.createElement("span");
- text.textContent = "REMOVE THIS SONG?";
-
- const yes = document.createElement("button");
- yes.type = "button";
- yes.className = "danger";
- yes.textContent = "YES, DELETE";
-
- yes.addEventListener("click",()=>{
-  deleteSong(songId,yes);
- });
-
- confirmBox.append(text,yes);
- row.appendChild(confirmBox);
-
-}
-
-async function deleteSong(songId,button){
-
- if(busy)return;
-
- busy = true;
-
- button.disabled = true;
- button.textContent = "DELETING...";
-
- try{
-
-  const {data:song,error:readError} = await db
-   .from("echora_public_songs")
-   .select("storage_path")
-   .eq("id",songId)
-   .single();
-
-  if(readError)throw readError;
-
-  const storageUrl = String(song?.storage_path || "");
-  const bucketMarker = "/storage/v1/object/public/echora-public-music/";
-
-  if(storageUrl.includes(bucketMarker)){
-
-   const objectPath = decodeURIComponent(
-    storageUrl.split(bucketMarker)[1].split("?")[0]
-   );
-
-   if(!objectPath)throw new Error("Could not identify the stored MP3 file.");
-
-   const {error:storageError} = await db.storage
-    .from("echora-public-music")
-    .remove([objectPath]);
-
-   if(storageError)throw storageError;
-
-   const {error:deleteRowError} = await db
-    .from("echora_public_songs")
-    .delete()
-    .eq("id",songId);
-
-   if(deleteRowError){
-    throw new Error("The MP3 file was removed, but its song record could not be deleted: " + deleteRowError.message);
-   }
-
-  }else{
-
-   // First use the existing secure GitHub deletion function.
-   // If that legacy file cannot be removed there, remove its public
-   // database listing so it no longer appears on the ECHORA website.
-   let githubDeleteError = null;
-
-   try{
-    const result = await ownerRequest({
-     action:"delete",
-     songId
+/* PUBLIC ECHORA MUSIC — HOSTED TRACKS ONLY */
+
+function renderPublicSongs(){
+  const publicTrackList=document.getElementById("publicTrackList");
+  publicTrackList.innerHTML="";
+
+  const publicSongs=songs
+    .map((song,index)=>({...song,index}))
+    .filter(song=>song.type==="hosted")
+    .filter(song=>{
+      const matchesMood=currentMood==="All"||song.mood===currentMood;
+      const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(publicSearchText);
+      return matchesMood&&matchesSearch;
     });
-    if(result?.error)throw new Error(result.error);
-   }catch(functionError){
-    githubDeleteError = functionError;
 
-    const {error:listingDeleteError} = await db
-     .from("echora_public_songs")
-     .delete()
-     .eq("id",songId);
+  document.getElementById("publicTrackCount").textContent=
+    String(songs.filter(song=>song.type==="hosted").length).padStart(2,"0")+" / TRACKS";
 
-    if(listingDeleteError){
-     throw new Error(
-      "The old song could not be removed. GitHub deletion: " +
-      (functionError.message || "failed") +
-      ". Public listing deletion: " + listingDeleteError.message
-     );
-    }
+  if(publicSongs.length===0){
+    publicTrackList.innerHTML='<div class="empty">NO ECHORA SONGS FOUND.<br>TRY ANOTHER SEARCH OR MOOD.</div>';
+  }else{
+    publicSongs.forEach((song,position)=>{
+      publicTrackList.appendChild(createTrackRow(song,position));
+    });
+  }
+}
 
-    message(uploadStatus,"Song removed from the public ECHORA list. Its old GitHub file may remain stored, but it is no longer listed on the website.");
-   }
+/* MY LIBRARY — ONLY SONGS UPLOADED BY THE SIGNED-IN USER */
 
+function renderSongs(){
+  trackList.innerHTML="";
+
+  const personalSongs=songs
+    .map((song,index)=>({...song,index}))
+    .filter(song=>song.type==="cloud")
+    .filter(song=>{
+      const matchesMood=currentMood==="All"||song.mood===currentMood;
+      const matchesSearch=(song.title+" "+song.artist).toLowerCase().includes(searchText);
+      return matchesMood&&matchesSearch;
+    });
+
+  document.getElementById("trackCount").textContent=
+    String(songs.filter(song=>song.type==="cloud").length).padStart(2,"0")+" / TRACKS";
+
+  if(personalSongs.length===0){
+    trackList.innerHTML='<div class="empty">YOUR PERSONAL LIBRARY IS EMPTY.<br>UPLOAD A SONG TO SEE IT HERE.</div>';
+  }else{
+    personalSongs.forEach((song,position)=>{
+      trackList.appendChild(createTrackRow(song,position));
+    });
   }
 
-  deleteConfirmationId = null;
+  renderPublicSongs();
+  renderCollections();
+}
 
-  message(uploadStatus,"Song deleted.");
+/* PLAY SONG — resolve the next URL before interrupting the current audio */
+async function playSong(index){
+  if(index<0||index>=songs.length)return;
 
-  await loadSongs();
+  const requestId=++playbackRequestId;
+  const previousIndex=currentIndex;
+  currentIndex=index;
+  const song=songs[currentIndex];
+  document.getElementById("songTitle").textContent=song.title;
+  document.getElementById("songArtist").textContent=song.artist;
+  updatePlayerArtwork(song);
+  document.getElementById("playerStatus").textContent="PREPARING NEXT SONG...";
+  playbackPreparing=true;
 
- }catch(error){
+  let sourceSwitched=false;
+  try{
+    let lastError=null;
+    let playableURL="";
 
-  console.error("ECHORA delete:",error);
+    // Resolve cloud URLs while the currently playing track is still running.
+    for(let attempt=0;attempt<2;attempt++){
+      if(requestId!==playbackRequestId)return;
+      try{
+        playableURL=song.src||"";
+        if(song.type==="cloud"||song.type==="hosted"){
+          const storagePath=song.storagePath||song.src;
+          if(!storagePath)throw new Error("This song has no audio storage path.");
+          if(/^https?:\/\//i.test(storagePath)){
+            playableURL=storagePath;
+          }else{
+            const {data,error}=await supabaseClient.storage
+              .from("echora-music")
+              .createSignedUrl(storagePath,3600);
+            if(error)throw error;
+            if(!data?.signedUrl)throw new Error("Supabase did not return an audio URL.");
+            playableURL=data.signedUrl;
+          }
+        }
+        if(!playableURL)throw new Error("No playable audio URL was found.");
+        lastError=null;
+        break;
+      }catch(error){
+        lastError=error;
+        if(requestId!==playbackRequestId)return;
+        if(attempt===0){
+          document.getElementById("playerStatus").textContent="RETRYING AUDIO LINK...";
+          await new Promise(resolve=>setTimeout(resolve,800));
+        }
+      }
+    }
+    if(lastError)throw lastError;
+    if(requestId!==playbackRequestId)return;
 
-  message(uploadStatus,error.message || "Delete failed.",true);
+    // Keep the existing Media Session alive. Change the source only after its
+    // URL is ready; assigning src starts the browser's resource selection, so
+    // removeAttribute() and a second load() are unnecessary here.
+    updateMediaSessionMetadata(song);
+    if(echoraMediaSession)echoraMediaSession.playbackState="playing";
+    sourceSwitched=true;
+    audio.src=playableURL;
+    await audio.play();
 
-  button.disabled = false;
-  button.textContent = "YES, DELETE";
+    if(requestId!==playbackRequestId)return;
+    playbackPreparing=false;
+    setPlayIcon(true);
+    document.getElementById("playerStatus").textContent="NOW PLAYING";
+    document.getElementById("featureDisc").classList.add("playing");
+    addToRecentlyPlayed(currentIndex);
+    renderSongs();
+  }catch(error){
+    if(requestId!==playbackRequestId)return;
+    playbackPreparing=false;
 
- }finally{
+    // If preparing the next URL failed before switching sources, leave the
+    // previous track running and restore its player/notification metadata.
+    if(!sourceSwitched&&previousIndex>=0&&songs[previousIndex]){
+      currentIndex=previousIndex;
+      updateMediaSessionMetadata(songs[previousIndex]);
+      if(echoraMediaSession)echoraMediaSession.playbackState=audio.paused?"paused":"playing";
+      document.getElementById("songTitle").textContent=songs[previousIndex].title;
+      document.getElementById("songArtist").textContent=songs[previousIndex].artist;
+      updatePlayerArtwork(songs[previousIndex]);
+      document.getElementById("playerStatus").textContent=audio.paused?"PAUSED":"NOW PLAYING";
+      setPlayIcon(!audio.paused);
+      renderSongs();
+      console.error("ECHORA could not prepare the next audio URL:",error);
+      showPlaybackError("ECHORA couldn't prepare "+song.title+". Your current song has been kept playing. Please try again.");
+      return;
+    }
 
-  busy = false;
+    if(echoraMediaSession)echoraMediaSession.playbackState="paused";
+    setPlayIcon(false);
+    document.getElementById("featureDisc").classList.remove("playing");
+    document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+    renderSongs();
+    console.error("ECHORA playback error:",error);
+    showPlaybackError("ECHORA couldn't play "+song.title+". The audio file may be unavailable, or the connection to Supabase may have failed. Please try again.");
+  }
+}
 
- }
+/* PLAY / PAUSE */
+
+function togglePlay(){
+
+if(currentIndex===-1){
+if(songs.length>0)playSong(0);
+return;
+}
+
+if(audio.paused){
+
+audio.play()
+.then(()=>{
+setPlayIcon(true);
+document.getElementById("playerStatus").textContent="NOW PLAYING";
+document.getElementById("featureDisc").classList.add("playing");
+addToRecentlyPlayed(currentIndex);
+renderSongs();
+})
+.catch(()=>{
+document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
+});
+
+}else{
+audio.pause();
+}
 
 }
 
-/* =========================================
-   PROBLEM REPORT INBOX
-========================================= */
+/* SHUFFLE & REPEAT */
 
-async function loadProblemReports(){
-
- if(
-  !currentUser ||
-  currentUser.email?.toLowerCase() !== OWNER_EMAIL.toLowerCase()
- )return;
-
- const list = $("reportList");
- const count = $("reportCount");
- list.textContent = "Loading problem reports...";
- count.textContent = "LOADING...";
-
- try{
-
-  const {data,error} = await db
-   .from("echora_problem_reports")
-   .select("*")
-   .order("created_at",{ascending:false});
-
-  if(error)throw error;
-
-  problemReports = data || [];
-
-  const pending = problemReports.filter(r=>(r.status || "Pending") === "Pending").length;
-  const reviewed = problemReports.filter(r=>r.status === "Reviewed").length;
-  count.textContent = `${pending} PENDING · ${reviewed} REVIEWED`;
-
-  renderProblemReports();
-
- }catch(error){
-
-  console.error("ECHORA problem reports:",error);
-  list.textContent = "Could not load reports: " + error.message;
-  count.textContent = "LOAD FAILED";
-
- }
+function toggleShuffle(){
+shuffleEnabled=!shuffleEnabled;
+const button=document.getElementById("shuffleButton");
+button.classList.toggle("active",shuffleEnabled);
+button.setAttribute("aria-pressed",String(shuffleEnabled));
+button.setAttribute("aria-label",shuffleEnabled?"Turn shuffle off":"Turn shuffle on");
+document.getElementById("playerStatus").textContent=
+shuffleEnabled?"SHUFFLE ON":"SHUFFLE OFF";
 }
 
-function renderProblemReports(){
+function toggleRepeat(){
+repeatEnabled=!repeatEnabled;
+const button=document.getElementById("repeatButton");
+button.classList.toggle("active",repeatEnabled);
+button.setAttribute("aria-pressed",String(repeatEnabled));
+button.setAttribute("aria-label",repeatEnabled?"Turn repeat off":"Turn repeat on");
+document.getElementById("playerStatus").textContent=
+repeatEnabled?"REPEAT ON":"REPEAT OFF";
+}
 
- const list = $("reportList");
- list.innerHTML = "";
+/* NEXT / PREVIOUS */
 
- let shown = problemReports;
+function nextSong(){
+if(songs.length===0)return;
+if(currentIndex===-1){playSong(0);return;}
 
- if(reportFilter !== "All"){
-  shown = problemReports.filter(report=>(report.status || "Pending") === reportFilter);
- }
+if(shuffleEnabled&&songs.length>1){
+let nextIndex=currentIndex;
+while(nextIndex===currentIndex){
+nextIndex=Math.floor(Math.random()*songs.length);
+}
+playSong(nextIndex);
+return;
+}
 
- if(!shown.length){
+playSong((currentIndex+1)%songs.length);
+}
 
-  const empty = document.createElement("div");
-  empty.className = "empty";
-  empty.textContent = reportFilter === "Pending"
-   ? "NO PENDING PROBLEM REPORTS."
-   : reportFilter === "Reviewed"
-    ? "NO REVIEWED PROBLEM REPORTS."
-    : "NO PROBLEM REPORTS SUBMITTED YET.";
+function previousSong(){
+if(songs.length===0)return;
+if(currentIndex===-1){playSong(0);return;}
+if(audio.currentTime>3){audio.currentTime=0;return;}
+playSong((currentIndex-1+songs.length)%songs.length);
+}
 
-  list.appendChild(empty);
+/* AUDIO EVENTS */
+
+audio.addEventListener("play",()=>{
+setPlayIcon(true);
+if(echoraMediaSession)echoraMediaSession.playbackState="playing";
+updateMediaSessionPosition();
+document.getElementById("featureDisc").classList.add("playing");
+renderSongs();
+});
+
+audio.addEventListener("pause",()=>{
+// A pause during playSong() is only the short hand-off between tracks.
+// Do not publish a paused media-session state or Android may dismiss the card.
+if(playbackPreparing){
+  if(echoraMediaSession)echoraMediaSession.playbackState="playing";
   return;
+}
+setPlayIcon(false);
+if(echoraMediaSession)echoraMediaSession.playbackState="paused";
+updateMediaSessionPosition();
+document.getElementById("featureDisc").classList.remove("playing");
 
- }
+if(currentIndex!==-1){
+document.getElementById("playerStatus").textContent="PAUSED";
+}
 
- shown.forEach(report=>{
+renderSongs();
+});
 
-  const card = document.createElement("article");
-  card.className = "report";
+audio.addEventListener("ended",()=>{
+if(repeatEnabled&&currentIndex!==-1){
+playSong(currentIndex);
+}else{
+nextSong();
+}
+});
 
-  const top = document.createElement("div");
-  top.className = "report-top";
+/* PROGRESS */
 
-  const heading = document.createElement("div");
-  heading.className = "report-title";
-  heading.textContent = report.category || "General problem";
+audio.addEventListener("loadedmetadata",()=>{
+document.getElementById("duration").textContent=formatTime(audio.duration);
+updateMediaSessionPosition();
+});
 
-  const status = document.createElement("span");
-  status.className = "report-status";
-  status.textContent = report.status || "Pending";
+audio.addEventListener("timeupdate",()=>{
+if(!Number.isFinite(audio.duration))return;
+updateMediaSessionPosition();
 
-  top.append(heading,status);
+progress.value=(audio.currentTime/audio.duration)*100;
+document.getElementById("currentTime").textContent=formatTime(audio.currentTime);
+});
 
-  const meta = document.createElement("div");
-  meta.className = "report-meta";
+progress.addEventListener("input",()=>{
+if(Number.isFinite(audio.duration)){
+audio.currentTime=(Number(progress.value)/100)*audio.duration;
+}
+});
 
-  const date = report.created_at
-   ? new Date(report.created_at).toLocaleString()
-   : "Date unavailable";
+/* VOLUME */
 
-  meta.textContent =
-   `PAGE: ${report.page || "Not specified"}\\n` +
-   `CONTACT: ${report.contact_email || "Not provided"}\\n` +
-   `SUBMITTED: ${date}`;
+audio.volume=Number(volume.value);
 
-  const description = document.createElement("p");
-  description.className = "report-description";
-  description.textContent = report.description || "No description provided.";
+volume.addEventListener("input",()=>{
+audio.volume=Number(volume.value);
+});
 
-  const actions = document.createElement("div");
-  actions.className = "report-actions";
+/* SEARCH */
 
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = report.status === "Reviewed" ? "secondary active" : "";
-  toggle.textContent = report.status === "Reviewed" ? "MARK PENDING" : "MARK REVIEWED";
+document.getElementById("searchInput").addEventListener("input",event=>{
+searchText=event.target.value.toLowerCase().trim();
+renderSongs();
+});
 
-  toggle.addEventListener("click",()=>{
-   updateProblemReport(report.id,report.status === "Reviewed" ? "Pending" : "Reviewed",toggle);
+/* SECTION NAVIGATION */
+function switchSection(sectionName){
+  document.querySelectorAll(".section-tab").forEach(button=>{
+    const active=button.dataset.section===sectionName;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-current",active?"page":"false");
+  });
+  document.querySelectorAll(".dashboard-view").forEach(view=>{
+    view.classList.toggle("active",view.dataset.view===sectionName);
+  });
+  const nav=document.querySelector(".section-nav");
+  if(nav){
+    const top=nav.getBoundingClientRect().top+window.scrollY-8;
+    window.scrollTo({top,behavior:"smooth"});
+  }
+}
+
+document.querySelectorAll(".section-tab").forEach(button=>{
+  button.addEventListener("click",()=>switchSection(button.dataset.section));
+});
+document.getElementById("browseLibraryButton").addEventListener("click",()=>switchSection("echoraMusic"));
+
+/* MOOD SELECTION */
+
+document.querySelectorAll(".category").forEach(button=>{
+
+button.addEventListener("click",()=>{
+
+document.querySelectorAll(".category").forEach(item=>{
+item.classList.remove("active");
+});
+
+button.classList.add("active");
+
+currentMood=button.dataset.mood;
+
+renderSongs();
+
+});
+
+});
+
+/* ACCOUNT + CLOUD MUSIC — GOOGLE LOGIN + GUEST ACCESS */
+
+function setAccountMessage(message){
+  document.getElementById("accountMessage").textContent=message;
+}
+
+function setUploadMessage(message){
+  document.getElementById("uploadMessage").textContent=message;
+}
+
+function isStorageCapacityError(error){
+  const code=String(error?.code||"").toLowerCase();
+  const message=String(error?.message||error?.error||"").toLowerCase();
+  const combined=code+" "+message;
+  return combined.includes("quota") ||
+    combined.includes("storage limit") ||
+    combined.includes("storage capacity") ||
+    combined.includes("maximum allowed size") ||
+    combined.includes("exceeded the maximum") ||
+    combined.includes("not enough storage") ||
+    combined.includes("bucket is full");
+}
+
+function showUploadUnavailable(){
+  closeUploadModal();
+  document.getElementById("uploadUnavailableModal").classList.add("open");
+  document.getElementById("goToSongRequestButton").focus();
+}
+
+function closeUploadUnavailable(){
+  document.getElementById("uploadUnavailableModal").classList.remove("open");
+}
+
+function isOwnerAccount(user=currentUser){
+  return String(user?.email||"").trim().toLowerCase()===ECHORA_OWNER_EMAIL.toLowerCase();
+}
+
+function updateOwnerStudioVisibility(){
+  const link=document.getElementById("ownerStudioLink");
+  if(link) link.hidden=!isOwnerAccount(currentUser) || guestMode;
+}
+
+function showSignedOut(){
+  guestMode=false;
+  updateOwnerStudioVisibility();
+  sessionStorage.removeItem("echora_guest_mode");
+  currentUser=null;
+  loadFavoritesForCurrentContext();
+  document.body.classList.add("auth-locked");
+  document.getElementById("signedOutView").hidden=false;
+  document.getElementById("signedInView").hidden=true;
+  document.getElementById("accountStatus").textContent="NOT SIGNED IN";
+  document.getElementById("openUploadButton").textContent="+ SIGN IN TO ADD MUSIC";
+  document.getElementById("openUploadButton").disabled=false;
+}
+
+function showGuestMode(){
+  guestMode=true;
+  updateOwnerStudioVisibility();
+  sessionStorage.setItem("echora_guest_mode","true");
+  currentUser=null;
+  loadFavoritesForCurrentContext();
+  document.body.classList.remove("auth-locked");
+  document.getElementById("signedOutView").hidden=true;
+  document.getElementById("signedInView").hidden=false;
+  document.getElementById("accountStatus").textContent="GUEST ACCESS";
+  document.getElementById("accountUserLabel").innerHTML='ACCESSING AS <strong>GUEST</strong>';
+  document.getElementById("accountLimit").textContent="PUBLIC ECHORA SONGS ONLY · NO PERSONAL CLOUD LIBRARY";
+  document.getElementById("signOutButton").textContent="EXIT GUEST MODE";
+  const uploadButton=document.getElementById("openUploadButton");
+  uploadButton.textContent="GUEST MODE — UPLOADS UNAVAILABLE";
+  uploadButton.disabled=true;
+  setAccountMessage("You're listening as a guest. Sign in with Google to access your personal cloud library.");
+}
+
+function showSignedIn(user){
+  currentUser=user;
+  updateOwnerStudioVisibility();
+  guestMode=false;
+  loadFavoritesForCurrentContext();
+  document.body.classList.remove("auth-locked");
+  document.getElementById("signedOutView").hidden=true;
+  document.getElementById("signedInView").hidden=false;
+  document.getElementById("accountStatus").textContent="ACCOUNT CONNECTED";
+  document.getElementById("accountUserLabel").innerHTML='SIGNED IN AS <strong id="accountUserEmail"></strong>';
+  document.getElementById("accountUserEmail").textContent=user.email||"ECHORA USER";
+  document.getElementById("accountLimit").textContent=isOwnerAccount(user)
+    ?"OWNER ACCOUNT · UP TO 100 SONGS"
+    :"PERSONAL CLOUD LIBRARY · UP TO 10 SONGS";
+  document.getElementById("signOutButton").textContent="LOG OUT";
+  const uploadButton=document.getElementById("openUploadButton");
+  uploadButton.textContent="+ ADD YOUR MUSIC";
+  uploadButton.disabled=false;
+}
+
+async function loadCloudSongs(){
+  const activeSongId=currentIndex>=0?songs[currentIndex]?.id:null;
+  const requestId=++cloudLoadRequest;
+  const userId=currentUser?.id;
+
+  if(!userId||guestMode){
+    if(requestId!==cloudLoadRequest)return;
+    songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"));
+    cloudSongIds.clear();
+    renderSongs();
+    return;
+  }
+
+  const {data,error}=await supabaseClient
+    .from("echora_songs")
+    .select("id,title,artist,mood,storage_path,created_at")
+    .eq("user_id",userId)
+    .order("created_at",{ascending:false});
+
+  // Auth changes can trigger overlapping refreshes. Only the newest request
+  // may replace the cloud list, preventing the same database rows being appended twice.
+  if(requestId!==cloudLoadRequest||currentUser?.id!==userId)return;
+
+  if(error){
+    console.error("Could not load personal songs:",error);
+    setAccountMessage("Your account is connected, but your personal songs could not be loaded. Please refresh.");
+    renderSongs();
+    return;
+  }
+
+  const uniqueSongs=[];
+  const seenIds=new Set();
+  const seenTracks=new Set();
+  (data||[]).forEach(item=>{
+    if(!item?.id||seenIds.has(item.id))return;
+    const trackKey=[item.title,item.artist].map(value=>String(value||"").trim().toLowerCase()).join("::");
+    if(seenTracks.has(trackKey))return;
+    seenIds.add(item.id);
+    seenTracks.add(trackKey);
+    uniqueSongs.push({id:item.id,title:item.title,artist:item.artist,mood:item.mood,storagePath:item.storage_path,src:"",type:"cloud"});
   });
 
-  actions.appendChild(toggle);
-  card.append(top,meta,description,actions);
-  list.appendChild(card);
-
- });
-
+  songs.splice(0,songs.length,...songs.filter(song=>song.type!=="cloud"),...uniqueSongs);
+  cloudSongIds=new Set(seenIds);
+  if(activeSongId){
+    const restoredIndex=songs.findIndex(song=>song.id===activeSongId);
+    if(restoredIndex>=0)currentIndex=restoredIndex;
+  }
+  renderSongs();
+  setAccountMessage("Your personal songs are synced with this account.");
 }
 
-async function updateProblemReport(reportId,newStatus,button){
-
- if(busy)return;
-
- busy = true;
- button.disabled = true;
- button.textContent = "UPDATING...";
-
- try{
-
-  const {error} = await db
-   .from("echora_problem_reports")
-   .update({status:newStatus})
-   .eq("id",reportId);
-
-  if(error)throw error;
-
-  const report = problemReports.find(item=>String(item.id) === String(reportId));
-  if(report)report.status = newStatus;
-
-  const pending = problemReports.filter(r=>(r.status || "Pending") === "Pending").length;
-  const reviewed = problemReports.filter(r=>r.status === "Reviewed").length;
-  $("reportCount").textContent = `${pending} PENDING · ${reviewed} REVIEWED`;
-
-  renderProblemReports();
-
- }catch(error){
-
-  console.error("ECHORA report update:",error);
-  button.disabled = false;
-  button.textContent = "TRY AGAIN";
-  showEchoraToast("Could not update this report: " + error.message,true);
-
- }finally{
-
-  busy = false;
-
- }
+async function refreshAccount(){
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){setAccountMessage("Could not check your login. Please refresh.");return;}
+  currentUser=data.session?.user||null;
+  if(currentUser){
+    showSignedIn(currentUser);
+    await loadCloudSongs();
+  }else if(guestMode){
+    showGuestMode();
+    await loadCloudSongs();
+  }else{
+    showSignedOut();
+    await loadCloudSongs();
+    setAccountMessage("Sign in with Google to access your personal music uploads across devices, or continue as a guest.");
+  }
 }
 
-function setReportFilter(filter){
-
- reportFilter = filter;
-
- $("showPendingReports").classList.toggle("active",filter === "Pending");
- $("showReviewedReports").classList.toggle("active",filter === "Reviewed");
- $("showAllReports").classList.toggle("active",filter === "All");
-
- renderProblemReports();
-
+async function signInWithGoogle(){
+  guestMode=false;
+  sessionStorage.removeItem("echora_guest_mode");
+  const button=document.getElementById("googleSignInButton");
+  button.disabled=true;
+  button.textContent="CONNECTING TO GOOGLE...";
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider:"google",
+    options:{redirectTo,queryParams:{prompt:"select_account"}}
+  });
+  if(error){
+    button.disabled=false;
+    button.textContent="CONTINUE WITH GOOGLE";
+    setAccountMessage(error.message||"Google sign-in could not be started. Please try again.");
+  }
 }
 
-$("showPendingReports").addEventListener("click",()=>setReportFilter("Pending"));
-$("showReviewedReports").addEventListener("click",()=>setReportFilter("Reviewed"));
-$("showAllReports").addEventListener("click",()=>setReportFilter("All"));
-$("refreshReportsBtn").addEventListener("click",loadProblemReports);
+function openGuestConfirmation(){
+  document.getElementById("guestModal").classList.add("open");
+}
+
+function closeGuestConfirmation(){
+  document.getElementById("guestModal").classList.remove("open");
+}
+
+async function continueAsGuest(){
+  closeGuestConfirmation();
+  sessionStorage.removeItem("echora_guest_favorites");
+  favoriteIds=[];
+  if(currentIndex!==-1&&songs[currentIndex]?.type==="cloud"){
+    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
+  }
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setAccountMessage("Could not clear the previous account session. Please try again.");return;}
+  showGuestMode();
+  renderSongs();
+  await loadCloudSongs();
+}
+
+async function signOut(){
+  if(guestMode){
+    sessionStorage.removeItem("echora_guest_favorites");
+    favoriteIds=[];
+    guestMode=false;
+    sessionStorage.removeItem("echora_guest_mode");
+    showSignedOut();
+    renderSongs();
+    await loadCloudSongs();
+    setAccountMessage("Guest mode ended. Sign in with Google to access your personal library.");
+    return;
+  }
+  const {error}=await supabaseClient.auth.signOut();
+  if(error){setAccountMessage(error.message);return;}
+
+  // Logging out must stop every song, including public and locally loaded tracks.
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  currentIndex=-1;
+  document.getElementById("songTitle").textContent="Choose a song";
+  document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
+  document.getElementById("currentTime").textContent="0:00";
+  document.getElementById("duration").textContent="0:00";
+  document.getElementById("progress").value=0;
+  document.getElementById("playerStatus").textContent="READY TO PLAY";
+
+  currentUser=null;
+  guestMode=false;
+  sessionStorage.removeItem("echora_guest_mode");
+  await refreshAccount();
+}
+
+function openUploadModal(){
+  if(!currentUser||guestMode){
+    setAccountMessage(guestMode?"Guest access is listen-only. Sign in with Google to upload music.":"Sign in with Google before uploading music.");
+    document.querySelector(".account-panel").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  document.getElementById("uploadForm").reset();
+  document.getElementById("cloudSongArtist").value="Unknown Artist";
+  document.getElementById("selectedSongFileName").textContent="MP3, WAV, M4A and other supported audio files";
+  setUploadMessage("");
+  document.getElementById("uploadModal").classList.add("open");
+}
+
+function closeUploadModal(){
+  document.getElementById("uploadModal").classList.remove("open");
+}
+
+async function uploadCloudSong(event){
+  event.preventDefault();
+  if(uploadInProgress)return;
+  if(!currentUser||guestMode){setUploadMessage("Sign in with Google to upload music.");return;}
+
+  const uploadLimit=isOwnerAccount(currentUser)?100:10;
+  const existingCloudSongs=songs.filter(song=>song.type==="cloud").length;
+  if(existingCloudSongs>=uploadLimit){
+    setUploadMessage("Your upload limit of "+uploadLimit+" songs has been reached. Delete one of your uploads before adding another.");
+    return;
+  }
+
+  const file=document.getElementById("cloudSongFile").files[0];
+  const title=document.getElementById("cloudSongTitle").value.trim();
+  const artist=document.getElementById("cloudSongArtist").value.trim()||"Unknown Artist";
+  const mood=document.getElementById("cloudSongMood").value;
+  if(!file||!file.type.startsWith("audio/")){setUploadMessage("Choose a valid audio file.");return;}
+  if(!title){setUploadMessage("Enter the song name.");return;}
+
+  const button=document.getElementById("saveUploadButton");
+  uploadInProgress=true;
+  button.disabled=true;button.textContent="UPLOADING...";
+  setUploadMessage("Uploading your song securely. Please keep this page open.");
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const storagePath=currentUser.id+"/"+crypto.randomUUID()+"-"+safeName;
+  let fileUploaded=false;
+
+  try{
+    const {error:storageError}=await supabaseClient.storage
+      .from("echora-music")
+      .upload(storagePath,file,{contentType:file.type||"audio/mpeg",upsert:false});
+    if(storageError)throw storageError;
+    fileUploaded=true;
+
+    setUploadMessage("Upload complete. Saving your song to your library...");
+
+    const {error:databaseError}=await supabaseClient
+      .from("echora_songs")
+      .insert({user_id:currentUser.id,title,artist,mood,storage_path:storagePath});
+    if(databaseError)throw databaseError;
+
+    await loadCloudSongs();
+    closeUploadModal();
+    document.getElementById("playerStatus").textContent="SONG UPLOADED";
+    showEchoraToast("Your song is now in your personal library. Enjoy the sound. ♡","SONG UPLOADED","✓");
+  }catch(error){
+    console.error("ECHORA upload error:",error);
+    if(fileUploaded){
+      await supabaseClient.storage.from("echora-music").remove([storagePath]);
+    }
+    const message=String(error.message||"");
+    if(isStorageCapacityError(error)){
+      showUploadUnavailable();
+    }else if(message.includes("Upload limit reached")){
+      setUploadMessage(message+" Delete one of your uploaded songs before adding another.");
+    }else{
+      setUploadMessage(message||"Upload failed. Please try again.");
+    }
+  }finally{
+    uploadInProgress=false;
+    button.disabled=false;button.textContent="UPLOAD SONG";
+  }
+}
+
+let pendingDeleteSong=null;
+let deleteInProgress=false;
+
+function openDeleteConfirmation(song){
+  if(!currentUser||guestMode||song.type!=="cloud"||deleteInProgress)return;
+  pendingDeleteSong=song;
+  document.getElementById("deleteMessage").textContent='Delete "'+song.title+'" from your ECHORA account?';
+  document.getElementById("confirmDeleteButton").disabled=false;
+  document.getElementById("confirmDeleteButton").textContent="DELETE SONG";
+  document.getElementById("deleteModal").classList.add("open");
+  document.getElementById("cancelDeleteButton").focus();
+}
+
+function closeDeleteConfirmation(){
+  if(deleteInProgress)return;
+  document.getElementById("deleteModal").classList.remove("open");
+  pendingDeleteSong=null;
+}
+
+async function deleteCloudSong(song){
+  if(!currentUser||guestMode||song.type!=="cloud")return;
+
+  const songIndex=songs.findIndex(item=>item.id===song.id);
+  if(songIndex===-1)return;
+
+  const userId=currentUser.id;
+  const wasCurrent=currentIndex!==-1&&songs[currentIndex]?.id===song.id;
+  const oldFavorites=[...favoriteIds];
+  const oldRecent=[...recentlyPlayedIds];
+
+  // Remove from the visible library immediately; restore it if the database rejects deletion.
+  songs.splice(songIndex,1);
+  cloudSongIds.delete(song.id);
+  favoriteIds=favoriteIds.filter(id=>id!==song.id);
+  recentlyPlayedIds=recentlyPlayedIds.filter(id=>id!==song.id);
+  saveFavorites();
+  saveRecentlyPlayed();
+
+  if(wasCurrent){
+    audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
+    setPlayIcon(false);
+    document.getElementById("playerStatus").textContent="READY TO PLAY";
+  }else if(currentIndex>songIndex){
+    currentIndex--;
+  }
+  renderSongs();
+  document.getElementById("playerStatus").textContent="DELETING SONG...";
+  showEchoraToast("Removing the song from your library...","PLEASE WAIT","…");
+
+  try{
+    const {error:databaseError}=await supabaseClient
+      .from("echora_songs")
+      .delete()
+      .eq("id",song.id)
+      .eq("user_id",userId);
+
+    if(databaseError)throw databaseError;
+
+    // The library row is deleted. Remove the stored audio afterwards.
+    const {error:storageError}=await supabaseClient.storage
+      .from("echora-music")
+      .remove([song.storagePath]);
+
+    document.getElementById("playerStatus").textContent="SONG DELETED";
+    if(storageError){
+      console.error("ECHORA storage cleanup error:",storageError);
+      showEchoraToast("The song was removed from your library, but its stored audio needs cleanup.","DELETE PARTIAL","!");
+    }else{
+      showEchoraToast("The song has been removed from your personal library.","SONG DELETED","✓");
+    }
+  }catch(error){
+    console.error("ECHORA delete error:",error);
+    // Restore the song and its saved collections if the database deletion failed.
+    songs.splice(Math.min(songIndex,songs.length),0,song);
+    cloudSongIds.add(song.id);
+    favoriteIds=oldFavorites;
+    recentlyPlayedIds=oldRecent;
+    saveFavorites();
+    saveRecentlyPlayed();
+    if(wasCurrent)currentIndex=songIndex;
+    else if(currentIndex>=songIndex)currentIndex++;
+    renderSongs();
+    document.getElementById("playerStatus").textContent="DELETE FAILED";
+    showEchoraToast(error.message||"The song could not be deleted. Please try again.","DELETE FAILED","!");
+  }
+}
+
+document.getElementById("cancelDeleteButton").addEventListener("click",closeDeleteConfirmation);
+document.getElementById("deleteModal").addEventListener("click",event=>{
+  if(event.target.id==="deleteModal")closeDeleteConfirmation();
+});
+document.getElementById("confirmDeleteButton").addEventListener("click",async()=>{
+  if(!pendingDeleteSong||deleteInProgress)return;
+  const song=pendingDeleteSong;
+  deleteInProgress=true;
+  const button=document.getElementById("confirmDeleteButton");
+  button.disabled=true;
+  button.textContent="DELETING...";
+  document.getElementById("cancelDeleteButton").disabled=true;
+  document.getElementById("deleteModal").classList.remove("open");
+  pendingDeleteSong=null;
+  try{
+    await deleteCloudSong(song);
+  }finally{
+    deleteInProgress=false;
+    document.getElementById("cancelDeleteButton").disabled=false;
+    button.disabled=false;
+    button.textContent="DELETE SONG";
+  }
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&document.getElementById("deleteModal").classList.contains("open"))closeDeleteConfirmation();
+});
+
+document.getElementById("googleSignInButton").addEventListener("click",signInWithGoogle);
+document.getElementById("continueGuestButton").addEventListener("click",openGuestConfirmation);
+document.getElementById("confirmGuestButton").addEventListener("click",continueAsGuest);
+document.getElementById("cancelGuestButton").addEventListener("click",closeGuestConfirmation);
+document.getElementById("guestModal").addEventListener("click",event=>{
+  if(event.target.id==="guestModal")closeGuestConfirmation();
+});
+document.getElementById("signOutButton").addEventListener("click",signOut);
+document.getElementById("openUploadButton").addEventListener("click",openUploadModal);
+document.getElementById("chooseCloudFileButton").addEventListener("click",()=>document.getElementById("cloudSongFile").click());
+document.getElementById("cloudSongFile").addEventListener("change",event=>{
+  const file=event.target.files?.[0];
+  document.getElementById("selectedSongFileName").textContent=file?file.name:"MP3, WAV, M4A and other supported audio files";
+  const titleInput=document.getElementById("cloudSongTitle");
+  if(file&&!titleInput.value.trim())titleInput.value=file.name.replace(/\.[^/.]+$/,"");
+});
+document.getElementById("cancelUploadButton").addEventListener("click",closeUploadModal);
+document.getElementById("closeUploadUnavailableButton").addEventListener("click",closeUploadUnavailable);
+document.getElementById("goToSongRequestButton").addEventListener("click",()=>{
+  closeUploadUnavailable();
+  document.getElementById("openRequestsPage").click();
+});
+document.getElementById("uploadUnavailableModal").addEventListener("click",event=>{
+  if(event.target.id==="uploadUnavailableModal")closeUploadUnavailable();
+});
+document.getElementById("uploadForm").addEventListener("submit",uploadCloudSong);
+document.getElementById("uploadModal").addEventListener("click",event=>{
+  if(event.target.id==="uploadModal")closeUploadModal();
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  syncPersonalRealtime();
+  updateOwnerStudioVisibility();
+  if(currentUser){
+    guestMode=false;
+    sessionStorage.removeItem("echora_guest_mode");
+    showSignedIn(currentUser);
+    setTimeout(()=>loadCloudSongs(),0);
+  }else if(guestMode){
+    showGuestMode();
+    setTimeout(()=>loadCloudSongs(),0);
+  }else{
+    showSignedOut();
+    setTimeout(()=>loadCloudSongs(),0);
+  }
+});
 
 /* =========================================
    LIVE SYNC — SUPABASE REALTIME
-   Refresh Owner Studio panels when database rows change.
+   Public song metadata syncs for everyone.
+   Personal uploads sync only for the signed-in user.
 ========================================= */
 
-let ownerRealtimeChannel=null;
-let ownerRealtimeTimer=null;
-let ownerRealtimeFallbackTimer=null;
+let publicRealtimeChannel=null;
+let personalRealtimeChannel=null;
+let publicRealtimeTimer=null;
+let personalRealtimeTimer=null;
+let publicRealtimeFallbackTimer=null;
 
-function startOwnerRealtime(){
- if(ownerRealtimeChannel)return;
+function startPublicRealtime(){
+  if(publicRealtimeChannel)return;
+  publicRealtimeChannel=supabaseClient
+    .channel("echora-public-song-live-sync")
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"echora_public_songs"
+    },()=>{
+      clearTimeout(publicRealtimeTimer);
+      publicRealtimeTimer=setTimeout(()=>loadOwnerPublishedSongs(),250);
+    })
+    .subscribe((status)=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("ECHORA public live sync:",status);
+      }
+    });
 
- ownerRealtimeChannel=db
-  .channel("echora-owner-studio-live-sync")
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"echora_public_songs"
-  },()=>{
-   clearTimeout(ownerRealtimeTimer);
-   ownerRealtimeTimer=setTimeout(()=>{
-    loadSongs();
-    loadStorageUsage();
-   },250);
-  })
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"echora_songs"
-  },()=>{
-   clearTimeout(ownerRealtimeTimer);
-   ownerRealtimeTimer=setTimeout(()=>{
-    loadPersonalUploads();
-    loadStorageUsage();
-   },250);
-  })
-  .on("postgres_changes",{
-   event:"*",
-   schema:"public",
-   table:"echora_problem_reports"
-  },()=>{
-   clearTimeout(ownerRealtimeTimer);
-   ownerRealtimeTimer=setTimeout(()=>loadProblemReports(),250);
-  })
-  .subscribe(status=>{
-   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
-    console.warn("ECHORA Owner Studio live sync:",status);
-   }
+  // Realtime is the fast path. This polling fallback keeps an already-open
+  // music page current if the Realtime websocket is blocked or disconnects.
+  if(!publicRealtimeFallbackTimer){
+    publicRealtimeFallbackTimer=setInterval(()=>{
+      if(document.visibilityState==="visible")loadOwnerPublishedSongs();
+    },30000);
+  }
+}
+
+function syncPersonalRealtime(){
+  const userId=currentUser?.id;
+  if(personalRealtimeChannel){
+    supabaseClient.removeChannel(personalRealtimeChannel);
+    personalRealtimeChannel=null;
+  }
+  if(!userId||guestMode)return;
+
+  personalRealtimeChannel=supabaseClient
+    .channel("echora-personal-live-sync-"+userId)
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"echora_songs",
+      filter:"user_id=eq."+userId
+    },()=>{
+      clearTimeout(personalRealtimeTimer);
+      personalRealtimeTimer=setTimeout(()=>loadCloudSongs(),250);
+    })
+    .subscribe((status)=>{
+      if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+        console.warn("ECHORA personal live sync:",status);
+      }
+    });
+}
+
+/* FIRST RENDER */
+
+renderSongs();
+loadOwnerPublishedSongs();
+startPublicRealtime();
+refreshAccount().then(()=>syncPersonalRealtime());
+
+
+
+// Keep the main music player mounted while About, Requests and Owner Studio
+// are displayed in a same-tab overlay. The parent audio element keeps playing.
+(function setupSameTabPages(){
+  const overlay=document.getElementById("requestsPageOverlay");
+  const frame=document.getElementById("requestsPageFrame");
+  if(!overlay||!frame)return;
+
+  function openPage(url,title){
+    frame.title=title;
+    frame.src=url;
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden","false");
+  }
+  function closePage(){
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden","true");
+    frame.src="about:blank";
+  }
+  window.closeEchoraRequestsPage=closePage;
+
+  document.getElementById("openRequestsPage")?.addEventListener("click",event=>{
+    event.preventDefault();
+    openPage("requests.html","ECHORA Song Requests");
+  });
+  document.getElementById("aboutHelpLink")?.addEventListener("click",event=>{
+    event.preventDefault();
+    openPage("about.html","ECHORA About and Help");
+  });
+  document.getElementById("ownerStudioLink")?.addEventListener("click",event=>{
+    event.preventDefault();
+    if(!isOwnerAccount()||guestMode){
+      updateOwnerStudioVisibility();
+      return;
+    }
+    openPage("owner.html","ECHORA Owner Studio");
   });
 
- // Safe fallback: refresh public collection and owner panels if Realtime is unavailable.
- if(!ownerRealtimeFallbackTimer){
-  ownerRealtimeFallbackTimer=setInterval(()=>{
-   if(document.visibilityState==="visible"){
-    loadSongs();
-    loadStorageUsage();
-    loadPersonalUploads();
-    loadProblemReports();
-   }
-  },30000);
- }
-}
+  // Convert the inner page's Back to Music links into an overlay close action.
+  frame.addEventListener("load",()=>{
+    try{
+      const doc=frame.contentDocument;
+      if(!doc)return;
+      doc.querySelectorAll('a[href]').forEach(link=>{
+        const href=link.getAttribute("href")||"";
+        if(/(^|\/)music\.html(?:[?#].*)?$/i.test(href)){
+          link.addEventListener("click",event=>{
+            event.preventDefault();
+            closePage();
+          });
+        }
+      });
+    }catch(error){console.warn("Could not attach same-tab return navigation:",error);}
+  });
 
-function stopOwnerRealtime(){
- if(ownerRealtimeChannel){
-  db.removeChannel(ownerRealtimeChannel);
-  ownerRealtimeChannel=null;
- }
- clearTimeout(ownerRealtimeTimer);
- if(ownerRealtimeFallbackTimer){
-  clearInterval(ownerRealtimeFallbackTimer);
-  ownerRealtimeFallbackTimer=null;
- }
-}
-
- /* =========================================
-   BUTTONS
-========================================= */
-
-$("refreshBtn").addEventListener("click",loadSongs);
-$("refreshOverviewBtn").addEventListener("click",()=>{
- loadStorageUsage();
- loadSongs();
-});
-
-$("logoutBtn").addEventListener("click",async()=>{
-
- const {error} = await db.auth.signOut();
-
- if(error){
-  message(loginStatus,error.message,true);
- }
-
-});
+  // A logout performed inside the embedded page must also stop the parent player.
+  window.addEventListener("message",event=>{
+    if(event.source!==frame.contentWindow||event.data?.type!=="ECHORA_STOP_PLAYBACK")return;
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    currentIndex=-1;
+    document.getElementById("songTitle").textContent="Choose a song";
+    document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
+    document.getElementById("currentTime").textContent="0:00";
+    document.getElementById("duration").textContent="0:00";
+    document.getElementById("progress").value=0;
+    document.getElementById("playerStatus").textContent="READY TO PLAY";
+  });
+})();
 </script>
 
 </body>
