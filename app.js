@@ -7,9 +7,6 @@ const searchInput = document.getElementById("searchInput");
 const playButton = document.getElementById("playButton");
 const progressBar = document.getElementById("progressBar");
 
-// ECHORA MEDIA SESSION ARTWORK
-const ECHORA_ARTWORK = "./assets/echora-logo.png";
-
 let tracks = [];
 let currentIndex = -1;
 let currentFilter = "all";
@@ -27,19 +24,67 @@ try {
   favorites = new Set();
 }
 
-// TOAST
+// ==========================================
+// ECHORA MEDIA SESSION
+// ==========================================
+
+function updateMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+
+  const track = getCurrentTrack();
+
+  if (!track) {
+    navigator.mediaSession.metadata = null;
+    navigator.mediaSession.playbackState = "none";
+    return;
+  }
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: "ECHORA",
+    artist: track.name,
+    album: "ECHORA"
+  });
+
+  updateMediaPosition();
+}
+
+function updateMediaPosition() {
+  if (
+    !("mediaSession" in navigator) ||
+    typeof navigator.mediaSession.setPositionState !== "function"
+  ) return;
+
+  if (
+    Number.isFinite(audio.duration) &&
+    audio.duration > 0
+  ) {
+    try {
+      navigator.mediaSession.setPositionState({
+        duration: audio.duration,
+        playbackRate: audio.playbackRate || 1,
+        position: Math.min(audio.currentTime, audio.duration)
+      });
+    } catch {}
+  }
+}
+
+// ==========================================
+// GENERAL FUNCTIONS
+// ==========================================
+
 function showToast(message) {
   const toast = document.getElementById("toast");
+
   toast.textContent = message;
   toast.classList.add("show");
 
   clearTimeout(toastTimer);
+
   toastTimer = setTimeout(() => {
     toast.classList.remove("show");
   }, 2500);
 }
 
-// FORMAT TIME
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
 
@@ -49,7 +94,6 @@ function formatTime(seconds) {
   return `${minutes}:${String(remaining).padStart(2, "0")}`;
 }
 
-// FAVORITES
 function saveFavorites() {
   try {
     localStorage.setItem(
@@ -65,60 +109,13 @@ function getCurrentTrack() {
   return tracks[currentIndex] || null;
 }
 
-// ECHORA ANDROID MEDIA SESSION
-function updateMediaSession() {
-  if (!("mediaSession" in navigator)) return;
-
-  const track = getCurrentTrack();
-
-  if (!track) {
-    navigator.mediaSession.metadata = null;
-    navigator.mediaSession.playbackState = "none";
-    return;
-  }
-
-  if ("MediaMetadata" in window) {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: "ECHORA",
-      artist: track.name,
-      album: "ECHORA",
-
-      artwork: [
-        {
-          src: ECHORA_ARTWORK,
-          sizes: "512x512",
-          type: "image/png"
-        }
-      ]
-    });
-  }
-
-  updateMediaPosition();
-}
-
-// MEDIA POSITION
-function updateMediaPosition() {
-  if (!("mediaSession" in navigator)) return;
-
-  if (
-    typeof navigator.mediaSession.setPositionState === "function" &&
-    Number.isFinite(audio.duration) &&
-    audio.duration > 0
-  ) {
-    try {
-      navigator.mediaSession.setPositionState({
-        duration: audio.duration,
-        playbackRate: audio.playbackRate || 1,
-        position: Math.min(audio.currentTime, audio.duration)
-      });
-    } catch {}
-  }
-}
-
-// FILE PICKER
 function openFilePicker() {
   fileInput.click();
 }
+
+// ==========================================
+// NAVIGATION
+// ==========================================
 
 document.getElementById("uploadNav").addEventListener("click", openFilePicker);
 document.getElementById("headerUpload").addEventListener("click", openFilePicker);
@@ -126,32 +123,45 @@ document.getElementById("emptyUpload").addEventListener("click", openFilePicker)
 document.getElementById("mobileUpload").addEventListener("click", openFilePicker);
 
 document.getElementById("exploreButton").addEventListener("click", () => {
-  document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("library").scrollIntoView({
+    behavior: "smooth"
+  });
 });
 
 document.getElementById("viewAllButton").addEventListener("click", () => {
   currentFilter = "all";
   updateFilters();
   renderTracks();
-  document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+
+  document.getElementById("library").scrollIntoView({
+    behavior: "smooth"
+  });
 });
 
 document.getElementById("favoritesNav").addEventListener("click", () => {
   currentFilter = "favorites";
   updateFilters();
   renderTracks();
-  document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+
+  document.getElementById("library").scrollIntoView({
+    behavior: "smooth"
+  });
 });
 
 searchInput.addEventListener("input", renderTracks);
 
+// ==========================================
 // KEYBOARD CONTROLS
+// ==========================================
+
 document.addEventListener("keydown", event => {
   const target = event.target;
 
   const typing = target instanceof HTMLElement &&
-    (target.isContentEditable ||
-     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+    (
+      target.isContentEditable ||
+      ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+    );
 
   if (event.key === "/" && !typing) {
     event.preventDefault();
@@ -170,7 +180,10 @@ document.addEventListener("keydown", event => {
   }
 });
 
+// ==========================================
 // FILTERS
+// ==========================================
+
 document.querySelectorAll(".filter-chip").forEach(button => {
   button.addEventListener("click", () => {
     currentFilter = button.dataset.filter;
@@ -182,12 +195,20 @@ document.querySelectorAll(".filter-chip").forEach(button => {
 function updateFilters() {
   document.querySelectorAll(".filter-chip").forEach(button => {
     const selected = button.dataset.filter === currentFilter;
+
     button.classList.toggle("selected", selected);
-    button.setAttribute("aria-pressed", String(selected));
+
+    button.setAttribute(
+      "aria-pressed",
+      String(selected)
+    );
   });
 }
 
-// UPLOAD SONGS
+// ==========================================
+// UPLOAD MUSIC
+// ==========================================
+
 fileInput.addEventListener("change", event => {
   const files = [...event.target.files].filter(file =>
     file.type.startsWith("audio/")
@@ -215,6 +236,7 @@ fileInput.addEventListener("change", event => {
       id: crypto.randomUUID
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random()}`,
+
       name: file.name.replace(/\.[^/.]+$/, ""),
       artist: "Your device",
       file,
@@ -230,7 +252,9 @@ fileInput.addEventListener("change", event => {
   renderTracks();
 
   if (added) {
-    showToast(`${added} song${added === 1 ? "" : "s"} added to ECHORA.`);
+    showToast(
+      `${added} song${added === 1 ? "" : "s"} added to ECHORA.`
+    );
 
     if (currentIndex === -1) {
       loadTrack(0, false);
@@ -242,7 +266,10 @@ fileInput.addEventListener("change", event => {
   fileInput.value = "";
 });
 
-// VISIBLE TRACKS
+// ==========================================
+// GET VISIBLE TRACKS
+// ==========================================
+
 function getVisibleTracks() {
   const query = searchInput.value.trim().toLowerCase();
 
@@ -262,17 +289,25 @@ function getVisibleTracks() {
     });
 }
 
-// RENDER MUSIC
+// ==========================================
+// RENDER MUSIC LIBRARY
+// ==========================================
+
 function renderTracks() {
   const visible = getVisibleTracks();
   const query = searchInput.value.trim();
 
   document.getElementById("searchStatus").textContent =
-    query ? `${visible.length} result${visible.length === 1 ? "" : "s"}` : "";
+    query
+      ? `${visible.length} result${visible.length === 1 ? "" : "s"}`
+      : "";
 
   if (!visible.length) {
     let title = "Your sound starts here";
-    let description = "Add audio files from your device to start your ECHORA library.";
+
+    let description =
+      "Add audio files from your device to start your ECHORA library.";
+
     let buttonText = "＋ Add your first song";
     let showButton = true;
 
@@ -293,6 +328,7 @@ function renderTracks() {
         <div class="empty-icon">♫</div>
         <h3>${title}</h3>
         <p>${description}</p>
+
         ${showButton
           ? '<button class="primary-button" id="emptyUploadAgain">＋ Add your first song</button>'
           : ""}
@@ -307,6 +343,7 @@ function renderTracks() {
 
       if (empty) {
         const button = document.createElement("button");
+
         button.className = "primary-button";
         button.textContent = buttonText;
 
@@ -331,29 +368,46 @@ function renderTracks() {
 
     return `
       <article class="track-card">
+
         <div class="track-art">
           <span class="art-symbol">♫</span>
 
-          <button class="card-play" data-play="${index}"
+          <button class="card-play"
+            data-play="${index}"
             aria-label="Play ${escapeHTML(track.name)}">
+
             ${isCurrent && !audio.paused ? "Ⅱ" : "▶"}
+
           </button>
         </div>
 
-        <h3 title="${escapeHTML(track.name)}">${escapeHTML(track.name)}</h3>
+        <h3 title="${escapeHTML(track.name)}">
+          ${escapeHTML(track.name)}
+        </h3>
+
         <p>${escapeHTML(track.artist)}</p>
 
         <div class="card-actions">
+
           <button class="small-action ${liked ? "liked" : ""}"
             data-like="${index}"
             aria-label="${liked ? "Unlike" : "Like"} ${escapeHTML(track.name)}">
+
             ${liked ? "♥" : "♡"}
+
           </button>
 
-          <button class="small-action" data-remove="${index}"
+          <button class="small-action"
+            data-remove="${index}"
             aria-label="Remove ${escapeHTML(track.name)}"
-            title="Remove from this session">×</button>
+            title="Remove from this session">
+
+            ×
+
+          </button>
+
         </div>
+
       </article>
     `;
   }).join("");
@@ -377,7 +431,10 @@ function renderTracks() {
   });
 }
 
-// ESCAPE HTML
+// ==========================================
+// HTML SECURITY
+// ==========================================
+
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, character => ({
     "&": "&amp;",
@@ -388,7 +445,10 @@ function escapeHTML(value) {
   })[character]);
 }
 
+// ==========================================
 // LOAD TRACK
+// ==========================================
+
 function loadTrack(index, autoplay = true) {
   if (index < 0 || index >= tracks.length) return;
 
@@ -401,7 +461,9 @@ function loadTrack(index, autoplay = true) {
 
   document.getElementById("trackTitle").textContent = track.name;
   document.getElementById("trackArtist").textContent = track.artist;
-  document.getElementById("playerCover").innerHTML = "<span>♫</span>";
+
+  document.getElementById("playerCover").innerHTML =
+    "<span>♫</span>";
 
   updatePlayerFavorite();
 
@@ -410,7 +472,7 @@ function loadTrack(index, autoplay = true) {
   document.getElementById("currentTime").textContent = "0:00";
   document.getElementById("duration").textContent = "0:00";
 
-  // UPDATE ANDROID NOTIFICATION PLAYER
+  // Update Android media notification
   updateMediaSession();
 
   if (autoplay) {
@@ -428,11 +490,17 @@ function loadTrack(index, autoplay = true) {
   renderTracks();
 }
 
-// PLAY TRACK
+// ==========================================
+// PLAY SELECTED TRACK
+// ==========================================
+
 function playTrack(index) {
   if (index === currentIndex) {
-    if (audio.paused) togglePlayback();
-    else audio.pause();
+    if (audio.paused) {
+      togglePlayback();
+    } else {
+      audio.pause();
+    }
 
     return;
   }
@@ -440,7 +508,10 @@ function playTrack(index) {
   loadTrack(index, true);
 }
 
+// ==========================================
 // PLAY / PAUSE
+// ==========================================
+
 function togglePlayback() {
   if (currentIndex === -1) {
     if (tracks.length) {
@@ -454,24 +525,33 @@ function togglePlayback() {
   }
 
   if (audio.paused) {
-    audio.play().catch(() => showToast("Unable to play this file."));
+    audio.play().catch(() => {
+      showToast("Unable to play this file.");
+    });
   } else {
     audio.pause();
   }
 }
 
-// UPDATE PLAY BUTTON
 function updatePlayButton() {
   const playing = !audio.paused;
 
   playButton.textContent = playing ? "Ⅱ" : "▶";
-  playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+
+  playButton.setAttribute(
+    "aria-label",
+    playing ? "Pause" : "Play"
+  );
+
   playButton.title = playing ? "Pause" : "Play";
 }
 
 playButton.addEventListener("click", togglePlayback);
 
+// ==========================================
 // AUDIO EVENTS
+// ==========================================
+
 audio.addEventListener("play", () => {
   updatePlayButton();
   renderTracks();
@@ -520,24 +600,36 @@ audio.addEventListener("ended", () => {
 });
 
 audio.addEventListener("error", () => {
-  if (audio.src) showToast("This audio file could not be played.");
-});
-
-// PROGRESS BAR
-progressBar.addEventListener("input", () => {
-  if (Number.isFinite(audio.duration) && audio.duration > 0) {
-    audio.currentTime = (Number(progressBar.value) / 1000) * audio.duration;
+  if (audio.src) {
+    showToast("This audio file could not be played.");
   }
 });
 
+// ==========================================
+// PROGRESS BAR
+// ==========================================
+
+progressBar.addEventListener("input", () => {
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    audio.currentTime =
+      (Number(progressBar.value) / 1000) * audio.duration;
+  }
+});
+
+// ==========================================
 // VOLUME
+// ==========================================
+
 document.getElementById("volumeBar").addEventListener("input", event => {
   audio.volume = Number(event.target.value) / 100;
 });
 
 audio.volume = 0.75;
 
-// NEXT SONG
+// ==========================================
+// NEXT TRACK
+// ==========================================
+
 function playNext() {
   if (!tracks.length) return;
 
@@ -554,27 +646,39 @@ function playNext() {
   loadTrack(nextIndex, true);
 }
 
-// PREVIOUS SONG
+// ==========================================
+// PREVIOUS TRACK
+// ==========================================
+
 function playPrevious() {
   if (!tracks.length) return;
 
+  // Restart current song if it has played for more than 3 seconds
   if (audio.currentTime > 3) {
     audio.currentTime = 0;
     return;
   }
 
-  loadTrack(
-    (currentIndex - 1 + tracks.length) % tracks.length,
-    true
-  );
+  const previousIndex =
+    (currentIndex - 1 + tracks.length) % tracks.length;
+
+  loadTrack(previousIndex, true);
 }
 
+// ==========================================
 // WEBSITE PLAYER BUTTONS
-document.getElementById("nextButton").addEventListener("click", playNext);
+// ==========================================
 
-document.getElementById("previousButton").addEventListener("click", playPrevious);
+document.getElementById("nextButton")
+  .addEventListener("click", playNext);
 
+document.getElementById("previousButton")
+  .addEventListener("click", playPrevious);
+
+// ==========================================
 // SHUFFLE
+// ==========================================
+
 document.getElementById("shuffleButton").addEventListener("click", event => {
   shuffleEnabled = !shuffleEnabled;
 
@@ -588,7 +692,10 @@ document.getElementById("shuffleButton").addEventListener("click", event => {
   showToast(shuffleEnabled ? "Shuffle on" : "Shuffle off");
 });
 
+// ==========================================
 // REPEAT
+// ==========================================
+
 document.getElementById("repeatButton").addEventListener("click", event => {
   repeatEnabled = !repeatEnabled;
 
@@ -599,10 +706,17 @@ document.getElementById("repeatButton").addEventListener("click", event => {
     String(repeatEnabled)
   );
 
-  showToast(repeatEnabled ? "Repeat current song on" : "Repeat off");
+  showToast(
+    repeatEnabled
+      ? "Repeat current song on"
+      : "Repeat off"
+  );
 });
 
+// ==========================================
 // FAVORITES
+// ==========================================
+
 function toggleFavorite(index) {
   const track = tracks[index];
 
@@ -623,10 +737,13 @@ function toggleFavorite(index) {
 
 function updatePlayerFavorite() {
   const track = getCurrentTrack();
+
   const button = document.getElementById("playerFavorite");
+
   const liked = track && favorites.has(track.id);
 
   button.textContent = liked ? "♥" : "♡";
+
   button.classList.toggle("liked", Boolean(liked));
 
   button.setAttribute(
@@ -643,7 +760,10 @@ document.getElementById("playerFavorite").addEventListener("click", () => {
   }
 });
 
+// ==========================================
 // REMOVE TRACK
+// ==========================================
+
 function removeTrack(index) {
   const track = tracks[index];
 
@@ -662,13 +782,17 @@ function removeTrack(index) {
   tracks.splice(index, 1);
 
   favorites.delete(track.id);
+
   saveFavorites();
 
   if (wasCurrent) {
     currentIndex = -1;
 
     if (tracks.length) {
-      loadTrack(Math.min(index, tracks.length - 1), false);
+      loadTrack(
+        Math.min(index, tracks.length - 1),
+        false
+      );
     } else {
       document.getElementById("trackTitle").textContent =
         "Nothing playing yet";
@@ -693,7 +817,10 @@ function removeTrack(index) {
   showToast("Song removed from this session.");
 }
 
+// ==========================================
 // MOBILE NAVIGATION
+// ==========================================
+
 document.querySelectorAll(".mobile-nav-link[href]").forEach(link => {
   link.addEventListener("click", () => {
     document.querySelectorAll(".mobile-nav-link").forEach(item => {
@@ -702,51 +829,87 @@ document.querySelectorAll(".mobile-nav-link[href]").forEach(link => {
   });
 });
 
-// ANDROID NOTIFICATION MEDIA CONTROLS
+// ==========================================
+// ANDROID MEDIA SESSION CONTROLS
+// ==========================================
+
 if ("mediaSession" in navigator) {
 
-  // PLAY
-  navigator.mediaSession.setActionHandler("play", () => {
-    if (currentIndex !== -1) {
-      audio.play().catch(() => {});
-    }
-  });
-
-  // PAUSE
-  navigator.mediaSession.setActionHandler("pause", () => {
-    audio.pause();
-  });
-
-  // PREVIOUS
-  navigator.mediaSession.setActionHandler("previoustrack", () => {
-    playPrevious();
-  });
-
-  // NEXT
-  navigator.mediaSession.setActionHandler("nexttrack", () => {
-    playNext();
-  });
-
-  // UPDATE PLAYBACK POSITION
+  // ANDROID PLAY BUTTON
   try {
-    navigator.mediaSession.setActionHandler("seekbackward", details => {
-      audio.currentTime = Math.max(
-        0,
-        audio.currentTime - (details.seekOffset || 10)
-      );
-    });
-
-    navigator.mediaSession.setActionHandler("seekforward", details => {
-      if (Number.isFinite(audio.duration)) {
-        audio.currentTime = Math.min(
-          audio.duration,
-          audio.currentTime + (details.seekOffset || 10)
-        );
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (currentIndex !== -1) {
+        audio.play().catch(() => {});
       }
     });
+  } catch (error) {
+    console.log("Play action unavailable", error);
+  }
 
+  // ANDROID PAUSE BUTTON
+  try {
+    navigator.mediaSession.setActionHandler("pause", () => {
+      audio.pause();
+    });
+  } catch (error) {
+    console.log("Pause action unavailable", error);
+  }
+
+  // ANDROID PREVIOUS BUTTON
+  try {
+    navigator.mediaSession.setActionHandler("previoustrack", () => {
+      if (tracks.length > 0 && currentIndex !== -1) {
+        playPrevious();
+      }
+    });
+  } catch (error) {
+    console.log("Previous action unavailable", error);
+  }
+
+  // ANDROID NEXT BUTTON
+  try {
+    navigator.mediaSession.setActionHandler("nexttrack", () => {
+      if (tracks.length > 0 && currentIndex !== -1) {
+        playNext();
+      }
+    });
+  } catch (error) {
+    console.log("Next action unavailable", error);
+  }
+
+  // ANDROID SEEK BACKWARD
+  try {
+    navigator.mediaSession.setActionHandler("seekbackward", details => {
+      const offset = details.seekOffset || 10;
+
+      audio.currentTime = Math.max(
+        0,
+        audio.currentTime - offset
+      );
+    });
+  } catch {}
+
+  // ANDROID SEEK FORWARD
+  try {
+    navigator.mediaSession.setActionHandler("seekforward", details => {
+      if (!Number.isFinite(audio.duration)) return;
+
+      const offset = details.seekOffset || 10;
+
+      audio.currentTime = Math.min(
+        audio.duration,
+        audio.currentTime + offset
+      );
+    });
+  } catch {}
+
+  // ANDROID SEEK TO POSITION
+  try {
     navigator.mediaSession.setActionHandler("seekto", details => {
-      if (Number.isFinite(audio.duration) && details.seekTime != null) {
+      if (
+        Number.isFinite(audio.duration) &&
+        details.seekTime !== undefined
+      ) {
         audio.currentTime = Math.max(
           0,
           Math.min(audio.duration, details.seekTime)
@@ -757,7 +920,10 @@ if ("mediaSession" in navigator) {
 
 }
 
+// ==========================================
 // INITIALIZE ECHORA
+// ==========================================
+
 renderTracks();
 updatePlayButton();
 updateMediaSession();
