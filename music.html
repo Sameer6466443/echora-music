@@ -1754,7 +1754,8 @@ async function playSong(index){
   document.getElementById("songArtist").textContent=song.artist;
   document.getElementById("playerStatus").textContent="LOADING...";
   playbackPreparing=true;
-  audio.pause();
+  // Keep the current track playing while the next track's playable URL is
+  // being prepared. This avoids an unnecessary silent gap in Android Chrome.
 
   try{
     let lastError=null;
@@ -1779,9 +1780,9 @@ async function playSong(index){
         if(requestId!==playbackRequestId)return;
         if(!playableURL)throw new Error("No playable audio URL was found.");
 
+        // Switch sources only after the next URL is ready. Setting src
+        // directly avoids clearing and loading the audio element twice.
         audio.pause();
-        audio.removeAttribute("src");
-        audio.load();
         audio.src=playableURL;
         audio.load();
         await audio.play();
