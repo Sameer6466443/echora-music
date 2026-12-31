@@ -591,6 +591,13 @@ footer{
 .cover-preview{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px;border:1px solid var(--line,#333)}
 .cover-preview img{width:58px;height:58px;object-fit:cover;background:#111}
 .cover-preview span{min-width:0;overflow-wrap:anywhere;color:var(--muted,#aaa);font-size:13px}
+
+.edit-cover-preview-wrap{margin:10px 0 12px;width:112px;height:112px;border:1px solid rgba(255,255,255,.18);background:#111;overflow:hidden}
+.edit-cover-preview-wrap[hidden]{display:none!important}
+.edit-cover-preview{display:block;width:100%;height:100%;object-fit:cover}
+.edit-cover-help{display:block;margin-top:8px;color:#999;font-size:11px;line-height:1.6}
+#editCoverFile{width:100%;color:#bbb}
+
 </style>
 </head>
 
@@ -894,8 +901,12 @@ footer{
    </div>
 
    <div class="field">
-    <label for="editCoverUrl">COVER IMAGE URL / OPTIONAL</label>
-    <input id="editCoverUrl" type="url" placeholder="https://example.com/cover.jpg">
+    <label for="editCoverFile">COVER IMAGE / OPTIONAL</label>
+    <div id="editCoverPreviewWrap" class="edit-cover-preview-wrap" hidden>
+     <img id="editCoverPreview" class="edit-cover-preview" alt="Current song cover preview">
+    </div>
+    <input id="editCoverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+    <small class="edit-cover-help">Choose JPG, PNG or WebP · Maximum 2 MB. Leave empty to keep the current cover.</small>
    </div>
 
    <div class="status" id="editStatus" role="status"></div>
@@ -1775,7 +1786,16 @@ function openEditModal(song){
  $("editTitle").value = song.title || "";
  $("editArtist").value = song.artist || "";
  $("editMood").value = song.mood || "Chill";
- $("editCoverUrl").value = song.cover_url || "";
+ $("editCoverFile").value = "";
+ const previewWrap = $("editCoverPreviewWrap");
+ const preview = $("editCoverPreview");
+ if(song.cover_url){
+  preview.src = song.cover_url;
+  previewWrap.hidden = false;
+ }else{
+  preview.removeAttribute("src");
+  previewWrap.hidden = true;
+ }
 
  message($("editStatus"),"");
 
@@ -1824,6 +1844,27 @@ document.addEventListener("keydown",event=>{
 
 });
 
+$("editCoverFile").addEventListener("change",function(){
+ const file=this.files?.[0];
+ const wrap=$("editCoverPreviewWrap");
+ const preview=$("editCoverPreview");
+ if(!file)return;
+ const allowedTypes=["image/jpeg","image/png","image/webp"];
+ if(!allowedTypes.includes(file.type)){
+  this.value="";
+  message($("editStatus"),"Choose a JPG, PNG or WebP image.",true);
+  return;
+ }
+ if(file.size>2*1024*1024){
+  this.value="";
+  message($("editStatus"),"Cover images must be 2 MB or smaller.",true);
+  return;
+ }
+ preview.src=URL.createObjectURL(file);
+ wrap.hidden=false;
+ message($("editStatus"),"New cover selected. Save Changes to upload it.");
+});
+
 $("editForm").addEventListener("submit",async function(event){
 
  event.preventDefault();
@@ -1833,7 +1874,7 @@ $("editForm").addEventListener("submit",async function(event){
  const title = $("editTitle").value.trim();
  const artist = $("editArtist").value.trim();
  const mood = $("editMood").value;
- const coverUrl = $("editCoverUrl").value.trim();
+ const coverFile = $("editCoverFile").files?.[0] || null;
 
  if(!title || !artist){
 
@@ -1842,21 +1883,14 @@ $("editForm").addEventListener("submit",async function(event){
 
  }
 
- if(coverUrl){
-
-  try{
-
-   const parsed = new URL(coverUrl);
-
-   if(parsed.protocol !== "https:"){
-    throw new Error();
-   }
-
-  }catch{
-
-   message($("editStatus"),"Please enter a valid HTTPS cover image URL.",true);
+ if(coverFile){
+  if(!["image/jpeg","image/png","image/webp"].includes(coverFile.type)){
+   message($("editStatus"),"Choose a JPG, PNG or WebP image.",true);
    return;
-
+  }
+  if(coverFile.size>2*1024*1024){
+   message($("editStatus"),"Cover images must be 2 MB or smaller.",true);
+   return;
   }
  }
 
@@ -1871,13 +1905,28 @@ $("editForm").addEventListener("submit",async function(event){
 
  try{
 
+  let coverFileName;
+  let coverFileBase64;
+  if(coverFile){
+   coverFileBase64=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
+    reader.onerror=()=>reject(new Error("Could not read the cover image."));
+    reader.readAsDataURL(coverFile);
+   });
+   const extension=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
+   const safeBase=(title||"echora-cover").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)||"echora-cover";
+   coverFileName=safeBase+"-"+Date.now()+"."+extension;
+  }
+
   const result = await ownerRequest({
    action:"edit",
    songId:editingSongId,
    title,
    artist,
    mood,
-   coverUrl
+   coverFileName,
+   coverFileBase64
   });
 
   message(uploadStatus,result.message || "Song updated successfully!");
@@ -2242,6 +2291,7 @@ $("refreshReportsBtn").addEventListener("click",loadProblemReports);
 
 let ownerRealtimeChannel=null;
 let ownerRealtimeTimer=null;
+let ownerRealtimeFallbackTimer=null;
 
 function startOwnerRealtime(){
  if(ownerRealtimeChannel)return;
@@ -2283,6 +2333,18 @@ function startOwnerRealtime(){
     console.warn("ECHORA Owner Studio live sync:",status);
    }
   });
+
+ // Safe fallback: refresh public collection and owner panels if Realtime is unavailable.
+ if(!ownerRealtimeFallbackTimer){
+  ownerRealtimeFallbackTimer=setInterval(()=>{
+   if(document.visibilityState==="visible"){
+    loadSongs();
+    loadStorageUsage();
+    loadPersonalUploads();
+    loadProblemReports();
+   }
+  },30000);
+ }
 }
 
 function stopOwnerRealtime(){
@@ -2291,6 +2353,10 @@ function stopOwnerRealtime(){
   ownerRealtimeChannel=null;
  }
  clearTimeout(ownerRealtimeTimer);
+ if(ownerRealtimeFallbackTimer){
+  clearInterval(ownerRealtimeFallbackTimer);
+  ownerRealtimeFallbackTimer=null;
+ }
 }
 
  /* =========================================
