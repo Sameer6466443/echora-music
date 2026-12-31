@@ -586,6 +586,11 @@ footer{
  .echora-toast{right:12px;bottom:12px;width:calc(100% - 24px)}
 }
 
+ 
+.field-hint{display:block;margin-top:9px;color:var(--muted,#888);font-size:12px;line-height:1.5}
+.cover-preview{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px;border:1px solid var(--line,#333)}
+.cover-preview img{width:58px;height:58px;object-fit:cover;background:#111}
+.cover-preview span{min-width:0;overflow-wrap:anywhere;color:var(--muted,#aaa);font-size:13px}
 </style>
 </head>
 
@@ -727,8 +732,13 @@ footer{
      </div>
 
      <div class="field">
-      <label for="coverUrl">COVER IMAGE URL / OPTIONAL</label>
-      <input id="coverUrl" type="url" placeholder="https://example.com/cover.jpg">
+      <label for="coverImageFile">COVER IMAGE / OPTIONAL</label>
+      <input id="coverImageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+      <small class="field-hint">Choose JPG, PNG or WebP · Maximum 2 MB</small>
+      <div id="coverImagePreview" class="cover-preview hidden">
+       <img id="coverPreviewImage" alt="Selected song cover preview">
+       <span id="coverImageName"></span>
+      </div>
      </div>
 
      <div class="field">
@@ -1393,6 +1403,34 @@ $("refreshPersonalSongsBtn").addEventListener("click",()=>{
  loadStorageUsage();
 });
 
+$("coverImageFile").addEventListener("change",()=>{
+ const file = $("coverImageFile").files[0];
+ const preview = $("coverImagePreview");
+ const image = $("coverPreviewImage");
+ const name = $("coverImageName");
+ if(!file){
+  preview.classList.add("hidden");
+  image.removeAttribute("src");
+  name.textContent="";
+  return;
+ }
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  message(uploadStatus,"Please choose a JPG, PNG or WebP cover image.",true);
+  $("coverImageFile").value="";
+  preview.classList.add("hidden");
+  return;
+ }
+ if(file.size > 2 * 1024 * 1024){
+  message(uploadStatus,"The cover image must be 2 MB or smaller.",true);
+  $("coverImageFile").value="";
+  preview.classList.add("hidden");
+  return;
+ }
+ image.src=URL.createObjectURL(file);
+ name.textContent=file.name;
+ preview.classList.remove("hidden");
+});
+
 /* =========================================
    UPLOAD SONG
 ========================================= */
@@ -1406,7 +1444,7 @@ $("uploadForm").addEventListener("submit",async function(event){
  const title = $("songTitle").value.trim();
  const artist = $("songArtist").value.trim();
  const mood = $("songMood").value;
- const coverUrl = $("coverUrl").value.trim();
+ const coverImage = $("coverImageFile").files[0] || null;
  const file = $("songFile").files[0];
 
  if(!title || !artist || !file){
@@ -1424,21 +1462,15 @@ $("uploadForm").addEventListener("submit",async function(event){
   return;
  }
 
- if(coverUrl){
-
-  try{
-
-   const parsed = new URL(coverUrl);
-
-   if(parsed.protocol !== "https:"){
-    throw new Error();
-   }
-
-  }catch{
-
-   message(uploadStatus,"Please enter a valid HTTPS cover image URL.",true);
+ if(coverImage){
+  const allowedCoverTypes = ["image/jpeg","image/png","image/webp"];
+  if(!allowedCoverTypes.includes(coverImage.type)){
+   message(uploadStatus,"Please choose a JPG, PNG or WebP cover image.",true);
    return;
-
+  }
+  if(coverImage.size > 2 * 1024 * 1024){
+   message(uploadStatus,"The cover image must be 2 MB or smaller.",true);
+   return;
   }
  }
 
@@ -1463,6 +1495,30 @@ $("uploadForm").addEventListener("submit",async function(event){
    reader.readAsDataURL(file);
   });
 
+  let coverBase64 = "";
+  let coverFileName = "";
+
+  if(coverImage){
+   coverBase64 = await new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+     const result = String(reader.result);
+     resolve(result.split(",")[1]);
+    };
+    reader.onerror = ()=>reject(new Error("Could not read the cover image."));
+    reader.readAsDataURL(coverImage);
+   });
+
+   const coverExtension = coverImage.type === "image/png" ? "png" :
+    coverImage.type === "image/webp" ? "webp" : "jpg";
+   const coverBase = (title || "echora-cover")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-+|-+$/g,"")
+    .slice(0,70) || "echora-cover";
+   coverFileName = coverBase + "-" + Date.now() + "." + coverExtension;
+  }
+
   const safeName =
    file.name
     .replace(/[^a-zA-Z0-9._-]/g,"-")
@@ -1480,7 +1536,8 @@ $("uploadForm").addEventListener("submit",async function(event){
    mood,
    fileName:safeName,
    fileBase64:base64,
-   coverUrl
+   coverFileName,
+   coverFileBase64:coverBase64
   });
 
   message(uploadStatus,"Song published successfully!");
