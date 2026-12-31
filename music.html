@@ -1746,6 +1746,10 @@ async function playSong(index){
   currentIndex=index;
   const song=songs[currentIndex];
   updateMediaSessionMetadata(song);
+  // Keep Android's media notification active while the next track is loading.
+  // The old audio element must pause briefly, but the media session should not
+  // report that brief hand-off as a user-requested pause.
+  if(echoraMediaSession)echoraMediaSession.playbackState="playing";
   document.getElementById("songTitle").textContent=song.title;
   document.getElementById("songArtist").textContent=song.artist;
   document.getElementById("playerStatus").textContent="LOADING...";
@@ -1805,6 +1809,7 @@ async function playSong(index){
   }catch(error){
     if(requestId!==playbackRequestId)return;
     playbackPreparing=false;
+    if(echoraMediaSession)echoraMediaSession.playbackState="paused";
     setPlayIcon(false);
     document.getElementById("featureDisc").classList.remove("playing");
     document.getElementById("playerStatus").textContent="PLAYBACK ERROR";
@@ -1902,6 +1907,12 @@ renderSongs();
 });
 
 audio.addEventListener("pause",()=>{
+// A pause during playSong() is only the short hand-off between tracks.
+// Do not publish a paused media-session state or Android may dismiss the card.
+if(playbackPreparing){
+  if(echoraMediaSession)echoraMediaSession.playbackState="playing";
+  return;
+}
 setPlayIcon(false);
 if(echoraMediaSession)echoraMediaSession.playbackState="paused";
 updateMediaSessionPosition();
