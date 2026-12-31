@@ -1446,7 +1446,12 @@ async function loadOwnerPublishedSongs(){
       mood:item.mood||"Chill",
       src:"",
       storagePath:item.storage_path,
-      coverUrl:item.cover_url||"",
+      // Add a fresh image URL version whenever public song metadata is
+      // reloaded. This prevents the browser from showing an older cached
+      // cover when Owner Studio replaces an image at the same URL.
+      coverUrl:item.cover_url
+        ? item.cover_url+(item.cover_url.includes("?")?"&":"?")+"echora_cover_refresh="+Date.now()
+        : "",
       type:"hosted",
       ownerPublished:true
     });
@@ -2600,7 +2605,7 @@ function startPublicRealtime(){
   if(!publicRealtimeFallbackTimer){
     publicRealtimeFallbackTimer=setInterval(()=>{
       if(document.visibilityState==="visible")loadOwnerPublishedSongs();
-    },30000);
+    },5000);
   }
 }
 
