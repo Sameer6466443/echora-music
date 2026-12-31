@@ -315,6 +315,14 @@ h1{
   font:12px var(--mono);
 }
 
+.track-art{
+  width:48px;height:48px;flex-shrink:0;
+  display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle,#555,#171717 65%,#080808);
+  border:1px solid #444;color:#fff;font-size:16px;font-weight:900;
+}
+.track-art img{width:100%;height:100%;object-fit:cover;display:block}
+
 .track-info strong{
   display:block;
   font-size:14px;
@@ -441,6 +449,10 @@ footer{
   font-weight:900;
   font-size:19px;
 }
+
+.mini-art img{width:100%;height:100%;object-fit:cover;display:none}
+.mini-art.has-image img{display:block}
+.mini-art.has-image .mini-art-fallback{display:none}
 
 .now-text{min-width:0}
 
@@ -586,11 +598,12 @@ input[type="range"]{
   .section-title{margin-top:45px}
 
   .track{
-    grid-template-columns:28px minmax(0,1fr) auto auto;
+    grid-template-columns:28px 40px minmax(0,1fr) auto auto;
     gap:8px;
     padding:14px 5px;
   }
 
+  .track-art{width:40px;height:40px}
   .track-info strong{font-size:13px}
   .track-info span{font-size:10px}
   .favorite-button{
@@ -774,7 +787,7 @@ input[type="range"]{
 .upload-toast-copy strong{font-size:12px;letter-spacing:.5px}
 .upload-toast-copy span{color:#aaa;font-size:11px;line-height:1.5}
 @media(max-width:650px){
-  .track.has-delete{grid-template-columns:28px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
+  .track.has-delete{grid-template-columns:28px 40px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
   .cloud-delete{width:31px;height:31px;font-size:20px}
   .upload-toast{bottom:128px}
 }
@@ -955,7 +968,7 @@ body.auth-locked .account-message{
   .categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:6px 2px}
   .category{height:100px;min-height:100px;padding:14px}
   .category.active{transform:scale(1.025)}
-  .track{grid-template-columns:28px minmax(0,1fr) auto auto;gap:8px;padding:14px 5px}
+  .track{grid-template-columns:28px 40px minmax(0,1fr) auto auto;gap:8px;padding:14px 5px}
   .track.has-delete{grid-template-columns:28px minmax(0,1fr) 25px 30px 34px;gap:6px;padding:14px 3px}
   .track-info strong{font-size:13px}
   .track-info span{font-size:10px}
@@ -1209,7 +1222,7 @@ Find your sound. Make every moment yours.
 <div class="player">
 
 <div class="now-playing">
-<div class="mini-art">E</div>
+<div class="mini-art" id="miniArt"><span class="mini-art-fallback">E</span><img id="miniArtImage" alt="Current song cover" loading="eager"></div>
 <div class="now-text">
 <strong id="songTitle">Choose a song</strong>
 <span id="songArtist">ECHORA MUSIC</span>
@@ -1306,6 +1319,21 @@ playButton.innerHTML=isPlaying
 ? '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></svg>'
 : '<svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 playButton.setAttribute("aria-label",isPlaying?"Pause":"Play");
+}
+
+function updatePlayerArtwork(song){
+  const art=document.getElementById("miniArt");
+  const image=document.getElementById("miniArtImage");
+  if(!art||!image)return;
+  const cover=String(song?.coverUrl||"").trim();
+  if(cover){
+    image.onload=()=>art.classList.add("has-image");
+    image.onerror=()=>{art.classList.remove("has-image");image.removeAttribute("src");};
+    image.src=cover;
+  }else{
+    art.classList.remove("has-image");
+    image.removeAttribute("src");
+  }
 }
 
 /* ANDROID / BROWSER MEDIA NOTIFICATION */
@@ -1431,6 +1459,13 @@ async function loadOwnerPublishedSongs(){
   if(activeSongId){
     const restoredIndex=songs.findIndex(song=>song.id===activeSongId);
     if(restoredIndex>=0)currentIndex=restoredIndex;
+  }
+  if(currentIndex>=0&&songs[currentIndex]){
+    const activeSong=songs[currentIndex];
+    document.getElementById("songTitle").textContent=activeSong.title;
+    document.getElementById("songArtist").textContent=activeSong.artist;
+    updatePlayerArtwork(activeSong);
+    if(activeSong.type==="hosted")updateMediaSessionMetadata(activeSong);
   }
   renderSongs();
 }
@@ -1569,6 +1604,20 @@ const number=document.createElement("span");
 number.className="track-number";
 number.textContent=String(position+1).padStart(2,"0");
 
+const artwork=document.createElement("div");
+artwork.className="track-art";
+artwork.setAttribute("aria-hidden","true");
+if(song.coverUrl){
+  const cover=document.createElement("img");
+  cover.src=song.coverUrl;
+  cover.alt="";
+  cover.loading="lazy";
+  cover.onerror=()=>{artwork.textContent="E";};
+  artwork.appendChild(cover);
+}else{
+  artwork.textContent="E";
+}
+
 const info=document.createElement("div");
 info.className="track-info";
 
@@ -1609,7 +1658,7 @@ event.stopPropagation();
 toggleFavorite(song.id);
 });
 
-row.append(number,info,action,heart);
+row.append(number,artwork,info,action,heart);
 
 if(song.type==="cloud"){
   const removeButton=document.createElement("button");
@@ -1748,6 +1797,7 @@ async function playSong(index){
   const song=songs[currentIndex];
   document.getElementById("songTitle").textContent=song.title;
   document.getElementById("songArtist").textContent=song.artist;
+  updatePlayerArtwork(song);
   document.getElementById("playerStatus").textContent="PREPARING NEXT SONG...";
   playbackPreparing=true;
 
@@ -1818,6 +1868,7 @@ async function playSong(index){
       if(echoraMediaSession)echoraMediaSession.playbackState=audio.paused?"paused":"playing";
       document.getElementById("songTitle").textContent=songs[previousIndex].title;
       document.getElementById("songArtist").textContent=songs[previousIndex].artist;
+      updatePlayerArtwork(songs[previousIndex]);
       document.getElementById("playerStatus").textContent=audio.paused?"PAUSED":"NOW PLAYING";
       setPlayIcon(!audio.paused);
       renderSongs();
@@ -2225,6 +2276,7 @@ async function continueAsGuest(){
     audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
     document.getElementById("songTitle").textContent="Choose a song";
     document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
   }
   const {error}=await supabaseClient.auth.signOut();
   if(error){setAccountMessage("Could not clear the previous account session. Please try again.");return;}
@@ -2255,6 +2307,7 @@ async function signOut(){
   currentIndex=-1;
   document.getElementById("songTitle").textContent="Choose a song";
   document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
   document.getElementById("currentTime").textContent="0:00";
   document.getElementById("duration").textContent="0:00";
   document.getElementById("progress").value=0;
@@ -2390,6 +2443,7 @@ async function deleteCloudSong(song){
     audio.pause();audio.removeAttribute("src");audio.load();currentIndex=-1;
     document.getElementById("songTitle").textContent="Choose a song";
     document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
     setPlayIcon(false);
     document.getElementById("playerStatus").textContent="READY TO PLAY";
   }else if(currentIndex>songIndex){
@@ -2648,6 +2702,7 @@ refreshAccount().then(()=>syncPersonalRealtime());
     currentIndex=-1;
     document.getElementById("songTitle").textContent="Choose a song";
     document.getElementById("songArtist").textContent="ECHORA MUSIC";
+    updatePlayerArtwork(null);
     document.getElementById("currentTime").textContent="0:00";
     document.getElementById("duration").textContent="0:00";
     document.getElementById("progress").value=0;
