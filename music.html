@@ -332,6 +332,19 @@ h1{
   color:#aaa;
   font-size:18px;
   padding:8px;
+  min-width:36px;
+  min-height:36px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  font-family:inherit;
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.track-action:hover{
+  color:#fff;
 }
 
 .favorite-button{
@@ -1505,9 +1518,23 @@ artist.textContent=song.artist+" · "+song.mood;
 
 info.append(title,artist);
 
-const action=document.createElement("span");
+const action=document.createElement("button");
 action.className="track-action";
-action.textContent=songIndex===currentIndex&&!audio.paused?"Ⅱ":"▶";
+action.type="button";
+const isCurrent=songIndex===currentIndex;
+const isPlaying=isCurrent&&!audio.paused;
+action.textContent=isPlaying?"Ⅱ":"▶";
+action.title=isCurrent?(isPlaying?"Pause this song":"Resume this song"):"Play "+song.title;
+action.setAttribute("aria-label",action.title);
+action.addEventListener("click",event=>{
+  event.stopPropagation();
+  if(songIndex===-1)return;
+  if(songIndex===currentIndex){
+    togglePlay();
+  }else{
+    playSong(songIndex);
+  }
+});
 
 const heart=document.createElement("button");
 heart.className="favorite-button"+(isFavorite(song)?" is-favorite":"");
