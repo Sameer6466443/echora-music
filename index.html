@@ -254,22 +254,49 @@ header{
   font:900 14px var(--sans);
   letter-spacing:1.5px;
   cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
   transition:background .25s,color .25s,transform .25s;
 }
 
-.enter-button:hover,
-#echora-install-button:hover{
-  background:transparent;
-  color:#f5f5f5;
+/* DESKTOP HOVER ONLY */
+@media (hover:hover) and (pointer:fine){
+
+  .enter-button:hover,
+  #echora-install-button:hover{
+    background:transparent;
+    color:#f5f5f5;
+  }
+
+  .enter-button:hover{
+    transform:translateY(-3px);
+  }
+
+  .enter-button:hover .arrow{
+    transform:translate(5px,-5px);
+  }
+}
+
+/* MOBILE: KEEP THE BUTTONS SOLID WHITE */
+@media (hover:none){
+
+  .enter-button,
+  #echora-install-button{
+    background:#f5f5f5;
+    color:#080808;
+  }
+
+  .enter-button:active,
+  #echora-install-button:active{
+    background:#e5e5e5;
+    color:#080808;
+    transform:scale(.99);
+  }
 }
 
 .enter-button .arrow{
   font-size:29px;
   transition:transform .3s;
-}
-
-.enter-button:hover .arrow{
-  transform:translate(5px,-5px);
 }
 
 #echora-install-button svg{
